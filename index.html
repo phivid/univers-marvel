@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Univers Marvel</title>
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 380 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111114);--ink:light-dark(#141416,#f2f0ec);--mut:light-dark(#585862,#aaa7a2);--card:light-dark(#f3f2ef,#1c1c21);--line:light-dark(#dedbd5,#2e2e35);--red:#e62429;--redt:light-dark(#c3141a,#ff6166);--blu:light-dark(#1d5bd0,#79a6ff);--tea:light-dark(#0b8a7c,#3fd3bf);--vio:light-dark(#6a3fc9,#a98bff);--space:#0c0b10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em;letter-spacing:.01em}
+h2{font-size:clamp(32px,5vw,52px)}h3{font-size:24px}
+a{color:var(--redt)}p{max-width:70ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:19px;color:var(--mut);margin:0 0 24px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--line);margin:0 4px 4px 0}
+.tag.c{background:var(--red);color:#fff}.tag.f{background:var(--blu);color:#fff}.tag.a{background:var(--tea);color:#fff}
+.small{font-size:14px;color:var(--mut)}
+.bhb{border:0;background:none;padding:0;vertical-align:middle;width:30px;height:30px;display:inline-grid;place-items:center}
+.bhb svg{width:26px;height:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bar{height:22px;background:var(--red);border-radius:4px;transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="bhd" x1="0" x2="1"><stop offset="0" stop-color="#e62429"/><stop offset=".5" stop-color="#ffe4d6"/><stop offset="1" stop-color="#e62429"/></linearGradient>
+  <radialGradient id="bhglow"><stop offset=".45" stop-color="#ff6a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+ </defs>
+ <symbol id="bh" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="31" fill="#0a0a0c"/>
+  <circle cx="32" cy="32" r="22" fill="url(#bhglow)"/>
+  <ellipse cx="32" cy="33" rx="27" ry="7.5" fill="none" stroke="url(#bhd)" stroke-width="4" opacity=".55"/>
+  <path d="M19.5 31a12.5 12.5 0 0 1 25 0" fill="none" stroke="#ffb59c" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="11" fill="#000" stroke="#ff8566" stroke-width="1.4"><animate attributeName="stroke-opacity" values="1;.35;1" dur="3s" repeatCount="indefinite"/></circle>
+  <path d="M5 33a27 7.5 0 0 0 54 0" fill="none" stroke="url(#bhd)" stroke-width="4"/>
+ </symbol>
+</svg>
+
+<style>
+.top{position:relative;z-index:20;background:var(--red);color:#fff}
+.top .wrap{display:flex;gap:16px;align-items:center;padding:10px max(5vw,16px)}
+.logo{flex:none;font-family:Anton,Impact,sans-serif;font-size:26px;background:#fff;color:var(--red);padding:0 10px;line-height:1.3;border-radius:3px}
+nav.scroll{flex:1;display:flex;gap:4px;white-space:nowrap;scrollbar-width:thin}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;padding:10px 10px;font-weight:600;border-radius:6px}
+nav.scroll a:hover{background:rgba(0,0,0,.18)}
+@media(min-width:900px){.top{position:sticky;top:0}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <span class="logo" aria-hidden="true">MARVEL</span>
+  <nav class="scroll" aria-label="Sections">
+   <a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+#accueil{background:var(--space);color:#f4f1ec;color-scheme:dark}
+.hero{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.hero h1{font-size:clamp(46px,8vw,96px);color:#fff}
+.hero h1 span{display:block;font-size:.42em;color:#ff6166}
+.hero .lead{color:#c9c5bf}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
+.kpis b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(26px,4vw,40px);color:#fff}
+.kpis span{font-size:14px;color:#b9b5ae}
+#orrery{width:100%;max-width:660px;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation}
+#orrery text{font:600 12px "Source Sans 3",sans-serif;fill:#e9e5df;pointer-events:none}
+#orrery .nd{cursor:pointer}
+#orrery .nd:focus-visible circle{stroke:#fff;stroke-width:3}
+.vinfo{background:#1b1a21;border-radius:14px;padding:16px;min-height:150px;border-left:6px solid var(--red)}
+.vinfo h3{color:#fff}
+.vinfo .small{color:#b9b5ae}
+.vinfo a{color:#ff8a8d}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:#c9c5bf;margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bhleg{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:#d8d4ce}
+.bhleg svg{width:44px;height:44px;flex:none}
+</style>
+<section id="accueil" class="band">
+ <div class="wrap hero">
+  <div>
+   <h1><span>Encyclopédie interactive</span>L'univers Marvel</h1>
+   <p class="lead">Des comics de 1939 aux films de 2026 : les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
+   <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
+   <div class="vinfo" id="vinfo" aria-live="polite"><h3>Terre-616</h3><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
+   <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
+   <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
+  </div>
+  <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
+ </div>
+</section>
+
+<style>
+#histoire .tl{position:relative;margin-top:16px;max-height:640px;overflow-y:auto;padding-right:8px;scroll-behavior:smooth}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);animation:pop .5s both}
+.ev .y{font-family:Anton,sans-serif;font-size:28px;color:var(--redt);line-height:1}
+.ev h3{font-size:20px;margin:0 0 4px}
+.ev p{margin:0}
+.ev.on{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 14%,transparent),transparent);border-radius:10px}
+.era{font-size:13px;font-weight:700;color:var(--mut)}
+</style>
+<section id="histoire" class="band">
+ <div class="wrap">
+  <h2>87 ans d'histoire, de Timely à Disney</h2>
+  <p class="lead">L'éditeur est né sous le nom de Timely Publications en 1939, est devenu Atlas, puis Marvel Comics au début des années 1960, avant de passer chez Disney en 2009. Filtrez par âge des comics ou lancez la lecture animée.</p>
+  <div class="row" id="eraBtns"></div>
+  <div class="row" style="margin-top:8px"><button class="chip" id="histPlay">▶ Lecture animée</button></div>
+  <div class="tl" id="histList"></div>
+ </div>
+</section>
+
+<style>
+#cosmologie{background:var(--card)}
+.cos{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pyr button{border:0;border-radius:8px;color:#fff;padding:12px 10px;min-height:48px;font-weight:700;text-align:center;animation:pop .6s both;transition:transform .2s}
+.pyr button:hover,.pyr button[aria-pressed=true]{transform:scale(1.03);outline:3px solid var(--ink);outline-offset:1px}
+.cosd{background:var(--bg);border-radius:14px;padding:18px;align-self:start}
+</style>
+<section id="cosmologie" class="band">
+ <div class="wrap">
+  <h2>Du Tribunal vivant aux simples mortels</h2>
+  <p class="lead">La cosmologie Marvel empile des puissances de plus en plus vastes. Ce classement est celui que dessinent les comics, mais il bouge selon les auteurs. Touchez un étage.</p>
+  <div class="cos"><div class="pyr" id="pyr"></div><div class="cosd" id="cosd" aria-live="polite"></div></div>
+ </div>
+</section>
+
+<style>
+.vcard h3{font-size:22px}
+.vnum{font-family:Anton,sans-serif;font-size:30px;color:var(--redt);line-height:1}
+.vcard.sel{outline:3px solid var(--red)}
+</style>
+<section id="multivers" class="band">
+ <div class="wrap">
+  <h2>Le multivers : une infinité de Terres</h2>
+  <p class="lead">Chaque réalité porte un numéro. La Terre-616 sert de référence aux comics, la Terre-199999 au MCU. Les variantes d'un même héros vivent dans des Terres différentes.</p>
+  <div class="row" id="vFilt"></div>
+  <div class="grid" id="vGrid" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<style>
+#mondes{background:var(--card)}
+.ygg{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.ygg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#yggsvg{width:100%;max-width:520px;display:block;margin:0 auto}
+#yggsvg .rl{cursor:pointer}
+#yggsvg text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
+#yggsvg .rl:focus-visible circle{stroke:var(--red);stroke-width:4}
+.pl h3{font-size:20px}
+.subh{font-size:28px;margin-top:36px}
+</style>
+<section id="mondes" class="band">
+ <div class="wrap">
+  <h2>Mondes, planètes et dimensions</h2>
+  <p class="lead">Les Neuf Royaumes reliés par l'arbre-monde Yggdrasil, les empires de l'espace, les lieux cachés de la Terre et les dimensions parallèles.</p>
+  <div class="ygg"><svg id="yggsvg" viewBox="0 0 500 560" role="group" aria-label="Arbre Yggdrasil et les Neuf Royaumes"></svg><div class="card" id="yggd" style="background:var(--bg)" aria-live="polite"></div></div>
+  <h3 class="subh">Planètes et lieux de l'espace</h3><div class="grid" id="plSpace"></div>
+  <h3 class="subh">Lieux de la Terre</h3><div class="grid" id="plEarth"></div>
+  <h3 class="subh">Dimensions et plans d'existence</h3><div class="grid" id="plDim"></div>
+ </div>
+</section>
+
+<style>
+.gems{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.gems{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#gauntlet{width:100%;max-width:460px;display:block;margin:0 auto}
+#gauntlet .gm{cursor:pointer;transition:transform .3s}
+#gauntlet .gm:hover,#gauntlet .gm[aria-pressed=true]{transform:scale(1.12)}
+#gauntlet text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
+.pulse{animation:pls 2.6s ease-in-out infinite}
+@keyframes pls{50%{opacity:.35}}
+</style>
+<section id="gemmes" class="band">
+ <div class="wrap">
+  <h2>Les six Gemmes de l'infini</h2>
+  <p class="lead">Six fragments d'une entité d'avant l'univers. Réunies, elles rendent leur porteur presque tout-puissant. Leurs couleurs diffèrent entre les comics d'origine et le MCU.</p>
+  <div class="row"><button class="chip" id="gC" aria-pressed="false">Couleurs comics (1990–2017)</button><button class="chip" id="gM" aria-pressed="true">Couleurs MCU</button></div>
+  <div class="gems" style="margin-top:16px"><svg id="gauntlet" viewBox="0 0 460 460" role="group" aria-label="Les six Gemmes"></svg><div class="card" id="gemd" aria-live="polite"></div></div>
+ </div>
+</section>
+
+<section id="especes" class="band" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Espèces et peuples</h2>
+  <p class="lead">Mutants, Inhumains, Éternels, empires extraterrestres : qui est qui dans la grande famille Marvel.</p>
+  <div class="grid" id="spGrid"></div>
+ </div>
+</section>
+
+<style>
+#graph{width:100%;height:600px;display:block;background:var(--card);border-radius:14px;touch-action:none}
+#graph text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink);pointer-events:none}
+#graph .tm text{font:400 15px Anton,sans-serif}
+.tcard h3{font-size:22px}
+.mem{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mem a{font-size:14px;text-decoration:none;background:var(--bg);border-radius:6px;padding:4px 8px;color:var(--ink)}
+.mem a:hover{background:var(--red);color:#fff}
+</style>
+<section id="equipes" class="band">
+ <div class="wrap">
+  <h2>Équipes, organisations et empires</h2>
+  <p class="lead">Le graphe relie chaque personnage des fiches à ses équipes. Glissez les nœuds, choisissez une équipe pour l'isoler, touchez un personnage pour ouvrir sa fiche.</p>
+  <div class="row" id="gFilt"></div>
+  <p class="small" id="gStat">Chargement du graphe…</p>
+  <svg id="graph" role="img" aria-label="Réseau des personnages et de leurs équipes"></svg>
+  <div class="grid" id="tGrid" style="margin-top:24px"></div>
+ </div>
+</section>
+
+<style>
+#personnages{background:var(--card)}
+.ctl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin-bottom:12px}
+.ctl input,.ctl select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.pc{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:10px;min-height:72px}
+.pc:hover{outline:2px solid var(--red)}
+.pc b{display:block;font-size:16px;line-height:1.2}
+.pc span{font-size:13px;color:var(--mut)}
+.em{width:52px;height:52px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,10,14,.72)}
+.mh{display:flex;gap:14px;align-items:center;background:var(--red);color:#fff;padding:16px}
+.mh h3{margin:0;font-size:30px}
+.mh .em{width:72px;height:72px;flex:none}
+.mb{padding:16px}
+.mb dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:0 0 12px}
+.mb dt{font-weight:700;color:var(--mut)}.mb dd{margin:0}
+.xbtn{margin-left:auto;background:#fff;color:var(--red);border:0;border-radius:999px;width:44px;height:44px;font-size:22px;flex:none}
+.links a{display:inline-block;margin:0 12px 8px 0}
+.pager{display:flex;gap:8px;justify-content:center;margin-top:14px}
+</style>
+<section id="personnages" class="band">
+ <div class="wrap">
+  <h2>Les personnages, fiche par fiche</h2>
+  <p class="lead">Origine, pouvoirs, première apparition, créateurs et première adaptation à l'écran. Les fiches sont rédigées à partir des comics ; chaque fiche renvoie vers des bases de référence pour voir les visuels officiels.</p>
+  <p class="small" id="loadMsg">Chargement des fiches…</p>
+  <div class="ctl">
+   <input id="q" type="search" placeholder="Rechercher un nom, un pouvoir…" aria-label="Rechercher">
+   <select id="fT" aria-label="Type"><option value="">Tous les types</option><option value="H">Héros</option><option value="V">Vilains</option><option value="A">Ambigus / antihéros</option><option value="C">Entités cosmiques</option></select>
+   <select id="fG" aria-label="Équipe"><option value="">Toutes les équipes</option></select>
+   <select id="fU" aria-label="Univers"><option value="">Tous les univers</option></select>
+   <select id="fD" aria-label="Décennie"><option value="">Toutes les décennies</option></select>
+   <select id="fS" aria-label="Tri"><option value="n">Tri : nom</option><option value="y">Tri : année</option></select>
+  </div>
+  <p class="small" id="cCount"></p>
+  <div class="cgrid" id="cGrid"></div>
+  <div class="pager"><button class="chip" id="more">Afficher plus</button></div>
+ </div>
+</section>
+<dialog id="dlg" aria-labelledby="dlgT"><div id="dlgC"></div></dialog>
+
+<style>
+.charts{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.br .v{font-weight:700;text-align:right}
+.stk{display:flex;height:22px;border-radius:4px;overflow:hidden;transform-origin:left;animation:grow 1.2s both}
+.big{font-family:Anton,sans-serif;font-size:clamp(40px,6vw,64px);color:var(--redt);line-height:1}
+</style>
+<section id="chiffres" class="band">
+ <div class="wrap">
+  <h2 id="chTitle">Les années 1960 ont créé l'essentiel du panthéon</h2>
+  <p class="lead">Graphiques calculés à partir des fiches de cette page (et non de toute l'histoire Marvel). Ils montrent quelles décennies, quels auteurs et quelles équipes reviennent le plus.</p>
+  <div class="charts">
+   <div class="card"><h3>Fiches par décennie de première apparition</h3><div id="chDec"></div></div>
+   <div class="card"><h3>Héros, vilains, ambigus, entités</h3><div id="chType"></div></div>
+   <div class="card"><h3>Créateurs les plus présents</h3><div id="chCre"></div></div>
+   <div class="card"><h3>Œuvres du MCU par phase</h3><div id="chMcu"></div><p class="small"><span style="color:var(--red)">■</span> films &nbsp;<span style="color:var(--blu)">■</span> séries et spéciaux &nbsp;<span style="color:var(--tea)">■</span> animation</p></div>
+   <div class="card"><h3>Équipes les plus représentées</h3><div id="chTeam"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#sagas{background:var(--card)}
+.sg{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sg .y{font-family:Anton,sans-serif;font-size:26px;color:var(--redt);line-height:1}
+.sg h3{font-size:21px;margin-bottom:2px}
+.sg p{margin:4px 0 0}
+.sg.on{background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:10px}
+#sgList{position:relative;max-height:680px;overflow-y:auto;padding-right:8px;scroll-behavior:smooth}
+</style>
+<section id="sagas" class="band">
+ <div class="wrap">
+  <h2>Les grandes sagas des comics</h2>
+  <p class="lead">Les « events » qui ont bouleversé l'univers Marvel, des années 1960 aux crossovers de 2026, avec leurs auteurs et leurs adaptations.</p>
+  <div class="row" id="sgDec"></div>
+  <div class="row" style="margin-top:8px"><button class="chip" id="sgPlay">▶ Lecture animée</button></div>
+  <div id="sgList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<style>
+.phases{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));margin:16px 0}
+.ph{border-radius:12px;padding:12px;color:#fff}
+.ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
+#mcuTrack{position:relative;height:150px;min-width:1100px;margin-top:8px}
+.yr{position:absolute;top:118px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+.yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
+.dot{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,0);padding:0;animation:pop .5s both}
+.dot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.mcud{margin-top:12px}
+.ml{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.ml .n{font-family:Anton,sans-serif;color:var(--redt);font-size:20px}
+.ml.on{background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:8px}
+</style>
+<section id="mcu" class="band">
+ <div class="wrap">
+  <h2>Le MCU, de 2008 à Avengers : Doomsday</h2>
+  <p class="lead">L'univers cinématographique Marvel (Terre-199999) compte deux sagas : l'Infinity Saga (phases 1 à 3) et la Multiverse Saga (phases 4 à 6), qui doit s'achever avec Avengers : Secret Wars. Dates de sortie américaines.</p>
+  <div class="phases" id="phases"></div>
+  <div class="row"><button class="chip" id="mOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="mOrdC" aria-pressed="false">Ordre chronologique (Infinity Saga)</button><button class="chip" id="mPlay">▶ Lecture animée</button></div>
+  <div class="scroll" style="margin-top:12px"><div id="mcuTrack" aria-label="Frise des sorties du MCU"></div></div>
+  <div class="card mcud" id="mcuInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
+  <div id="mcuList" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section id="glossaire" class="band" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Glossaire</h2>
+  <p class="lead">Les mots qu'il faut connaître pour suivre les comics et les films.</p>
+  <div class="grid" id="glGrid"></div>
+ </div>
+</section>
+
+<style>
+.bhlist li{margin:0 0 10px}
+.bhbig{width:120px;height:120px;float:right;margin:0 0 12px 16px}
+</style>
+<section id="trous-noirs" class="band">
+ <div class="wrap">
+  <svg class="bhbig" aria-hidden="true"><use href="#bh"/></svg>
+  <h2>Les trous noirs : ce qui reste inexpliqué</h2>
+  <p class="lead">Chaque logo trou noir de la page renvoie ici. Il couvre quatre cas : un mystère que Marvel n'a jamais expliqué, une histoire réécrite après coup (retcon), une information non confirmée officiellement, une œuvre annoncée mais pas encore sortie.</p>
+  <ul class="bhlist" id="bhList"></ul>
+ </div>
+</section>
+
+<style>
+#sources{background:var(--space);color:#e9e5df;color-scheme:dark}
+#sources a{color:#ff8a8d}
+#sources li{margin:0 0 8px}
+.off{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;background:#2a7d3f;color:#fff}
+.unoff{background:#6b6b6b}
+</style>
+<section id="sources" class="band">
+ <div class="wrap">
+  <h2>Sources et références</h2>
+  <p>Les sources officielles sont marquées « officiel ». Les bases encyclopédiques collaboratives sont utiles mais non officielles. Les numéros de première apparition proviennent des comics eux-mêmes ; ceux marqués « à vérifier » restent incertains.</p>
+  <ul id="srcList"></ul>
+  <p class="small" style="color:#b9b5ae">Marvel, ses personnages et ses titres sont des marques de Marvel Characters, Inc. et de The Walt Disney Company. Cette page est une présentation documentaire non officielle, sans visuels officiels : les emblèmes et illustrations sont originaux. Contenu adapté aux 12 ans et plus ; certaines œuvres citées sont classées pour un public plus âgé (indiqué « public averti »).</p>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BHN=[];
+const bh=n=>{BHN.push(n);return `<button class="bhb" data-note="${esc(n)}" aria-label="Trou noir : ${esc(n)}"><svg aria-hidden="true"><use href="#bh"/></svg></button>`};
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+/* ---------- ÉQUIPES ---------- */
+const TEAMS={
+AV:["Avengers","The Avengers #1 (1963)","Les « Plus Grands Héros de la Terre », réunis pour la première fois contre Loki.","#e62429"],
+XM:["X-Men","X-Men #1 (1963)","Mutants formés par Charles Xavier pour protéger un monde qui les craint.","#f2b705"],
+FF:["Les 4 Fantastiques","Fantastic Four #1 (1961)","La « première famille » de Marvel, explorateurs de l'inconnu.","#1d5bd0"],
+GG:["Gardiens de la Galaxie","Marvel Super-Heroes #18 (1969) ; équipe moderne en 2008","D'abord héros du 31e siècle, puis bande d'aventuriers de l'espace menée par Star-Lord.","#0b8a7c"],
+DF:["Défenseurs","Marvel Feature #1 (1971)","Une « non-équipe » de solitaires : Doctor Strange, Hulk, Namor, Silver Surfer.","#6a3fc9"],
+IN:["Inhumains","Fantastic Four #45 (1965)","Humains modifiés par les Kree, transformés par la Brume terrigène.","#3e7cb1"],
+ET:["Éternels","The Eternals #1 (1976)","Immortels créés par les Célestes, gardiens de l'humanité.","#c9a227"],
+SH:["S.H.I.E.L.D.","Strange Tales #135 (1965)","Agence d'espionnage et de défense dirigée par Nick Fury.","#2b3a55"],
+HY:["Hydra","Strange Tales #135 (1965)","Organisation terroriste : « Coupez une tête, deux autres repousseront ».","#8a1c1c"],
+AIM:["A.I.M.","Strange Tales #146 (1966)","Advanced Idea Mechanics, scientifiques sans scrupules.","#9a8b1c"],
+BM:["Confrérie des mauvais mutants","X-Men #4 (1964)","Groupe de mutants radicaux fondé par Magneto.","#7d2a6b"],
+S6:["Les Sinistres Six","The Amazing Spider-Man Annual #1 (1964)","Coalition des pires ennemis de Spider-Man, réunie par le Docteur Octopus.","#4b6b2a"],
+MOE:["Maîtres du mal","The Avengers #6 (1964)","Super-vilains réunis contre les Avengers par le baron Zemo.","#5a2e2e"],
+TB:["Thunderbolts","The Incredible Hulk #449 (1997)","Vilains déguisés en héros… qui finissent parfois par le devenir.","#356d8f"],
+ILL:["Illuminati","New Avengers (2005)","Cercle secret de génies et de rois qui décident en coulisses.","#444"],
+HC:["Club des Damnés","X-Men #129 (1980)","Club mondain dont le Cercle intérieur manipule le monde.","#a01d3d"],
+HND:["La Main","Daredevil #174 (1981)","Ordre ninja mystique capable de ressusciter les morts.","#6d1010"],
+HR:["Héros à louer","Power Man #48 (1977)","Luke Cage et Iron Fist, héros payés pour protéger New York.","#d4730f"],
+AF:["Alpha Flight","X-Men #120 (1979)","L'équipe de super-héros du Canada.","#c8102e"],
+XF:["X-Force","The New Mutants #100 (1991)","Unité mutante d'intervention, plus brutale que les X-Men.","#5b5b5b"],
+NM:["Nouveaux Mutants","Marvel Graphic Novel #4 (1982)","Les jeunes élèves de l'Institut Xavier.","#d88c1a"],
+YA:["Young Avengers","Young Avengers #1 (2005)","Ados héritiers des Avengers.","#2f7fd8"],
+CH:["Champions","Champions #1 (2016)","Jeune équipe idéaliste (Ms. Marvel, Miles, Nova…). Un premier groupe a existé en 1975.","#e2582a"],
+MS:["Midnight Sons","Ghost Rider vol. 2 #28 (1992)","Héros du surnaturel : Ghost Rider, Blade, Morbius…","#3a2152"],
+NC:["Corps Nova","Nova #1 (1976)","Force de police intergalactique de Xandar.","#1d6fd0"],
+BO:["Ordre noir","Saga Infinity (2013)","Les lieutenants de Thanos.","#3b3b3b"],
+KR:["Empire kree","Fantastic Four #65 (1967)","Empire militariste dirigé par l'Intelligence suprême.","#1f4fa3"],
+SK:["Empire skrull","Fantastic Four #2 (1962)","Métamorphes ennemis des Kree.","#2c8a3a"],
+SHI:["Empire shi'ar","X-Men #97 (1976)","Empire aviaire, gardien de la Force Phénix.","#a5652a"],
+AS:["Asgard","Journey into Mystery #83 (1962)","Royaume des dieux nordiques.","#b08d2a"],
+WK:["Wakanda","Fantastic Four #52 (1966)","Nation africaine cachée, la plus avancée du monde grâce au vibranium.","#5b2a86"],
+SV:["Famille araignée","Amazing Fantasy #15 (1962) ; saga Spider-Verse (2014)","Les Araignées de tout le multivers et leurs proches.","#c41e3a"]};
+
+/* ---------- HISTOIRE ---------- */
+const ERAS=[["or","Âge d'or (1939–1955)",1939,1955],["argent","Âge d'argent (1956–1969)",1956,1969],["bronze","Âge de bronze (1970–1985)",1970,1985],["moderne","Âge moderne (1986–2007)",1986,2007],["mcu","Ère du MCU (2008–)",2008,2100]];
+const HIST=[
+[1939,"Marvel Comics #1","Martin Goodman lance Timely Publications. Ce premier numéro présente la Torche humaine (un androïde) et Namor, le prince des mers."],
+[1941,"Captain America Comics #1","Joe Simon et Jack Kirby créent Captain America, montré en couverture en train de frapper Hitler, avant l'entrée en guerre des États-Unis."],
+[1941,"Les débuts de Stan Lee","Le jeune Stanley Lieber, alias Stan Lee, signe son premier texte dans Captain America Comics #3."],
+[1951,"Timely devient Atlas","Au début des années 1950, l'éditeur publie sous la marque Atlas : westerns, guerre, horreur et romance."],
+[1954,"Le Comics Code","Après une vague de critiques, les éditeurs américains créent le Comics Code Authority, qui censure violence et horreur."],
+[1961,"Fantastic Four #1","Stan Lee et Jack Kirby lancent l'« âge Marvel » : des héros avec des problèmes humains."],
+[1962,"Hulk, Thor, Spider-Man, Ant-Man","Année record : Spider-Man de Stan Lee et Steve Ditko apparaît dans Amazing Fantasy #15."],
+[1963,"Iron Man, X-Men, Avengers, Doctor Strange","Le cœur du futur MCU est créé en quelques mois."],
+[1964,"Daredevil et le retour de Captain America","Captain America, retrouvé congelé, rejoint les Avengers dans The Avengers #4."],
+[1966,"Galactus et Black Panther","La Trilogie de Galactus présente le Silver Surfer ; Black Panther devient le premier super-héros noir des comics grand public."],
+[1971,"Contre le Comics Code","The Amazing Spider-Man #96–98 paraissent sans le sceau du Comics Code pour parler des dangers de la drogue."],
+[1973,"La mort de Gwen Stacy","The Amazing Spider-Man #121 : pour la première fois, un proche majeur du héros meurt vraiment."],
+[1974,"Wolverine et le Punisher","Deux antihéros naissent la même année."],
+[1975,"Giant-Size X-Men #1","Une nouvelle équipe internationale (Tornade, Diablo, Colossus) relance les X-Men."],
+[1977,"Star Wars chez Marvel","L'adaptation en comics de Star Wars devient un énorme succès commercial pour l'éditeur."],
+[1980,"La Saga du Phénix noir","Chris Claremont et John Byrne signent l'une des histoires les plus célèbres des X-Men."],
+[1984,"Secret Wars","Première grande saga-événement, liée à une gamme de jouets."],
+[1991,"X-Men #1 de Jim Lee","Plus de 8 millions d'exemplaires vendus : le comic le plus vendu de l'histoire selon le Guinness."],
+[1992,"Départ vers Image Comics","Plusieurs dessinateurs vedettes quittent Marvel pour fonder leur propre maison d'édition."],
+[1996,"La faillite","Marvel se déclare en faillite en décembre 1996, après l'éclatement de la bulle des comics."],
+[1998,"Blade au cinéma","Fusion avec Toy Biz et premier vrai succès de film Marvel."],
+[2000,"X-Men au cinéma et univers Ultimate","Le film de la Fox lance la vague moderne ; Ultimate Spider-Man crée un nouvel univers (Terre-1610)."],
+[2002,"Spider-Man de Sam Raimi","Le film Sony devient un phénomène mondial."],
+[2008,"Iron Man : naissance du MCU","Marvel Studios produit enfin ses propres films. La scène post-générique avec Nick Fury annonce les Avengers."],
+[2009,"Disney rachète Marvel","Le 31 août 2009, Disney annonce l'achat de Marvel Entertainment pour environ 4 milliards de dollars."],
+[2011,"Miles Morales","Un nouveau Spider-Man afro-latino apparaît dans l'univers Ultimate."],
+[2012,"The Avengers","Le premier film d'équipe du MCU réunit six héros."],
+[2014,"Kamala Khan","Ms. Marvel #1 : une adolescente pakistano-américaine devient héroïne vedette."],
+[2015,"Secret Wars et accord Sony","Les univers 616 et Ultimate fusionnent dans les comics ; Sony et Marvel Studios s'entendent pour partager Spider-Man."],
+[2018,"Disparition de Stan Lee","Stan Lee meurt le 12 novembre 2018, à 95 ans."],
+[2019,"Endgame, Fox et Krakoa","Avengers : Endgame clôt l'Infinity Saga ; Disney finalise le rachat de la Fox (X-Men, 4 Fantastiques) ; les comics ouvrent l'ère de Krakoa."],
+[2021,"Les séries Disney+","WandaVision ouvre la phase 4 et la Multiverse Saga."],
+[2023,"Nouvel univers Ultimate","Ultimate Invasion crée la Terre-6160."],
+[2024,"Deadpool & Wolverine","Les mutants de la Fox entrent officiellement dans le MCU ; fin de l'ère de Krakoa dans les comics."],
+[2025,"Imperial, Age of Revelation, First Steps","Jonathan Hickman redessine l'espace Marvel ; les X-Men sautent dix ans dans le futur ; les 4 Fantastiques arrivent au MCU."],
+[2026,"Brand New Day, Midnight et Doomsday","Spider-Man : Brand New Day fait le plus gros démarrage de l'histoire en Amérique du Nord (360 M$ selon Sony) ; l'univers Midnight démarre le 7 octobre ; Avengers : Doomsday sort le 18 décembre."],
+[2027,"Avengers : Secret Wars","Sortie prévue le 17 décembre 2027 pour clore la Multiverse Saga.","À venir : rien n'est encore connu de l'intrigue."]];
+
+/* ---------- COSMOLOGIE ---------- */
+const COSMO=[
+["L'Être suprême","#111","Créateur de toute chose, au-dessus du multivers entier. Il apparaît rarement (par exemple sous les traits de Jack Kirby dans Fantastic Four #511).","Sa nature n'est jamais expliquée."],
+["Le Tribunal vivant","#3b2a6e","Juge à trois visages (équité, vengeance, nécessité) qui maintient l'équilibre du multivers.",""],
+["Abstraits cosmiques","#5a3fb0","Éternité (l'univers conscient), Infinité, la Mort, Oubli, Maître Ordre et Seigneur Chaos, l'Entre-Deux. Ce sont des concepts devenus des êtres.",""],
+["Puissances primordiales","#7d3db8","Célestes, Gardiens (Uatu), Anciens de l'Univers (Grand Maître, Collectionneur), Galactus, le Phénix, Knull : des forces plus anciennes que la plupart des galaxies.",""],
+["Dieux et seigneurs des dimensions","#b0306e","Odin, Zeus, Dormammu, Méphisto, Cauchemar : maîtres de leur royaume, mais limités hors de lui.",""],
+["Êtres cosmiques","#d83a3a","Silver Surfer, Captain Marvel, Thanos (sans le Gant), Gladiator, Sentry : puissances à l'échelle des planètes.",""],
+["Super-humains","#e6662a","Thor, Hulk, Magneto, Jean Grey, Scarlet Witch, Doctor Strange : puissances capables de protéger un monde.",""],
+["Héros de terrain et mortels","#f29a2e","Spider-Man, Daredevil, Black Widow, Hawkeye et tous les humains : là où se jouent la plupart des histoires.",""]];
+
+/* ---------- MULTIVERS ---------- */
+const VERSES=[
+{id:"616",n:"Univers principal",num:"616",k:"c",r:0,y:"1939",d:"La réalité de presque tous les comics Marvel. Le nom « Terre-616 » apparaît en 1983 dans une histoire de Captain Britain écrite par Alan Moore.",b:"L'origine du chiffre 616 n'a jamais reçu d'explication officielle unique."},
+{id:"1610",n:"Univers Ultimate",num:"1610",k:"c",r:1,y:"2000",d:"Relecture moderne lancée avec Ultimate Spider-Man (2000). Détruit lors de l'Incursion finale de Secret Wars (2015) ; Miles Morales rejoint la Terre-616."},
+{id:"6160",n:"Nouvel univers Ultimate",num:"6160",k:"c",r:1,y:"2023",d:"Créé par le Créateur dans Ultimate Invasion (2023). Spider-Man, les X-Men et Black Panther y sont réinventés."},
+{id:"928",n:"Marvel 2099",num:"928",k:"c",r:1,y:"1992",d:"Futur cyberpunk de l'an 2099 : Spider-Man 2099 (Miguel O'Hara), Doom 2099, X-Men 2099."},
+{id:"65",n:"Terre de Spider-Gwen",num:"65",k:"c",r:1,y:"2014",d:"C'est Gwen Stacy qui est mordue par l'araignée ; Peter Parker y meurt jeune."},
+{id:"midnight",n:"Univers Midnight",num:"?",k:"c",r:1,y:"2026",d:"Nouvelle ligne d'horreur lancée le 7 octobre 2026 avec Midnight X-Men, Midnight Fantastic Four et Midnight Spider-Man.",b:"Le numéro de cette Terre n'a pas été communiqué."},
+{id:"295",n:"L'Ère d'Apocalypse",num:"295",k:"c",r:2,y:"1995",d:"Xavier meurt avant de fonder les X-Men ; Apocalypse domine l'Amérique du Nord. Magneto dirige les X-Men."},
+{id:"811",n:"Days of Future Past",num:"811",k:"c",r:2,y:"1981",d:"Futur où les Sentinelles traquent et enferment les mutants."},
+{id:"2149",n:"Marvel Zombies",num:"2149",k:"c",r:2,y:"2005",d:"Héros transformés en zombies affamés, qui finissent par dévorer Galactus."},
+{id:"807128",n:"Old Man Logan",num:"807128",k:"c",r:2,y:"2008",d:"Futur où les vilains ont gagné ; un Wolverine âgé a renoncé à ses griffes."},
+{id:"9200",n:"Future Imperfect",num:"9200",k:"c",r:2,y:"1992",d:"Futur dominé par le Maestro, un Hulk devenu tyran."},
+{id:"982",n:"MC2",num:"982",k:"c",r:2,y:"1998",d:"Futur proche où May « Mayday » Parker, fille de Peter, devient Spider-Girl."},
+{id:"311",n:"Marvel 1602",num:"311",k:"c",r:2,y:"2003",d:"Les héros transposés à l'époque élisabéthaine, par Neil Gaiman et Andy Kubert."},
+{id:"58163",n:"House of M",num:"58163",k:"c",r:2,y:"2005",d:"Réalité réécrite par Scarlet Witch où les mutants dominent le monde."},
+{id:"9997",n:"Earth X",num:"9997",k:"c",r:2,y:"1999",d:"Futur où toute l'humanité a muté, imaginé par Alex Ross et Jim Krueger."},
+{id:"691",n:"Gardiens du 31e siècle",num:"691",k:"c",r:2,y:"1969",d:"L'équipe originelle des Gardiens de la Galaxie (Vance Astro, Yondu) lutte contre les Badoon."},
+{id:"8311",n:"Larval Earth",num:"8311",k:"c",r:2,y:"1983",d:"Monde peuplé d'animaux parlants : patrie de Spider-Ham."},
+{id:"90214",n:"Terre Noir",num:"90214",k:"c",r:2,y:"2009",d:"New York des années 1930 en pleine Grande Dépression."},
+{id:"14512",n:"Terre de Peni Parker",num:"14512",k:"c",r:2,y:"2014",d:"Monde inspiré des mangas de robots géants."},
+{id:"138",n:"Terre de Spider-Punk",num:"138",k:"c",r:2,y:"2015",d:"Amérique dirigée par un président tyran ; Spider-Punk mène la révolte."},
+{id:"bw",n:"Battleworld",num:"—",k:"c",r:2,y:"1984 / 2015",d:"Planète-patchwork créée par le Beyonder (1984), puis par Fatalis avec les débris du multivers (2015)."},
+{id:"199999",n:"MCU",num:"199999",k:"f",r:3,y:"2008",d:"L'univers des films et séries Marvel Studios depuis Iron Man (2008), protégé par la TVA comme « Ligne temporelle sacrée »."},
+{id:"838",n:"Terre des Illuminati",num:"838",k:"f",r:3,y:"2022",d:"Visitée dans Doctor Strange in the Multiverse of Madness : Captain Carter, Flèche noire et Reed Richards y forment les Illuminati."},
+{id:"828",n:"Terre rétro-futuriste",num:"828",k:"f",r:3,y:"2025",d:"Le monde des 4 Fantastiques : Premiers pas, au style années 1960."},
+{id:"10005",n:"Univers X-Men de la Fox",num:"10005",k:"f",r:3,y:"2000",d:"Les films X-Men et Deadpool de la Fox ; numéro donné dans Deadpool & Wolverine (2024)."},
+{id:"raimi",n:"Spider-Man de Sam Raimi",num:"?",k:"f",r:3,y:"2002",d:"La trilogie avec Tobey Maguire ; ce Peter revient dans Spider-Man : No Way Home.",b:"Aucun numéro de Terre n'a été officialisé à l'écran."},
+{id:"webb",n:"The Amazing Spider-Man",num:"?",k:"f",r:3,y:"2012",d:"Les deux films avec Andrew Garfield ; ce Peter revient aussi dans No Way Home.",b:"Aucun numéro de Terre n'a été officialisé à l'écran."},
+{id:"sv",n:"Spider-Verse (Sony Animation)",num:"1610 · 65 · 928 · 42",k:"a",r:4,y:"2018",d:"Dans les films d'animation, Miles vit sur la Terre-1610, Gwen sur la Terre-65 et Miguel dirige la Société des Araignées depuis Nueva York (Terre-928)."},
+{id:"wi",n:"What If…?",num:"multiples",k:"a",r:4,y:"2021",d:"Série d'animation du MCU qui explore des variantes, racontée par le Gardien (Captain Carter, zombies…)."},
+{id:"x97",n:"X-Men '97",num:"?",k:"a",r:4,y:"2024",d:"Suite du dessin animé de 1992, hors continuité du MCU. Saison 2 depuis le 1er juillet 2026.",b:"Numéro de Terre non officialisé."}];
+
+/* ---------- MONDES ---------- */
+const REALMS=[
+["Asgard",250,70,"Royaume des dieux nordiques, relié aux autres par le pont arc-en-ciel Bifrost. Détruit lors du Ragnarök dans Thor : Ragnarok (2017).","Thor (2011)"],
+["Vanaheim",110,140,"Patrie des Vanir, peuple cousin des Asgardiens.","Thor : Le Monde des ténèbres (2013)"],
+["Alfheim",390,140,"Royaume des elfes de lumière.","—"],
+["Nidavellir",100,250,"Forges des nains, où sont nés Mjolnir et Stormbreaker.","Avengers : Infinity War (2018)"],
+["Midgard",250,280,"La Terre, au centre de l'arbre-monde.","Tous les films"],
+["Jotunheim",400,250,"Monde glacé des géants de glace, patrie de Laufey et de Loki.","Thor (2011)"],
+["Svartalfheim",120,380,"Royaume sombre des elfes noirs de Malekith.","Thor : Le Monde des ténèbres (2013)"],
+["Muspelheim",380,380,"Royaume de feu de Surtur.","Thor : Ragnarok (2017)"],
+["Niflheim / Hel",250,470,"Royaume des morts brumeux, gouverné par Hela.","—"]];
+const SPACE=[
+["Hala","Planète-capitale de l'Empire kree.","Captain Marvel (2019)"],
+["Tarnax IV","Ancien monde-trône skrull, dévoré par Galactus (Fantastic Four #257).",""],
+["Chandilar","Monde-trône de l'Empire shi'ar.",""],
+["Titan","Lune de Saturne colonisée par les Éternels ; Thanos y est né.","Avengers : Infinity War (2018)"],
+["Xandar","Planète du Corps Nova.","Les Gardiens de la Galaxie (2014)"],
+["Sakaar","Planète-dépotoir où Hulk devient gladiateur (Planet Hulk, 2006).","Thor : Ragnarok (2017)"],
+["Knowhere","Station minière installée dans la tête coupée d'un Céleste.","Les Gardiens de la Galaxie (2014)"],
+["Zenn-La","Monde utopique du Silver Surfer.",""],
+["Contre-Terre","Copie de la Terre de l'autre côté du Soleil, créée par le Maître de l'Évolution.","Les Gardiens de la Galaxie Vol. 3 (2023, version différente)"],
+["Zone bleue de la Lune","Zone respirable sur la Lune, demeure du Gardien Uatu et parfois d'Attilan.",""],
+["Vormir","Planète où repose la Gemme de l'Âme, propre au MCU.","Avengers : Infinity War (2018)"],
+["Battleworld","Planète artificielle des deux Secret Wars (1984 et 2015).",""]];
+const EARTH=[
+["Wakanda","Nation africaine cachée, riche en vibranium.","Captain America : Civil War (2016)"],
+["Latvérie","Petit royaume d'Europe de l'Est dirigé par le Docteur Fatalis.","Avengers : Doomsday (2026)"],
+["Atlantide","Royaume sous-marin de Namor (Talokan dans le MCU).","Black Panther : Wakanda Forever (2022, en Talokan)"],
+["Attilan","Cité des Inhumains, déplacée de l'Himalaya à la Lune.",""],
+["Genosha","Île-nation ; donnée aux mutants par Magneto, puis dévastée (2001).","Deadpool & Wolverine (2024, mention)"],
+["Krakoa","Île vivante devenue nation mutante (2019–2024).",""],
+["Terre sauvage","Jungle préhistorique cachée en Antarctique, domaine de Ka-Zar.",""],
+["Madripoor","Île-repaire de criminels en Asie du Sud-Est.","Falcon et le Soldat de l'Hiver (2021)"],
+["Sokovie","Pays fictif détruit par Ultron, propre au MCU.","Avengers : L'Ère d'Ultron (2015)"],
+["Hell's Kitchen","Quartier de New York protégé par Daredevil.","Daredevil (Netflix, 2015)"],
+["Institut Xavier","École pour jeunes surdoués à Westchester (New York).","X-Men (Fox, 2000)"],
+["Baxter Building","Siège des 4 Fantastiques à Manhattan.","Les 4 Fantastiques : Premiers pas (2025)"],
+["Sanctum Sanctorum","Maison de Doctor Strange au 177A Bleecker Street.","Doctor Strange (2016)"],
+["Manoir / Tour des Avengers","Quartier général des Avengers à New York.","Avengers (2012)"],
+["K'un-Lun","Cité mystique qui n'apparaît sur Terre que tous les dix ans.","Iron Fist (Netflix, 2017)"],
+["Kamar-Taj","Monastère des maîtres des arts mystiques au Népal, propre au MCU.","Doctor Strange (2016)"],
+["Arakko","Mars, rebaptisée Arakko par les mutants (2021).",""],
+["Île des Monstres","Île des créatures de l'Homme-taupe.",""]];
+const DIMS=[
+["Dimension noire","Royaume de Dormammu.","Doctor Strange (2016)"],
+["Zone négative","Univers d'antimatière, domaine d'Annihilus et de Blastaar.",""],
+["Microvers / Royaume quantique","Mondes sub-atomiques ; Kang y est exilé dans le MCU.","Ant-Man et la Guêpe : Quantumania (2023)"],
+["Les Limbes","Dimension démoniaque où a grandi Magik ; aussi les Limbes d'Immortus, hors du temps.",""],
+["Mojovers","Dimension télévisuelle de Mojo.","X-Men '97 (2024)"],
+["Plan astral","Plan de la pensée et des esprits.","Doctor Strange (2016)"],
+["Monde de l'âme","Univers intérieur de la Gemme de l'Âme.","Avengers : Infinity War (2018)"],
+["Enfer de Méphisto","Un des nombreux enfers de l'univers Marvel.",""],
+["Dimension miroir","Reflet de la réalité utilisé par les sorciers.","Doctor Strange (2016)"],
+["Nexus de toutes les réalités","Carrefour des dimensions gardé par Man-Thing en Floride.",""],
+["Le Vide (TVA)","Lieu où la TVA jette ce qu'elle « élague ».","Loki (2021) ; Deadpool & Wolverine (2024)"],
+["Dimension des rêves","Royaume de Cauchemar.",""]];
+
+/* ---------- GEMMES ---------- */
+const GEMS=[
+["Espace","#7b3fe4","#1f6fff","Être partout à la fois, se téléporter.","Tesseract : Captain America : First Avenger, Avengers, Captain Marvel."],
+["Esprit","#1f6fff","#f2c20f","Contrôler les pensées.","Sceptre de Loki, puis front de Vision."],
+["Réalité","#f2c20f","#d81e2a","Réécrire la réalité.","Éther : Thor : Le Monde des ténèbres."],
+["Pouvoir","#d81e2a","#7b3fe4","Énergie et force sans limite.","Orbe de Morag : Les Gardiens de la Galaxie."],
+["Temps","#f28a1e","#27b34a","Voir et changer le temps.","Œil d'Agamotto : Doctor Strange."],
+["Âme","#27b34a","#f28a1e","Agir sur les âmes ; la plus mystérieuse.","Vormir : Avengers : Infinity War."]];
+
+/* ---------- ESPÈCES ---------- */
+const SPEC=[
+["Mutants (Homo superior)","Humains nés avec le gène X, pouvoirs révélés à l'adolescence.","X-Men"],
+["Inhumains","Descendants d'humains modifiés par les Kree, transformés par la Brume terrigène.","Inhumains"],
+["Éternels","Immortels créés par les Célestes il y a un million d'années.","Éternels"],
+["Déviants","Créés en même temps que les Éternels, instables et changeants.","Kro"],
+["Célestes","Géants cosmiques qui « jardinent » l'évolution des planètes.","Arishem"],
+["Kree","Empire bleu et rose militariste, rival des Skrulls.","Ronan, Mar-Vell"],
+["Skrulls","Métamorphes verts capables de prendre toutes les formes.","Super-Skrull"],
+["Shi'ar","Peuple aviaire, gardien de la Force Phénix.","Lilandra, Gladiator"],
+["Asgardiens","Dieux nordiques au corps très dense, longévité extrême.","Thor, Sif"],
+["Géants de glace","Habitants de Jotunheim.","Laufey"],
+["Symbiotes (Klyntar)","Créatures liquides qui fusionnent avec un hôte, créées par Knull.","Venom, Carnage"],
+["Gardiens (Watchers)","Observateurs qui ont juré de ne jamais intervenir.","Uatu"],
+["Anciens de l'Univers","Derniers survivants des premières races, chacun obsédé par une passion.","Grand Maître, Collectionneur"],
+["Atlantes (Homo mermanus)","Humains aquatiques d'Atlantide.","Namor"],
+["Chitauri","Envahisseurs de l'univers Ultimate et du MCU.","Avengers (2012)"],
+["Brood","Insectes parasites de l'espace.","X-Men"],
+["Badoon","Reptiliens conquérants du 31e siècle.","Gardiens originels"],
+["Flerkens","Ressemblent à des chats, cachent des tentacules et des poches de dimension.","Goose (Captain Marvel)"]];
+
+/* ---------- SAGAS ---------- */
+const SAGAS=[
+[1966,"La Trilogie de Galactus","Fantastic Four #48–50","Stan Lee, Jack Kirby","Galactus et son héraut le Silver Surfer viennent dévorer la Terre.","Les 4 Fantastiques : Premiers pas (2025)"],
+[1971,"La Guerre Kree-Skrull","The Avengers #89–97","Roy Thomas, Neal Adams, John Buscema","La Terre se retrouve prise entre deux empires galactiques.","Captain Marvel (2019), en partie"],
+[1973,"La Nuit où Gwen Stacy est morte","The Amazing Spider-Man #121–122","Gerry Conway, Gil Kane","Le Bouffon vert jette Gwen d'un pont.","The Amazing Spider-Man 2 (2014)"],
+[1980,"La Saga du Phénix noir","X-Men #129–137","Chris Claremont, John Byrne","Jean Grey, corrompue par sa puissance, devient le Phénix noir.","X-Men : Dark Phoenix (Fox, 2019)"],
+[1981,"Days of Future Past","X-Men #141–142","Chris Claremont, John Byrne","Kitty Pryde vient d'un futur où les Sentinelles ont gagné.","X-Men : Days of Future Past (Fox, 2014)"],
+[1984,"Secret Wars","Secret Wars #1–12","Jim Shooter, Mike Zeck","Le Beyonder enlève héros et vilains pour les faire s'affronter sur Battleworld.","Avengers : Secret Wars (2027, à venir)"],
+[1986,"Born Again","Daredevil #227–233","Frank Miller, David Mazzucchelli","Le Caïd découvre l'identité de Daredevil et détruit sa vie.","Daredevil: Born Again (2025)"],
+[1987,"La Dernière Chasse de Kraven","Spider-Man, plusieurs séries","J. M. DeMatteis, Mike Zeck","Kraven enterre Spider-Man vivant et prend sa place.",""],
+[1991,"Le Gant de l'infini","The Infinity Gauntlet #1–6","Jim Starlin, George Pérez, Ron Lim","Thanos réunit les Gemmes et efface la moitié de l'univers.","Avengers : Infinity War (2018) et Endgame (2019)"],
+[1994,"La Saga du clone","Spider-Man, 1994–1996","Collectif","Peter Parker apprend qu'il serait peut-être le clone.","","La conclusion a été réécrite en cours de route."],
+[1995,"L'Ère d'Apocalypse","X-Men, toutes séries","Scott Lobdell, Mark Waid et autres","La mort de Xavier dans le passé crée un monde dominé par Apocalypse.",""],
+[1996,"Onslaught","X-Men et Avengers","Collectif","Une entité née de Xavier et Magneto force les héros au sacrifice.",""],
+[2004,"Avengers Disassembled","The Avengers #500–503","Brian Michael Bendis, David Finch","Scarlet Witch perd le contrôle et détruit l'équipe.",""],
+[2005,"House of M","House of M #1–8","Brian Michael Bendis, Olivier Coipel","« Plus de mutants » : Wanda prive l'immense majorité des mutants de leurs pouvoirs.",""],
+[2006,"Civil War","Civil War #1–7","Mark Millar, Steve McNiven","Une loi oblige les héros à révéler leur identité ; Iron Man et Captain America s'affrontent.","Captain America : Civil War (2016)"],
+[2007,"World War Hulk","World War Hulk #1–5","Greg Pak, John Romita Jr.","Hulk, exilé dans l'espace, revient se venger des Illuminati.",""],
+[2008,"Secret Invasion","Secret Invasion #1–8","Brian Michael Bendis, Leinil Francis Yu","Les Skrulls ont remplacé des héros depuis des années.","Secret Invasion (2023)"],
+[2010,"Siege","Siege #1–4","Brian Michael Bendis, Olivier Coipel","Norman Osborn attaque Asgard installé sur Terre.",""],
+[2011,"Fear Itself","Fear Itself #1–7","Matt Fraction, Stuart Immonen","Le Serpent, dieu de la peur, distribue des marteaux maudits.",""],
+[2012,"Avengers vs. X-Men","AvX #0–12","Collectif","La Force Phénix revient ; les deux équipes s'affrontent.",""],
+[2013,"Infinity","Infinity #1–6","Jonathan Hickman, Jim Cheung, Jerome Opeña","Thanos attaque la Terre pendant que les Avengers sont dans l'espace.",""],
+[2014,"Spider-Verse","The Amazing Spider-Man vol. 3 #9–14","Dan Slott, Olivier Coipel","Les Héritiers chassent les Araignées de tout le multivers.","Spider-Man : New Generation (2018), en esprit"],
+[2015,"Secret Wars","Secret Wars #1–9","Jonathan Hickman, Esad Ribić","Le multivers s'effondre ; Fatalis bâtit Battleworld avec les débris.","Avengers : Secret Wars (2027, à venir)"],
+[2016,"Civil War II","Civil War II #0–8","Brian Michael Bendis, David Marquez","Un Inhumain voit l'avenir ; faut-il punir des crimes pas encore commis ?",""],
+[2017,"Secret Empire","Secret Empire #0–10","Nick Spencer, Steve McNiven","Un Captain America réécrit par le Cube cosmique dirige Hydra.","","Ce Captain America « Hydra » a été annulé à la fin de la saga."],
+[2019,"House of X / Powers of X","HoX #1–6, PoX #1–6","Jonathan Hickman, Pepe Larraz, R. B. Silva","Les mutants fondent une nation sur l'île vivante de Krakoa.",""],
+[2019,"La Guerre des royaumes","War of the Realms #1–6","Jason Aaron, Russell Dauterman","Malekith envahit Midgard avec les armées des Dix Royaumes.",""],
+[2020,"King in Black","King in Black #1–5","Donny Cates, Ryan Stegman","Knull, dieu des symbiotes, plonge la Terre dans les ténèbres.",""],
+[2022,"Judgment Day","A.X.E. : Judgment Day #1–6","Kieron Gillen, Valerio Schiti","Un Céleste juge l'humanité, les Éternels et les mutants.",""],
+[2023,"Ultimate Invasion","Ultimate Invasion #1–4","Jonathan Hickman, Bryan Hitch","Le Créateur bâtit un nouveau monde sans héros : la Terre-6160.",""],
+[2024,"Blood Hunt","Blood Hunt #1–5","Jed MacKay, Pepe Larraz","Les vampires obscurcissent le ciel de la planète entière.",""],
+[2025,"One World Under Doom","One World Under Doom (2025)","Ryan North, R. B. Silva","Fatalis, devenu Sorcier suprême, se proclame empereur de la Terre.","Avengers : Doomsday (2026), en esprit"],
+[2025,"Imperial","Imperial #1–4","Jonathan Hickman, Federico Vicentini, Iban Coello","Les dirigeants des empires galactiques sont assassinés : la guerre redessine l'espace.",""],
+[2025,"Age of Revelation","Overture #1 et 16 mini-séries","Jed MacKay, Ryan Stegman et autres","Dix ans dans le futur, Doug Ramsey, héritier d'Apocalypse, règne sur l'Amérique.",""],
+[2026,"Death Spiral","Amazing Spider-Man / Venom","Collectif","Crossover entre Spider-Man et Venom.","","Détails de l'intrigue non vérifiés ici."],
+[2026,"Avengers : Armageddon","Avengers: Armageddon #1–5","Chip Zdarsky, Frank Alpizar, Delio Diaz","Événement qui change l'équipe et mène à un nouvel Avengers #1 (septembre 2026).",""],
+[2026,"Queen in Black","Queen in Black","Al Ewing et autres","Hela, déesse de la mort, s'empare du règne des symbiotes.",""],
+[2026,"DNX","X-Men et 4 Fantastiques","Collectif","Crossover mutants contre 4 Fantastiques face à la menace « 3K ».","","Détails de l'intrigue non vérifiés ici."],
+[2026,"Midnight Universe","Midnight X-Men, Fantastic Four, Spider-Man #1","Jonathan Hickman, Phillip Kennedy Johnson, Benjamin Percy","Nouvelle ligne d'horreur lancée le 7 octobre 2026.",""]];
+
+/* ---------- MCU ---------- */
+const MCU=[
+["Iron Man","2008-05-02","F",1],["L'Incroyable Hulk","2008-06-13","F",1],["Iron Man 2","2010-05-07","F",1],["Thor","2011-05-06","F",1],["Captain America : First Avenger","2011-07-22","F",1],["Avengers","2012-05-04","F",1],
+["Iron Man 3","2013-05-03","F",2],["Thor : Le Monde des ténèbres","2013-11-08","F",2],["Captain America : Le Soldat de l'Hiver","2014-04-04","F",2],["Les Gardiens de la Galaxie","2014-08-01","F",2],["Avengers : L'Ère d'Ultron","2015-05-01","F",2],["Ant-Man","2015-07-17","F",2],
+["Captain America : Civil War","2016-05-06","F",3],["Doctor Strange","2016-11-04","F",3],["Les Gardiens de la Galaxie Vol. 2","2017-05-05","F",3],["Spider-Man : Homecoming","2017-07-07","F",3],["Thor : Ragnarok","2017-11-03","F",3],["Black Panther","2018-02-16","F",3],["Avengers : Infinity War","2018-04-27","F",3],["Ant-Man et la Guêpe","2018-07-06","F",3],["Captain Marvel","2019-03-08","F",3],["Avengers : Endgame","2019-04-26","F",3],["Spider-Man : Far From Home","2019-07-02","F",3],
+["WandaVision","2021-01-15","S",4],["Falcon et le Soldat de l'Hiver","2021-03-19","S",4],["Loki","2021-06-09","S",4],["Black Widow","2021-07-09","F",4],["What If…?","2021-08-11","A",4],["Shang-Chi et la Légende des Dix Anneaux","2021-09-03","F",4],["Les Éternels","2021-11-05","F",4],["Hawkeye","2021-11-24","S",4],["Spider-Man : No Way Home","2021-12-17","F",4],["Moon Knight","2022-03-30","S",4],["Doctor Strange in the Multiverse of Madness","2022-05-06","F",4],["Ms. Marvel","2022-06-08","S",4],["Thor : Love and Thunder","2022-07-08","F",4],["I Am Groot","2022-08-10","A",4],["She-Hulk : Avocate","2022-08-18","S",4],["Werewolf by Night","2022-10-07","S",4,"Spécial Halloween en noir et blanc."],["Black Panther : Wakanda Forever","2022-11-11","F",4],["Les Gardiens de la Galaxie : Joyeuses Fêtes","2022-11-25","S",4,"Spécial de Noël."],
+["Ant-Man et la Guêpe : Quantumania","2023-02-17","F",5],["Les Gardiens de la Galaxie Vol. 3","2023-05-05","F",5],["Secret Invasion","2023-06-21","S",5],["Loki, saison 2","2023-10-05","S",5],["The Marvels","2023-11-10","F",5],["What If…?, saison 2","2023-12-22","A",5],["Echo","2024-01-09","S",5,"Public averti (TV-MA aux États-Unis)."],["X-Men '97","2024-03-20","A",5,"Marvel Animation, hors continuité du MCU."],["Deadpool & Wolverine","2024-07-26","F",5,"Public averti (classé R aux États-Unis)."],["Agatha All Along","2024-09-18","S",5],["What If…?, saison 3","2024-12-22","A",5],["Your Friendly Neighborhood Spider-Man","2025-01-29","A",5,"Animation hors continuité principale."],["Captain America : Brave New World","2025-02-14","F",5],["Daredevil: Born Again","2025-03-04","S",5,"Public averti (TV-MA aux États-Unis)."],["Thunderbolts*","2025-05-02","F",5],["Ironheart","2025-06-24","S",5],
+["Les 4 Fantastiques : Premiers pas","2025-07-25","F",6],["Eyes of Wakanda","2025-08-01","A",6,"","Rattachement de phase non confirmé ici."],["Marvel Zombies","2025-09-24","A",6,"Public averti : première série d'animation Marvel classée TV-MA.","Rattachement de phase non confirmé ici."],["Wonder Man","2026-01-27","S",6],["Daredevil: Born Again, saison 2","2026-03-24","S",6,"Public averti (TV-MA aux États-Unis)."],["The Punisher : One Last Kill","2026-05-12","S",6,"Spécial d'environ une heure. Contenu très violent : vérifiez la classification."],["X-Men '97, saison 2","2026-07-01","A",6,"Marvel Animation, hors continuité du MCU."],["Spider-Man : Brand New Day","2026-07-31","F",6,"Record de démarrage en Amérique du Nord : 360 M$ selon Sony."],["VisionQuest","2026-10-13","S",6,"Diffusée le 14 octobre en France."],["Avengers : Doomsday","2026-12-18","F",6,"Sorti au cinéma il y a quelques jours."],["Avengers : Secret Wars","2027-12-17","F",6,"","À venir : clôture prévue de la Multiverse Saga."]];
+const CHRONO=[["Captain America : First Avenger","1942–1945"],["Captain Marvel","1995"],["Iron Man",""],["Iron Man 2",""],["L'Incroyable Hulk",""],["Thor",""],["Avengers","2012"],["Iron Man 3",""],["Thor : Le Monde des ténèbres",""],["Captain America : Le Soldat de l'Hiver",""],["Les Gardiens de la Galaxie",""],["Les Gardiens de la Galaxie Vol. 2",""],["Avengers : L'Ère d'Ultron",""],["Ant-Man",""],["Captain America : Civil War",""],["Black Widow",""],["Black Panther",""],["Spider-Man : Homecoming",""],["Doctor Strange",""],["Thor : Ragnarok",""],["Ant-Man et la Guêpe",""],["Avengers : Infinity War","2018"],["Avengers : Endgame","2023"],["Spider-Man : Far From Home","2024"]];
+const PHASES=[[1,"2008–2012","Infinity Saga","#e62429"],[2,"2013–2015","Infinity Saga","#c41e3a"],[3,"2016–2019","Infinity Saga","#8a1c1c"],[4,"2021–2022","Multiverse Saga","#1d5bd0"],[5,"2023–2025","Multiverse Saga","#0b8a7c"],[6,"2025–2027","Multiverse Saga","#6a3fc9"]];
+
+/* ---------- GLOSSAIRE ---------- */
+const GLOSS=[
+["Terre-616","Nom de l'univers principal des comics Marvel."],["Terre-199999","Désignation officielle du MCU dans les guides Marvel."],["Multivers","Ensemble de toutes les réalités parallèles."],["Variante","Version d'un personnage venue d'une autre réalité (Loki, Spider-Man…)."],["Retcon","« Continuité rétroactive » : réécrire après coup ce qui s'était passé."],["Event / crossover","Saga qui traverse plusieurs séries à la fois."],["Incursion","Collision de deux Terres qui détruit les deux univers (Hickman, 2013–2015)."],["Ligne temporelle sacrée","Chronologie unique protégée par la TVA dans la série Loki."],["TVA","Autorité de variance temporelle, bureaucratie qui surveille le temps."],["Nexus","Point clé d'une réalité : un événement ou un être qui peut tout changer."],["Gène X","Gène qui fait d'une personne un mutant."],["Brume terrigène","Brouillard qui révèle les pouvoirs des Inhumains."],["Héraut","Serviteur de Galactus qui lui trouve des planètes à dévorer."],["Vibranium","Métal du Wakanda qui absorbe les vibrations ; le bouclier de Captain America en contient."],["Adamantium","Alliage presque indestructible des griffes de Wolverine."],["Rayons gamma","Radiations à l'origine de Hulk, She-Hulk et l'Abomination."],["Cube cosmique","Objet capable de réaliser les désirs ; le Tesseract en est une version dans le MCU."],["Darkhold","Livre maudit de magie noire."],["Âges des comics","Or (1938–1956), argent (1956–1970), bronze (1970–1985), moderne : un découpage d'historiens, pas officiel."],["Méthode Marvel","Dans les années 60, le dessinateur racontait l'histoire en images avant que le scénariste n'écrive les dialogues."],["Scène post-générique","Courte scène après le générique, devenue la signature du MCU."],["Snap / Blip","Disparition de la moitié de la vie par Thanos (2018) et retour cinq ans plus tard (2023) dans le MCU."],["Phase / Saga","Découpage des films du MCU : 6 phases réparties en 2 sagas."],["Fiche « à vérifier »","Dans cette page, première apparition dont le numéro exact reste incertain."]];
+
+/* ---------- SOURCES ---------- */
+const SRC=[
+["Marvel.com : personnages","https://www.marvel.com/characters",1],["Marvel.com : comics","https://www.marvel.com/comics",1],["Marvel.com : films","https://www.marvel.com/movies",1],
+["Marvel.com : Avengers : Doomsday (date de sortie)","https://www.marvel.com/movies/avengers-doomsday",1],
+["Marvel.com : The Punisher : One Last Kill","https://www.marvel.com/tv-shows/the-punisher-one-last-kill/1",1],
+["Marvel.com : X-Men '97 saison 2","https://marvel.com/articles/tv-shows/x-men-97-season-2-trailer-july-1-2026-release-date-disney-plus",1],
+["Marvel.com : Imperial (2025)","https://www.marvel.com/articles/comics/imperial-1-launch-trailer-a-new-galactic-order-emerges",1],
+["Marvel.com : Age of Revelation (2025)","https://www.marvel.com/articles/comics/the-age-of-revelation-takes-the-marvel-universe-10-years-into-the-future-in-new-series",1],
+["Marvel.com : Avengers : Armageddon (2026)","https://www.marvel.com/articles/comics/armageddon-assembles-marvel-comics-event-june-2026",1],
+["Marvel.com : Midnight Universe (2026)","https://marvel.com/articles/comics/midnight-universe-series-announcement-fall-2026",1],
+["Disney : Avengers : Doomsday","https://movies.disney.com/avengers-doomsday",1],
+["Disney+ : Eyes of Wakanda","https://ondisneyplus.disney.com/show/eyes-of-wakanda",1],
+["Disney+ : Marvel Zombies","https://ondisneyplus.disney.com/show/marvel-zombies",1],
+["AP / PBS : record de Spider-Man : Brand New Day","https://pbs.org/newshour/arts/spider-man-brand-new-day-nets-second-best-north-american-opening-ever-with-355-million",0],
+["ABC : Wonder Man sur Disney+","https://abc.com/news/5016685c-df6e-4dc8-9049-d1d95a24ea52/category/2743918",0],
+["Digital Trends : date de VisionQuest","https://www.digitaltrends.com/movies/disney-just-confirmed-the-visionquest-release-date-finally-moving-the-wandavision-trilogy-toward-its-conclusion/",0],
+["AIPT : lancement de l'univers Midnight le 7 octobre 2026","https://aiptcomics.com/2026/06/18/midnight-universe-marvel-comics/",0],
+["Marvel Database (Fandom, encyclopédie collaborative)","https://marvel.fandom.com/",0],
+["Wikipédia : Marvel Comics","https://fr.wikipedia.org/wiki/Marvel_Comics",0],
+["Wikipédia : univers cinématographique Marvel","https://fr.wikipedia.org/wiki/Univers_cin%C3%A9matographique_Marvel",0]];
+
+/* ---------- Trous noirs : clic ---------- */
+let tip=null;
+document.addEventListener('click',e=>{const b=e.target.closest('.bhb');if(tip){tip.remove();tip=null}if(!b)return;e.stopPropagation();tip=document.createElement('div');tip.setAttribute('role','status');tip.style.cssText='position:fixed;z-index:99;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,92vw);background:#0c0b10;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);border-left:6px solid #e62429;font-size:16px';tip.innerHTML='<b>Trou noir.</b> '+esc(b.dataset.note)+' <a href="#trous-noirs" style="color:#ff8a8d">Tous les mystères</a>';document.body.appendChild(tip);setTimeout(()=>{if(tip){tip.remove();tip=null}},7000)},true);
+
+/* ---------- ORRERY ---------- */
+const svg=$('#orrery'),NS='http://www.w3.org/2000/svg',CX=300,CY=300,RR=[0,92,158,218,262],COL={c:'#e62429',f:'#4f86ff',a:'#2fc4ae'};
+let orb='';for(const r of RR.slice(1))orb+=`<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="#2c2a33" stroke-dasharray="3 6"/>`;
+orb+=`<circle cx="${CX}" cy="${CY}" r="58" fill="#e62429" opacity=".12"/><g class="nd" tabindex="0" role="button" data-id="616" aria-label="Terre-616"><circle cx="${CX}" cy="${CY}" r="40" fill="#e62429"/><circle cx="${CX-12}" cy="${CY-12}" r="14" fill="#ff6f73" opacity=".7"/><text x="${CX}" y="${CY+5}" text-anchor="middle" style="font:400 20px Anton,sans-serif;fill:#fff">616</text></g>`;
+const SH={raimi:'Raimi',webb:'Webb',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:"X-Men '97"};
+const ringNodes=[1,2,3,4].map(r=>VERSES.filter(v=>v.r===r));
+const ND=[];
+ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>{const a0=i/arr.length*Math.PI*2+ri*.6;ND.push({v,r:RR[ri+1],a0,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)});orb+=`<g class="nd" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc(v.n)}"><circle r="${v.k==='c'?13:15}" fill="${COL[v.k]}" stroke="#0c0b10" stroke-width="3"/><circle r="5" cx="-4" cy="-4" fill="#fff" opacity=".35"/><text y="27" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:SH[v.id])}</text></g>`}));
+svg.innerHTML=orb;
+const gEls=[...svg.querySelectorAll('.nd')].slice(1);
+let t0=performance.now(),paused=RM,tAcc=0,last=t0;
+function place(t){gEls.forEach((g,i)=>{const n=ND[i],a=n.a0+t*n.sp;g.setAttribute('transform',`translate(${(CX+Math.cos(a)*n.r).toFixed(1)},${(CY+Math.sin(a)*n.r).toFixed(1)})`)})}
+function loop(now){if(!paused)tAcc+=(now-last)/1000;last=now;place(tAcc);if(!RM)requestAnimationFrame(loop)}
+place(0);if(!RM)requestAnimationFrame(loop);
+$('#orbPause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Reprendre':'Pause'};
+if(RM){$('#orbPause').textContent='Animation désactivée';$('#orbPause').disabled=true}
+let CH=[];
+function showVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;const ppl=CH.filter(c=>String(c.u).split(/[ →]+/).includes(v.num)||(v.id==='616'&&c.u==='616'));
+ const list=v.id==='616'?`<p class="small">${ppl.length} fiches de cette page vivent ici.</p>`:(ppl.length?`<p class="small">Fiches liées : ${ppl.map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join(', ')}</p>`:'');
+ $('#vinfo').innerHTML=`<h3>${esc(v.n)} ${v.num!=='—'?'· Terre-'+esc(v.num):''} ${v.b?bh(v.b):''}</h3><p class="small">${esc(v.d)} (${esc(v.y)})</p>${list}<a href="#v-${v.id}">Voir dans le multivers</a>`;
+ $$('.vcard').forEach(c=>c.classList.toggle('sel',c.id==='v-'+id));if(scroll)document.getElementById('v-'+id)?.scrollIntoView({block:'center'})}
+svg.addEventListener('click',e=>{const g=e.target.closest('.nd');if(g){paused=true;$('#orbPause').setAttribute('aria-pressed','true');$('#orbPause').textContent='Reprendre';showVerse(g.dataset.id)}});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nd')){e.preventDefault();showVerse(e.target.closest('.nd').dataset.id)}});
+
+/* ---------- HISTOIRE ---------- */
+let era='';
+function drawHist(){const L=HIST.filter(h=>{if(!era)return true;const e=ERAS.find(x=>x[0]===era);return h[0]>=e[2]&&h[0]<=e[3]});$('#histList').innerHTML=L.map((h,i)=>`<div class="ev" style="animation-delay:${Math.min(i,12)*40}ms"><div class="y">${h[0]}</div><div><span class="era">${esc(ERAS.find(e=>h[0]>=e[2]&&h[0]<=e[3])[1])}</span><h3>${esc(h[1])} ${h[3]?bh(h[3]):''}</h3><p>${esc(h[2])}</p></div></div>`).join('')}
+$('#eraBtns').innerHTML=`<button class="chip" data-e="" aria-pressed="true">Toutes</button>`+ERAS.map(e=>`<button class="chip" data-e="${e[0]}" aria-pressed="false">${esc(e[1])}</button>`).join('');
+$('#eraBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.e;$$('#eraBtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHist()};
+drawHist();
+function player(btn,sel,box){let tm=null;btn.onclick=()=>{if(tm){clearInterval(tm);tm=null;btn.textContent='▶ Lecture animée';return}const els=$$(sel);let i=0;btn.textContent='■ Arrêter';const step=()=>{els.forEach(e=>e.classList.remove('on'));if(i>=els.length){clearInterval(tm);tm=null;btn.textContent='▶ Lecture animée';return}const el=els[i++];el.classList.add('on');const c=$(box);c.scrollTop=el.offsetTop-20};step();tm=setInterval(step,RM?2600:1600)}}
+player($('#histPlay'),'#histList .ev','#histList');
+
+/* ---------- COSMOLOGIE ---------- */
+$('#pyr').innerHTML=COSMO.map((c,i)=>`<button style="width:${30+i*10}%;background:${c[1]};animation-delay:${i*80}ms" data-i="${i}" aria-pressed="false">${esc(c[0])}</button>`).join('');
+function cos(i){const c=COSMO[i];$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`;$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$('#pyr').onclick=e=>{const b=e.target.closest('button');if(b)cos(+b.dataset.i)};cos(1);
+document.querySelector('#cosmologie .lead').insertAdjacentHTML('beforeend',' '+bh("Ce classement n'est pas officiel : il change selon les auteurs et les époques (Al Ewing a par exemple ajouté le Premier Firmament dans Ultimates², en 2017)."));
+
+/* ---------- MULTIVERS ---------- */
+let vk='';
+const KN={c:'Comics',f:'Films et séries',a:'Animation'};
+$('#vFilt').innerHTML=`<button class="chip" data-k="" aria-pressed="true">Toutes (${VERSES.length})</button>`+Object.entries(KN).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="false">${n}</button>`).join('');
+function drawV(){$('#vGrid').innerHTML=VERSES.filter(v=>!vk||v.k===vk).map(v=>`<article class="card vcard" id="v-${v.id}"><div class="vnum">${v.num==='—'||v.num==='?'||v.num==='multiples'?esc(v.num):'Terre-'+esc(v.num)}</div><h3>${esc(v.n)} ${v.b?bh(v.b):''}</h3><span class="tag ${v.k}">${KN[v.k]}</span><span class="tag">${esc(v.y)}</span><p>${esc(v.d)}</p><button class="chip" data-show="${v.id}">Voir sur la carte</button></article>`).join('')}
+$('#vFilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;vk=b.dataset.k;$$('#vFilt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawV()};
+$('#vGrid').onclick=e=>{const b=e.target.closest('[data-show]');if(b){showVerse(b.dataset.show);$('#accueil').scrollIntoView()}};
+drawV();
+
+/* ---------- MONDES ---------- */
+const ys=$('#yggsvg');
+let yg=`<path d="M250 540 C240 470 255 420 250 280 C245 200 260 140 250 70" stroke="#7a5a3a" stroke-width="22" fill="none" stroke-linecap="round"/>`;
+REALMS.forEach(r=>{yg+=`<path d="M250 ${r[2]+ (r[1]===250?0:20)} Q ${(250+r[1])/2} ${r[2]-30} ${r[1]} ${r[2]}" stroke="#8c6a45" stroke-width="7" fill="none" stroke-linecap="round"/>`});
+yg+=`<path d="M250 520 q-80 10 -150 30 M250 520 q80 10 150 30 M250 530 q-30 15 -60 25 M250 530 q30 15 60 25" stroke="#6b4c2e" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const RC=['#e8b923','#3fa36b','#8fd3ff','#b07a3c','#2f6bd8','#9fd8ee','#5a4d7a','#e65a1e','#7a8a96'];
+REALMS.forEach((r,i)=>{yg+=`<g class="rl" tabindex="0" role="button" data-i="${i}" aria-label="${esc(r[0])}"><circle cx="${r[1]}" cy="${r[2]}" r="30" fill="${RC[i]}" stroke="var(--card)" stroke-width="4"/><circle cx="${r[1]-9}" cy="${r[2]-9}" r="9" fill="#fff" opacity=".35"/><text x="${r[1]}" y="${r[2]+48}" text-anchor="middle">${esc(r[0])}</text></g>`});
+ys.innerHTML=yg;
+function realm(i){const r=REALMS[i];$('#yggd').innerHTML=`<h3>${esc(r[0])}</h3><p>${esc(r[3])}</p><p class="small">Dans le MCU : ${esc(r[4])}</p><p class="small">Les Neuf Royaumes apparaissent dès Journey into Mystery (1962). Les comics ont révélé en 2014 un dixième royaume, Heven, celui des anges.</p>`;$$('#yggsvg .rl circle:first-child').forEach((c,j)=>c.setAttribute('stroke',j===i?'#e62429':'var(--card)'))}
+ys.onclick=e=>{const g=e.target.closest('.rl');if(g)realm(+g.dataset.i)};ys.onkeydown=e=>{if(e.key==='Enter'&&e.target.closest('.rl'))realm(+e.target.closest('.rl').dataset.i)};realm(4);
+const plc=a=>a.map(p=>`<article class="card pl" style="background:var(--bg)"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>${p[2]?`<span class="tag f">${esc(p[2])}</span>`:`<span class="tag">Comics seulement</span>`}</article>`).join('');
+$('#plSpace').innerHTML=plc(SPACE);$('#plEarth').innerHTML=plc(EARTH);$('#plDim').innerHTML=plc(DIMS);
+
+/* ---------- GEMMES ---------- */
+let gMode=1;const gs=$('#gauntlet');
+function drawGems(){let s=`<circle cx="230" cy="230" r="170" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="230" cy="230" r="70" fill="var(--card)"/><text x="230" y="226" text-anchor="middle" style="font:400 22px Anton,sans-serif">GANT DE</text><text x="230" y="252" text-anchor="middle" style="font:400 22px Anton,sans-serif">L'INFINI</text>`;
+ GEMS.forEach((g,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=230+Math.cos(a)*170,y=230+Math.sin(a)*170,c=g[gMode?2:1];s+=`<g class="gm" tabindex="0" role="button" data-i="${i}" aria-label="Gemme ${esc(g[0])}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="44" fill="${c}" opacity=".25" class="pulse" style="animation-delay:${i*.4}s"/><path d="M${x} ${y-30} L${x+26} ${y-6} L${x+16} ${y+26} L${x-16} ${y+26} L${x-26} ${y-6}Z" fill="${c}" stroke="#fff" stroke-width="2"/><path d="M${x} ${y-30} L${x+8} ${y-4} L${x} ${y+26} L${x-8} ${y-4}Z" fill="#fff" opacity=".3"/><text x="${x}" y="${y+48}" text-anchor="middle">${esc(g[0])}</text></g>`});gs.innerHTML=s}
+function gem(i){const g=GEMS[i];$('#gemd').innerHTML=`<h3 style="color:${g[gMode?2:1]}">Gemme : ${esc(g[0])}</h3><p>${esc(g[3])}</p><p><b>Dans le MCU :</b> ${esc(g[4])}</p><p class="small">Comics : d'abord « Gemmes de l'âme » (1972), réunies par Thanos en 1977, rebaptisées Gemmes de l'infini en 1990. Depuis 2018, leurs couleurs suivent celles du MCU.</p>`;$$('#gauntlet .gm').forEach((x,j)=>x.setAttribute('aria-pressed',j===i))}
+drawGems();gem(0);
+gs.onclick=e=>{const g=e.target.closest('.gm');if(g)gem(+g.dataset.i)};gs.onkeydown=e=>{if(e.key==='Enter'&&e.target.closest('.gm'))gem(+e.target.closest('.gm').dataset.i)};
+$('#gC').onclick=()=>{gMode=0;$('#gC').setAttribute('aria-pressed','true');$('#gM').setAttribute('aria-pressed','false');drawGems();gem(0)};
+$('#gM').onclick=()=>{gMode=1;$('#gM').setAttribute('aria-pressed','true');$('#gC').setAttribute('aria-pressed','false');drawGems();gem(0)};
+
+/* ---------- ESPÈCES ---------- */
+$('#spGrid').innerHTML=SPEC.map(s=>`<article class="card" style="background:var(--bg)"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><span class="small">Exemple : ${esc(s[2])}</span></article>`).join('');
+
+/* ---------- SAGAS ---------- */
+let sd='';
+const decs=[...new Set(SAGAS.map(s=>Math.floor(s[0]/10)*10))];
+$('#sgDec').innerHTML=`<button class="chip" data-d="" aria-pressed="true">Toutes (${SAGAS.length})</button>`+decs.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">Années ${d}</button>`).join('');
+function drawS(){$('#sgList').innerHTML=SAGAS.filter(s=>!sd||Math.floor(s[0]/10)*10==sd).map(s=>`<article class="sg"><div class="y">${s[0]}</div><div><h3>${esc(s[1])} ${s[6]?bh(s[6]):''} ${s[5]&&s[5].includes('à venir')?bh('Adaptation pas encore sortie.'):''}</h3><span class="small">${esc(s[2])} · ${esc(s[3])}</span><p>${esc(s[4])}</p>${s[5]?`<span class="tag f">À l'écran : ${esc(s[5])}</span>`:''}</div></article>`).join('')}
+$('#sgDec').onclick=e=>{const b=e.target.closest('button');if(!b)return;sd=b.dataset.d;$$('#sgDec button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawS()};
+drawS();player($('#sgPlay'),'#sgList .sg','#sgList');
+
+/* ---------- MCU ---------- */
+const PC=Object.fromEntries(PHASES.map(p=>[p[0],p[3]]));
+const KL={F:'Film',S:'Série / spécial',A:'Animation'};
+$('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<div class="ph" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</div>`}).join('');
+const today=new Date();const iso=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const Y0=2008,Y1=2028,tr=$('#mcuTrack');
+let th='';for(let y=Y0;y<=Y1;y++){const x=(y-Y0)/(Y1-Y0)*96+2;th+=`<div class="yl" style="left:${x}%"></div><div class="yr" style="left:${x}%">${y}</div>`}
+const lanes={F:12,S:46,A:80};
+MCU.forEach((m,i)=>{const d=iso(m[1]),x=((d.getFullYear()+d.getMonth()/12+d.getDate()/365)-Y0)/(Y1-Y0)*96+2;th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(m[0])}" style="left:${x}%;top:${lanes[m[2]]}px;background:${PC[m[3]]};animation-delay:${i*25}ms"></button>`});
+th+=`<span class="small" style="position:absolute;left:0;top:-4px">Films</span><span class="small" style="position:absolute;left:0;top:30px">Séries</span><span class="small" style="position:absolute;left:0;top:64px">Animation</span>`;
+tr.innerHTML=th;
+const fmt=d=>iso(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function mInfo(i){const m=MCU[i];const fut=iso(m[1])>today;$('#mcuInfo').innerHTML=`<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${fut?'Prévu le ':'Sorti le '}${fmt(m[1])}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}`;$$('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));$$('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))}
+tr.onclick=e=>{const d=e.target.closest('.dot');if(d)mInfo(+d.dataset.i)};
+let mOrd='r';
+function drawML(){if(mOrd==='r'){$('#mcuList').innerHTML=MCU.map((m,i)=>`<div class="ml" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(m[0])}</b> <span class="small">· ${KL[m[2]]} · ${fmt(m[1])}</span>${m[4]?`<br><span class="small">${esc(m[4])}</span>`:''}</span><span class="tag" style="background:${PC[m[3]]};color:#fff">P${m[3]}</span></div>`).join('')}
+ else{$('#mcuList').innerHTML=`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`+CHRONO.map((c,j)=>{const i=MCU.findIndex(m=>m[0]===c[0]);return `<div class="ml" data-i="${i}"><span class="n">${j+1}</span><span><b>${esc(c[0])}</b>${c[1]?` <span class="small">· se déroule en ${esc(c[1])}</span>`:''}</span><span class="tag" style="background:${PC[MCU[i][3]]};color:#fff">P${MCU[i][3]}</span></div>`}).join('')}}
+$('#mcuList').onclick=e=>{const l=e.target.closest('.ml');if(l)mInfo(+l.dataset.i)};
+$('#mOrdR').onclick=()=>{mOrd='r';$('#mOrdR').setAttribute('aria-pressed','true');$('#mOrdC').setAttribute('aria-pressed','false');drawML()};
+$('#mOrdC').onclick=()=>{mOrd='c';$('#mOrdC').setAttribute('aria-pressed','true');$('#mOrdR').setAttribute('aria-pressed','false');drawML()};
+drawML();mInfo(MCU.findIndex(m=>m[0]==='Avengers : Doomsday'));
+{let tm=null;const b=$('#mPlay');b.onclick=()=>{if(tm){clearInterval(tm);tm=null;b.textContent='▶ Lecture animée';return}let k=0;b.textContent='■ Arrêter';const seq=mOrd==='r'?MCU.map((m,i)=>i):CHRONO.map(c=>MCU.findIndex(m=>m[0]===c[0]));const st=()=>{if(k>=seq.length){clearInterval(tm);tm=null;b.textContent='▶ Lecture animée';return}const i=seq[k++];mInfo(i);const d=tr.querySelector(`[data-i="${i}"]`);d&&d.scrollIntoView({block:'nearest',inline:'center'})};st();tm=setInterval(st,RM?2400:900)}}
+
+/* ---------- GLOSSAIRE / SOURCES ---------- */
+$('#glGrid').innerHTML=GLOSS.map(g=>`<div class="card" style="background:var(--bg)"><h3 style="font-size:20px">${esc(g[0])}</h3><p style="margin:0">${esc(g[1])}</p></div>`).join('');
+$('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a><span class="off ${s[2]?'':'unoff'}">${s[2]?'officiel':'non officiel'}</span></li>`).join('');
+
+/* ---------- PERSONNAGES ---------- */
+const TN={H:'Héros',V:'Vilain',A:'Ambigu',C:'Entité cosmique'},TC={H:'#1d5bd0',V:'#e62429',A:'#0b8a7c',C:'#6a3fc9'};
+const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|les|l'|de|du|des)$/i.test(w)).slice(0,2).map(w=>w.replace(/^l'/i,'')[0]).join('').toUpperCase();
+const emb=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
+let shown=60,FL=[];
+const uName=u=>/^\d/.test(u)?'Terre-'+u:u;
+function filt(){const q=$('#q').value.trim().toLowerCase(),t=$('#fT').value,g=$('#fG').value,u=$('#fU').value,d=$('#fD').value,s=$('#fS').value;
+ FL=CH.filter(c=>(!t||c.t===t)&&(!g||c.g.includes(g))&&(!u||c.u===u)&&(!d||Math.floor(c.y/10)*10==d)&&(!q||(c.n+' '+c.r+' '+c.p+' '+c.o+' '+c.c).toLowerCase().includes(q)));
+ FL.sort(s==='y'?(a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'):(a,b)=>a.n.localeCompare(b.n,'fr'));drawC()}
+function drawC(){$('#cCount').textContent=`${FL.length} fiche${FL.length>1?'s':''} sur ${CH.length}`;$('#cGrid').innerHTML=FL.slice(0,shown).map(c=>`<button class="pc" data-s="${c.s}">${emb(c)}<span><b>${esc(c.n)}</b><span>${TN[c.t]} · ${c.y} · ${esc(uName(c.u))}</span></span></button>`).join('');$('#more').hidden=FL.length<=shown}
+['q','fT','fG','fU','fD','fS'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;filt()}));
+$('#more').onclick=()=>{shown+=60;drawC()};
+$('#cGrid').onclick=e=>{const b=e.target.closest('.pc');if(b)location.hash='p-'+b.dataset.s};
+const dlg=$('#dlg');
+function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComponent((c.r&&!/inconnu|\(/i.test(c.r)?c.r:c.n.replace(/\(.*?\)/g,'')).trim());
+ $('#dlgC').innerHTML=`<div class="mh">${emb(c)}<div><h3 id="dlgT">${esc(c.n)}</h3><span>${esc(c.r)}</span></div><button class="xbtn" id="xb" aria-label="Fermer">×</button></div><div class="mb">
+ <dl><dt>Type</dt><dd>${TN[c.t]}</dd><dt>Univers</dt><dd>${esc(uName(c.u))}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd><dt>Origine</dt><dd>${esc(c.o)} ${c.b?bh(c.b):''}</dd><dt>Pouvoirs</dt><dd>${esc(c.p)}</dd><dt>À l'écran</dt><dd>${esc(c.m||'Pas encore adapté en live ou non renseigné')}</dd><dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#equipes" data-team="${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
+ <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="https://www.marvel.com/characters">Marvel.com (officiel)</a></p></div>`;
+ $('#xb').onclick=closeC;if(!dlg.open)dlg.showModal()}
+function closeC(){if(dlg.open)dlg.close();if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search+'#personnages')}
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeC();const a=e.target.closest('[data-team]');if(a){closeC();setTimeout(()=>selTeam(a.dataset.team),50)}});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeC()});
+function route(){const h=location.hash.slice(1);if(h.startsWith('p-'))openC(h.slice(2));else if(dlg.open)dlg.close()}
+addEventListener('hashchange',route);
+
+/* ---------- ÉQUIPES + GRAPHE ---------- */
+let selTeam=()=>{};
+function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
+ $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p><div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
+ const top=Object.keys(TEAMS).sort((a,b)=>cnt(b)-cnt(a));
+ $('#gFilt').innerHTML=`<button class="chip" data-g="" aria-pressed="true">Toutes</button>`+top.slice(0,14).map(k=>`<button class="chip" data-g="${k}" aria-pressed="false">${esc(TEAMS[k][0])}</button>`).join('');
+ $('#fG').insertAdjacentHTML('beforeend',top.map(k=>`<option value="${k}">${esc(TEAMS[k][0])}</option>`).join(''));
+ if(!window.d3){$('#gStat').textContent="Le graphe n'a pas pu se charger (bibliothèque d3 indisponible). Les fiches d'équipe ci-dessous restent complètes.";return}
+ const gsv=d3.select('#graph'),W=$('#graph').clientWidth||900,H=600;gsv.attr('viewBox',`0 0 ${W} ${H}`);
+ const nodes=[],links=[];Object.entries(TEAMS).forEach(([k,t])=>nodes.push({id:'T'+k,k,team:1,label:t[0],col:t[3],r:10+Math.sqrt(cnt(k))*3}));
+ CH.filter(c=>c.g.length).forEach(c=>{nodes.push({id:c.s,label:c.n,col:TC[c.t],r:c.g.length>1?6:4,c});c.g.forEach(g=>links.push({source:c.s,target:'T'+g}))});
+ $('#gStat').textContent=`${nodes.length-Object.keys(TEAMS).length} personnages, ${Object.keys(TEAMS).length} équipes, ${links.length} liens.`;
+ const zg=gsv.append('g');
+ const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.target.team?42:30).strength(.35)).force('charge',d3.forceManyBody().strength(d=>d.team?-260:-22)).force('center',d3.forceCenter(W/2,H/2)).force('collide',d3.forceCollide(d=>d.r+2)).force('x',d3.forceX(W/2).strength(.04)).force('y',d3.forceY(H/2).strength(.06));
+ const lk=zg.append('g').attr('stroke','var(--line)').selectAll('line').data(links).join('line').attr('stroke-width',1);
+ const nd=zg.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>d.team?'tm':'ch').style('cursor','pointer');
+ nd.append('circle').attr('r',d=>d.r).attr('fill',d=>d.col).attr('stroke','var(--card)').attr('stroke-width',1.5);
+ nd.filter(d=>d.team).append('text').attr('text-anchor','middle').attr('dy',d=>-d.r-4).text(d=>d.label);
+ nd.filter(d=>!d.team).append('title').text(d=>d.label);
+ const lab=zg.append('text').attr('class','hl').style('font-weight','700');
+ nd.on('mouseenter',(e,d)=>{if(!d.team)lab.attr('x',d.x+8).attr('y',d.y-8).text(d.label)}).on('mouseleave',()=>lab.text(''));
+ nd.on('click',(e,d)=>{if(d.team)selTeam(d.k);else location.hash='p-'+d.c.s});
+ nd.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+ gsv.call(d3.zoom().scaleExtent([.4,4]).on('zoom',e=>zg.attr('transform',e.transform)));
+ const tick=()=>{nodes.forEach(d=>{const m=d.team?70:12;d.x=Math.max(m,Math.min(W-m,d.x));d.y=Math.max(d.team?40:20,Math.min(H-(d.team?30:12),d.y))});lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('transform',d=>`translate(${d.x},${d.y})`)};
+ if(RM){sim.stop();for(let i=0;i<300;i++)sim.tick();tick()}else sim.on('tick',tick);
+ selTeam=k=>{$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k){$('#equipes').scrollIntoView();document.getElementById('t-'+k)?.animate([{outline:'3px solid #e62429'},{outline:'0 solid transparent'}],{duration:2500})}};
+ $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
+
+/* ---------- GRAPHIQUES ---------- */
+function bars(el,rows,max,col){$(el).innerHTML=rows.map(([l,v,c],i)=>`<div class="br"><span>${esc(l)}</span><div><div class="bar" style="width:${(v/max*100).toFixed(1)}%;background:${c||col||'var(--red)'};animation-delay:${i*60}ms"></div></div><span class="v">${v}</span></div>`).join('')}
+function charts(){const dec={};CH.forEach(c=>{const d=Math.floor(c.y/10)*10;dec[d]=(dec[d]||0)+1});const dr=Object.keys(dec).sort().map(d=>[`Années ${d}`,dec[d]]);const mx=Math.max(...dr.map(r=>r[1]));bars('#chDec',dr.map(r=>[r[0],r[1],r[1]===mx?'var(--red)':'#8f8f99']),mx);
+ const top=dr.reduce((a,b)=>b[1]>a[1]?b:a);$('#chTitle').textContent=`Les ${top[0].toLowerCase()} ont créé le plus de personnages de ces fiches`;
+ const TP={H:'Héros',V:'Vilains',A:'Ambigus',C:'Entités cosmiques'};const tp=Object.keys(TP).map(t=>[TP[t],CH.filter(c=>c.t===t).length,TC[t]]);bars('#chType',tp,Math.max(...tp.map(r=>r[1])));
+ const cr={};CH.forEach(c=>(c.c||'').split(',').map(s=>s.replace(/\?/g,'').trim()).filter(Boolean).forEach(n=>cr[n]=(cr[n]||0)+1));const crr=Object.entries(cr).sort((a,b)=>b[1]-a[1]).slice(0,12);bars('#chCre',crr.map((r,i)=>[r[0],r[1],i<2?'var(--red)':'#8f8f99']),crr[0][1]);
+ $('#chMcu').innerHTML=PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);const n=k=>f.filter(m=>m[2]===k).length;const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return `<div class="br"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%"><i style="flex:${n('F')};background:var(--red)"></i><i style="flex:${n('S')};background:var(--blu)"></i><i style="flex:${n('A')};background:var(--tea)"></i></div><span class="v">${f.length}</span></div>`}).join('');
+ const tm=Object.entries(TEAMS).map(([k,t])=>[t[0],CH.filter(c=>c.g.includes(k)).length,t[3]]).sort((a,b)=>b[1]-a[1]).slice(0,12);bars('#chTeam',tm,tm[0][1])}
+
+/* ---------- TROUS NOIRS (liste) ---------- */
+function bhList(){const items=[];VERSES.filter(v=>v.b).forEach(v=>items.push([`Multivers · ${v.n}`,v.b,'#v-'+v.id]));COSMO.filter(c=>c[3]).forEach(c=>items.push([`Cosmologie · ${c[0]}`,c[3],'#cosmologie']));SAGAS.filter(s=>s[6]).forEach(s=>items.push([`Saga · ${s[1]}`,s[6],'#sagas']));MCU.filter(m=>m[5]).forEach(m=>items.push([`MCU · ${m[0]}`,m[5],'#mcu']));CH.filter(c=>c.b).forEach(c=>items.push([`Personnage · ${c.n}`,c.b,'#p-'+c.s]));CH.filter(c=>/vérifier/.test(c.a)).forEach(c=>items.push([`Donnée · ${c.n}`,'Numéro de première apparition à confirmer.','#p-'+c.s]));
+ $('#bhList').innerHTML=items.map(i=>`<li><a href="${i[2]}"><b>${esc(i[0])}</b></a> : ${esc(i[1])}</li>`).join('');$('#trous-noirs .lead').insertAdjacentHTML('beforeend',` ${items.length} trous noirs recensés.`)}
+
+/* ---------- CHARGEMENT DES FICHES ---------- */
+const kp=$$('#kpis b');kp[2].textContent=SAGAS.length;kp[3].textContent=MCU.filter(m=>iso(m[1])<=today).length;
+fetch('chars.json').then(async r=>{if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#loadMsg').textContent=`Chargement des fiches… ${Math.round(got/1024)} Ko reçus`}const txt=new TextDecoder().decode(new Uint8Array(await new Blob(ch).arrayBuffer()));return JSON.parse(txt)}).then(data=>{
+ CH=data.map(c=>({...c,s:slug(c.n)}));$('#loadMsg').remove();kp[1].textContent=CH.length;
+ const us=[...new Set(CH.map(c=>c.u))].sort((a,b)=>a==='616'?-1:b==='616'?1:a.localeCompare(b));$('#fU').insertAdjacentHTML('beforeend',us.map(u=>`<option value="${esc(u)}">${esc(uName(u))}</option>`).join(''));
+ const ds=[...new Set(CH.map(c=>Math.floor(c.y/10)*10))].sort();$('#fD').insertAdjacentHTML('beforeend',ds.map(d=>`<option value="${d}">Années ${d}</option>`).join(''));
+ teamsUI();charts();filt();bhList();showVerse('616');route();
+ addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:c.n,'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
+}).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
