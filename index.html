@@ -195,12 +195,24 @@ fit();
 
 <style>
 .vnum{font-family:Anton,sans-serif;font-size:30px;color:var(--redt);line-height:1}
+.vbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.vsearch{display:flex;gap:10px;align-items:center;flex:1;min-width:240px}
+.vsw{position:relative;flex:1;min-width:0}
+.vsearch input{width:100%;box-sizing:border-box;min-width:0;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.vsearch input:focus{outline:2px solid var(--red);outline-offset:1px}
+#vDia.searching a{opacity:.13}
+#vDia.searching a.hit{opacity:1}
+#vDia a.hit circle{transform:scale(1.9);stroke:var(--ink);stroke-width:2}
+#vDia a.hit text{font-weight:800;fill:var(--redt);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .vmenu{position:relative;display:inline-block}
 .vmenu>button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:48px;font-weight:600;cursor:pointer}
 .vmenu>button:hover,.vmenu>button[aria-expanded=true]{border-color:var(--red)}
 .vmenu .bg{font-size:24px;line-height:1;color:var(--redt)}
 .vlist{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(420px,92vw);max-height:min(60vh,520px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .vlist[hidden]{display:none}
+.vlist .k-x{--kc:var(--mut)}.vlist h4.k-x{color:var(--bg)}
+.vres{width:100%;box-sizing:border-box}
+.vres button .small{margin-left:auto}
 .vlist .k-c{--kc:var(--red)}.vlist .k-f{--kc:var(--blu)}.vlist .k-a{--kc:var(--tea)}
 .vlist h4{margin:10px 0 4px;padding:6px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--kc);border-radius:8px}
 .vlist h4.k-f,.vlist h4.k-a{color:var(--bg)}
@@ -228,7 +240,7 @@ fit();
  <div class="wrap">
   <h2>Le multivers : une infinité de Terres</h2>
   <p class="lead">Chaque réalité porte un numéro. La Terre-616 sert de référence aux comics, la Terre-199999 au MCU. Les variantes d'un même héros vivent dans des Terres différentes.</p>
-  <div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers : <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div>
+  <div class="vbar"><div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers : <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div><div class="vsearch"><div class="vsw"><input type="search" id="vSearch" placeholder="Rechercher un personnage ou un univers…" aria-label="Rechercher un personnage ou un univers" autocomplete="off" aria-controls="vRes"><div class="vlist vres" id="vRes" hidden></div></div><span class="small" id="vHits" role="status" aria-live="polite"></span></div></div>
   <div class="card vsel" id="vSel" aria-live="polite"></div>
   <div class="vleg" id="vLeg"></div>
   <div><svg id="vDia" viewBox="0 0 900 900" role="group" aria-label="Diagramme des relations de l'univers sélectionné"></svg></div>
@@ -847,6 +859,8 @@ function vChars(v){const nums=v.num.split(/[ ·→]+/);const base=CH.filter(c=>S
 let curV='616';
 const vShort=v=>SH[v.id]||(/^\d+$/.test(v.num)?v.num:v.n);
 function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4 class="k-${k}">${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" class="k-${k}" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function vHilite(){const q=nrm($('#vSearch').value.trim()),d=$('#vDia'),h=$('#vHits');d.classList.toggle('searching',!!q);let n=0;d.querySelectorAll('a').forEach(a=>{const m=!!q&&a.dataset.q.includes(q);a.classList.toggle('hit',m);if(m)n++});h.textContent=q?(n?`${n} résultat${n>1?'s':''}`:'Aucun résultat dans ce diagramme'):''}
 function drawDia(v){const C=450,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean),chs=vChars(v),N=chs.length,two=N>150;
  /* Tout tient dans 900x900 : 1 cercle (étiquettes vers l'extérieur) ou 2 cercles (le second a ses étiquettes vers l'intérieur) */
  const RU=two?95:N>70?150:185,R1=two?345:N>70?340:285,R2=250,n1=two?Math.round(N*R1/(R1+R2)):N;
@@ -855,19 +869,34 @@ function drawDia(v){const C=450,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id=
  let ln='',nd='';
  rel.forEach((u,i)=>{const a=-Math.PI/2+i/rel.length*Math.PI*2,x=C+Math.cos(a)*RU,y=C+Math.sin(a)*RU,r=two?10:17,lab=vShort(u);
   ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.mid}" opacity=".4"/>`;
-  nd+=`<a href="#u-${u.id}" data-u="${u.id}" aria-label="Univers : ${esc(u.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="${r}" fill="${VC.mid}"/><text y="${r+14}" text-anchor="middle" style="font-size:${two?10:12}px">${esc(two&&lab.length>7?lab.slice(0,6)+'…':lab)}</text></g></a>`});
+  nd+=`<a href="#u-${u.id}" data-u="${u.id}" data-q="${esc(nrm(u.n+' '+u.num))}" aria-label="Univers : ${esc(u.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="${r}" fill="${VC.mid}"/><text y="${r+14}" text-anchor="middle" style="font-size:${two?10:12}px">${esc(two&&lab.length>7?lab.slice(0,6)+'…':lab)}</text></g></a>`});
  rings.forEach(({R,list,out})=>list.forEach((c,i)=>{const deg=-90+(i+.5)/list.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*R,y=C+Math.sin(a)*R,left=Math.cos(a)<0,rot=left?deg+180:deg,
   towardEnd=out?!left:left,anchor=towardEnd?'start':'end',tx=(towardEnd?1:-1)*(dot+5),
   room=out?C-R-dot-8:R-dot-8-(RU+(two?28:0)),mx=Math.max(6,Math.floor(room/(fs*.52))),lab=c.n.length>mx?c.n.slice(0,mx-1)+'…':c.n;
   if(N<=150)ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
-  nd+=`<a href="#p-${c.s}" aria-label="Fiche : ${esc(c.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(c.n)}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
- $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="${two?44:62}" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="${two?34:48}" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+(two?6:8)}" text-anchor="middle" style="font-size:${two?18:24}px">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd}
+  nd+=`<a href="#p-${c.s}" data-q="${esc(nrm(c.n+' '+c.r))}" aria-label="Fiche : ${esc(c.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(c.n)}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
+ $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="${two?44:62}" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="${two?34:48}" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+(two?6:8)}" text-anchor="middle" style="font-size:${two?18:24}px">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd;vHilite()}
 function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;curV=id;
  $('#vCur').textContent=v.n;drawVMenu();
  const rel=(ADJ[id]||[]).length,n=CH.length?vChars(v).length:0;
  $('#vSel').innerHTML=`<div class="vnum">${esc(vNum(v))}</div><h3>${esc(v.n)} ${v.b?bh(v.b):''}</h3><span class="tag ${v.k}">${KN[v.k]}</span><span class="tag">${esc(v.y)}</span><p>${esc(v.d)}</p><p class="small">${CH.length?`${n} fiche${n>1?'s':''} liée${n>1?'s':''} · ${rel} univers en relation.`:'Chargement des fiches…'}</p>`;
  $('#vLeg').innerHTML=`<span><i style="background:${COL[v.k]}"></i>Univers sélectionné</span><span><i style="background:${VC.mid}"></i>Autres univers en relation (clic : bascule)</span><span><i style="background:${VC.chr}"></i>Personnages liés (clic : fiche)</span>`;
  drawDia(v);if(scroll)$('#multivers').scrollIntoView()}
+const homeV=c=>VERSES.find(v=>vChars(v).includes(c));
+function vSuggest(){const q=nrm($('#vSearch').value.trim()),box=$('#vRes');if(!q){box.hidden=true;return}
+ const us=VERSES.filter(v=>nrm(v.n+' '+v.num+' '+(SH[v.id]||'')+' terre '+v.num).includes(q)),cs=CH.filter(c=>nrm(c.n+' '+c.r).includes(q));
+ let h='';if(us.length)h+=`<h4 class="k-x">Univers (${us.length})</h4>`+us.slice(0,8).map(v=>`<button type="button" role="option" class="k-${v.k}" data-ru="${v.id}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('');
+ if(cs.length)h+=`<h4 class="k-x">Personnages (${cs.length})</h4>`+cs.slice(0,12).map(c=>{const v=homeV(c);return `<button type="button" role="option" class="k-${v?v.k:'x'}" data-rc="${c.s}"><span>${esc(c.n)}</span>${v?`<span class="small">${esc(v.n)}</span>`:''}</button>`}).join('')+(cs.length>12?`<p class="small" style="margin:6px 10px">… et ${cs.length-12} autres : précisez la recherche.</p>`:'');
+ if(!h)h='<p class="small" style="margin:8px 10px">Aucun personnage ni univers trouvé.</p>';box.innerHTML=h;box.hidden=false}
+$('#vSearch').addEventListener('input',()=>{vHilite();vSuggest()});
+$('#vSearch').addEventListener('focus',vSuggest);
+$('#vSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#vRes button')?.click()}else if(e.key==='Escape'){$('#vRes').hidden=true}else if(e.key==='ArrowDown'){e.preventDefault();$('#vRes button')?.focus()}});
+$('#vRes').addEventListener('keydown',e=>{const bs=[...$('#vRes').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();bs[Math.min(i+1,bs.length-1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?bs[i-1]:$('#vSearch')).focus()}else if(e.key==='Escape'){$('#vRes').hidden=true;$('#vSearch').focus()}});
+$('#vRes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inp=$('#vSearch');
+ if(b.dataset.ru){inp.value='';selectVerse(b.dataset.ru)}
+ else{const c=CH.find(x=>x.s===b.dataset.rc);if(!c)return;if(!vChars(VERSES.find(x=>x.id===curV)).includes(c)){const v=homeV(c);if(v)selectVerse(v.id)}inp.value=c.n;vHilite()}
+ $('#vRes').hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('.vsw'))$('#vRes').hidden=true});
 {const b=$('#vBurger'),l=$('#vList');
  const close=()=>{l.hidden=true;b.setAttribute('aria-expanded','false')};
  b.onclick=e=>{e.stopPropagation();const o=l.hidden;l.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)(l.querySelector('[aria-current=true]')||l.querySelector('button'))?.focus()};
