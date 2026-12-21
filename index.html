@@ -383,6 +383,8 @@ fit();
 #graph text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink);pointer-events:none}
 #graph .tm text{font:400 15px Anton,sans-serif}
 .tcard h3{font-size:22px}
+.tcard{transition:outline-color .3s,background .3s}
+.tcard.sel{outline:4px solid var(--tc);outline-offset:3px;background:color-mix(in srgb,var(--tc) 16%,var(--card))}
 .mem{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .mem a{font-size:14px;text-decoration:none;background:var(--bg);border-radius:6px;padding:4px 8px;color:var(--ink)}
 .mem a:hover{background:var(--red);color:#fff}
@@ -1312,7 +1314,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="https://www.marvel.com/characters">Marvel.com (officiel)</a></p></div>`;
  $('#xb').onclick=closeC;if(!dlg.open)dlg.showModal()}
 function closeC(){if(dlg.open)dlg.close();if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search+'#personnages')}
-dlg.addEventListener('click',e=>{if(e.target===dlg)closeC();const a=e.target.closest('[data-team]');if(a){closeC();setTimeout(()=>selTeam(a.dataset.team),50)}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeC();const a=e.target.closest('[data-team]');if(a){closeC();setTimeout(()=>selTeam(a.dataset.team,'page'),50)}});
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeC()});
 function route(){const h=location.hash.slice(1);if(h.startsWith('u-')){if(dlg.open)dlg.close();selectVerse(h.slice(2),true)}else if(h.startsWith('p-'))openC(h.slice(2));else if(dlg.open)dlg.close()}
 addEventListener('hashchange',route);
@@ -1320,7 +1322,7 @@ addEventListener('hashchange',route);
 /* ---------- ÉQUIPES + GRAPHE ---------- */
 let selTeam=()=>{};
 function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
- $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p><div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
+ $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}" style="--tc:${t[3]}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p><div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
  const top=Object.keys(TEAMS).sort((a,b)=>cnt(b)-cnt(a));
  $('#gFilt').innerHTML=`<button class="chip" data-g="" aria-pressed="true">Toutes</button>`+top.slice(0,14).map(k=>`<button class="chip" data-g="${k}" aria-pressed="false">${esc(TEAMS[k][0])}</button>`).join('');
  $('#fG').insertAdjacentHTML('beforeend',top.map(k=>`<option value="${k}">${esc(TEAMS[k][0])}</option>`).join(''));
@@ -1338,12 +1340,12 @@ function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
  nd.filter(d=>!d.team).append('title').text(d=>d.label);
  const lab=zg.append('text').attr('class','hl').style('font-weight','700');
  nd.on('mouseenter',(e,d)=>{if(!d.team)lab.attr('x',d.x+8).attr('y',d.y-8).text(d.label)}).on('mouseleave',()=>lab.text(''));
- nd.on('click',(e,d)=>{if(d.team)selTeam(d.k);else location.hash='p-'+d.c.s});
+ nd.on('click',(e,d)=>{if(d.team)selTeam(d.k,'tile');else location.hash='p-'+d.c.s});
  nd.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
  gsv.call(d3.zoom().scaleExtent([.4,4]).on('zoom',e=>zg.attr('transform',e.transform)));
  const tick=()=>{nodes.forEach(d=>{const m=d.team?70:12;d.x=Math.max(m,Math.min(W-m,d.x));d.y=Math.max(d.team?40:20,Math.min(H-(d.team?30:12),d.y))});lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('transform',d=>`translate(${d.x},${d.y})`)};
  if(RM){sim.stop();for(let i=0;i<300;i++)sim.tick();tick()}else sim.on('tick',tick);
- selTeam=k=>{$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k){$('#equipes').scrollIntoView();document.getElementById('t-'+k)?.animate([{outline:'3px solid #e62429'},{outline:'0 solid transparent'}],{duration:2500})}};
+ selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile')document.getElementById('t-'+k)?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})};
  $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
 
 /* ---------- GRAPHIQUES ---------- */
