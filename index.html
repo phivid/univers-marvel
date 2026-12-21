@@ -364,6 +364,10 @@ fit();
 .sp .sil{transition:transform .25s}
 .sp:hover .sil,.sp:focus-visible .sil{transform:scale(1.07)}
 .spn{font:700 16px/1.2 "Source Sans 3",sans-serif;text-align:center}
+.spch{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;max-height:38vh;overflow-y:auto}
+.spch a,.spch span{display:block;padding:6px 11px;border-radius:999px;border:1px solid var(--c);font-size:14.5px;font-weight:600;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.spch a:hover,.spch a:focus-visible{background:var(--c);color:#111;outline:none}
+.spch .nof{border-style:dashed;background:none;color:var(--mut);font-weight:500}
 .sdm{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 .sdsil{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 25%,#0c0b10),#0c0b10 75%);border-radius:14px;padding:12px}
 @media(max-width:520px){.sdm{grid-template-columns:1fr}.sdsil{max-width:170px;margin:0 auto}}
@@ -1207,6 +1211,26 @@ $('#gC').onclick=()=>{gMode=0;$('#gC').setAttribute('aria-pressed','true');$('#g
 $('#gM').onclick=()=>{gMode=1;$('#gM').setAttribute('aria-pressed','true');$('#gC').setAttribute('aria-pressed','false');drawGems();gem(0)};
 
 /* ---------- ESPÈCES : silhouettes ---------- */
+/* Personnages de chaque espèce : f = fiches de cette page, x = autres personnages connus (sans fiche) */
+const SPCH=[
+{f:["Vif-Argent","Wolverine","Cyclope","Jean Grey","Professeur X","Iceberg","Angel / Archangel","Le Fauve","Magneto","Tornade","Diablo (Kurt Wagner)","Colossus","Thunderbird","Banshee","Sunfire","Kitty Pryde","Malicia","Gambit","Jubilé","Psylocke","Emma Frost","Bishop","Cable","Domino","X-23","Havok","Polaris","Forge","Mystique","Dents-de-sabre","Mister Sinistre","Apocalypse","Le Crapaud","Le Colosse (Blob)","Pyro","Avalanche","Destinée","Sebastian Shaw","Selene","Dazzler","Cannonball","Magik","Wolfsbane","Mirage","Sunspot","Karma","Legion","Hope Summers","Moira MacTaggert","Northstar","Aurora","Quentin Quire","Multiple Man","Strong Guy","Rictor","Boom-Boom","Siryn","Warpath","Blink","Silver Samurai","Old Man Logan"],x:[]},
+{f:["Flèche noire","Médusa","Crystal","Karnak","Gorgon","Triton","Lockjaw","Maximus","Quake","Ms. Marvel","Moon Girl"],x:[]},
+{f:["Ikaris","Sersi","Thena","Ajak","Sprite","Makkari","Gilgamesh","Druig","Phastos","Starfox"],x:["Kingo","Zuras","Uranos"]},
+{f:["Kro"],x:["Ghaur"]},
+{f:["Arishem","Ego, la planète vivante"],x:["Eson","Exitar","Gammenon","Jemiah","Nezarr","Tiamut"]},
+{f:["Mar-Vell","Ronan l'Accusateur","Yon-Rogg","Intelligence Suprême","Phyla-Vell","Hulkling"],x:["Korath","Minn-Erva","Noh-Varr"]},
+{f:["Super-Skrull","Hulkling"],x:["Talos","Soren","Veranke"]},
+{f:["Lilandra","Gladiator","Deathbird"],x:[]},
+{f:["Thor","Valkyrie","Heimdall","Sif","Odin","Frigga","Les Trois Guerriers","Hela","L'Exécuteur","Loki","L'Enchanteresse"],x:["Balder","Lorelei"]},
+{f:["Laufey","Loki"],x:["Thrym","Ymir"]},
+{f:["Venom","Carnage","Knull","Flash Thompson / Agent Venom"],x:["Agony","Lasher","Phage","Riot","Scream","Toxin"]},
+{f:["Le Gardien"],x:["Aron"]},
+{f:["Le Grand Maître","Le Collectionneur","L'Étranger"],x:["Le Champion","Le Contemplateur","Le Jardinier"]},
+{f:["Namor"],x:["Attuma","Krang","Lady Dorma","Namora"]},
+{f:[],x:["L'Autre (The Other)","Peacebringer","Peacemaker"]},
+{f:[],x:["Impératrice Brood","Reine Brood"]},
+{f:[],x:["Frère Royal (Brother Royal)","Tolaria"]},
+{f:[],x:["Goose"]}];
 {
 const HUM='M42 44Q60 38 78 44L88 84L80 86L74 60L73 96L70 146L62 146L60 100L58 146L50 146L47 96L46 60L40 86L32 84Z';
 const hum=(x='')=>`<circle cx="60" cy="26" r="11"/><path d="${HUM}"/>${x}`;
@@ -1252,11 +1276,12 @@ const COLS=['#ffcf33','#7fd3ff','#ffd27a','#c26bff','#ffa84d','#4f8dff','#5fd36a
 const sil=(i,cls='')=>`<svg class="sil ${cls}" viewBox="-6 -12 132 168" aria-hidden="true" style="color:${COLS[i]}"><g fill="currentColor">${SIL[i]()}</g></svg>`;
 $('#spGrid').innerHTML=SPEC.map((s,i)=>`<button type="button" class="sp" data-i="${i}" style="--c:${COLS[i]}" aria-haspopup="dialog">${sil(i)}<span class="spn">${esc(s[0])}</span></button>`).join('');
 const sd=$('#sdlg');
-function spec(i){const s=SPEC[i],c=COLS[i],fg=lum(c)>.58?'#111':'#fff';
- $('#sdC').innerHTML=`<div class="mh" style="background:${c};color:${fg}"><div><h3 id="sdT">${esc(s[0])}</h3><span>Espèce ou peuple ${i+1} sur ${SPEC.length}</span></div><button class="xbtn" id="sdX" aria-label="Fermer">×</button></div><div class="mb sdm"><div class="sdsil" style="--c:${c}">${sil(i)}</div><div><p>${esc(s[1])}</p><dl><dt>Exemples</dt><dd>${esc(s[2])}</dd></dl></div></div>`;
+function spec(i){const s=SPEC[i],c=COLS[i],fg=lum(c)>.58?'#111':'#fff',L=SPCH[i],byN=n=>CH.find(x=>x.n===n),fs=L.f.map(n=>byN(n)||{n}).sort((a,b)=>a.n.localeCompare(b.n,'fr')),xs=[...L.x].sort((a,b)=>a.localeCompare(b,'fr'));
+ const nf=fs.length,nx=xs.length,sum=[nf?`${nf} personnage${nf>1?'s':''} avec une fiche`:'',nx?`${nx} autre${nx>1?'s':''} personnage${nx>1?'s':''} connu${nx>1?'s':''} sans fiche`:''].filter(Boolean).join(' · ');
+ $('#sdC').innerHTML=`<div class="mh" style="background:${c};color:${fg}"><div><h3 id="sdT">${esc(s[0])}</h3><span>Espèce ou peuple ${i+1} sur ${SPEC.length}</span></div><button class="xbtn" id="sdX" aria-label="Fermer">×</button></div><div class="mb"><div class="sdm"><div class="sdsil" style="--c:${c}">${sil(i)}</div><div><p>${esc(s[1])}</p><dl><dt>Exemples</dt><dd>${esc(s[2])}</dd></dl></div></div><h4 style="margin:14px 0 4px">Personnages connus</h4><p class="small" style="margin:0 0 8px">${sum}. Touchez un nom pour ouvrir sa fiche.</p><ul class="spch" style="--c:${c}">${fs.map(x=>x.s?`<li><a href="#p-${x.s}" data-fiche="1">${esc(x.n)}</a></li>`:`<li><span>${esc(x.n)}</span></li>`).join('')}${xs.map(n=>`<li><span class="nof" title="Pas de fiche sur cette page">${esc(n)}</span></li>`).join('')}</ul></div>`;
  $('#sdX').onclick=()=>sd.close();sd.showModal()}
 $('#spGrid').onclick=e=>{const b=e.target.closest('.sp');if(b)spec(+b.dataset.i)};
-sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
+sd.addEventListener('click',e=>{if(e.target===sd)sd.close();if(e.target.closest('[data-fiche]'))sd.close()});
 }
 
 /* ---------- SAGAS ---------- */
