@@ -180,6 +180,10 @@ fit();
 .pyr button{border:0;border-radius:8px;color:#fff;padding:12px 10px;min-height:48px;font-weight:700;text-align:center;animation:pop .6s both;transition:transform .2s}
 .pyr button:hover,.pyr button[aria-pressed=true]{transform:scale(1.03);outline:3px solid var(--ink);outline-offset:1px}
 .cosd{background:var(--bg);border-radius:14px;padding:18px;align-self:start}
+.cosl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none;max-height:340px;overflow-y:auto}
+.cosl a{display:block;padding:8px 12px;min-height:20px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.cosl a:hover,.cosl a:focus-visible{border-color:var(--cc,var(--red));outline:2px solid var(--cc,var(--red));outline-offset:1px}
+.pyr button small{font-weight:600;opacity:.85}
 </style>
 <section id="cosmologie" class="band">
  <div class="wrap">
@@ -779,8 +783,11 @@ function player(btn,sel,box){let tm=null;btn.onclick=()=>{if(tm){clearInterval(t
  $('#eraBtns').addEventListener('click',()=>{if(tm)stop()})}
 
 /* ---------- COSMOLOGIE ---------- */
-$('#pyr').innerHTML=COSMO.map((c,i)=>`<button style="width:${30+i*10}%;background:${c[1]};animation-delay:${i*80}ms" data-i="${i}" aria-pressed="false">${esc(c[0])}</button>`).join('');
-function cos(i){const c=COSMO[i];$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`;$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+let cosI=1;
+const cosCh=i=>CH.filter(c=>(c.l??COSMO.length-1)===i).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+function drawPyr(){$('#pyr').innerHTML=COSMO.map((c,i)=>`<button style="width:${30+i*10}%;background:${c[1]};animation-delay:${i*80}ms" data-i="${i}" aria-pressed="${i===cosI}">${esc(c[0])}${CH.length?` <small>(${cosCh(i).length})</small>`:''}</button>`).join('')}
+drawPyr();
+function cos(i){cosI=i;const c=COSMO[i],L=cosCh(i);$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`+(CH.length?`<h4 style="margin:14px 0 0">${L.length} personnage${L.length>1?'s':''} avec une fiche</h4><ul class="cosl" style="--cc:${c[1]}">${L.map(x=>`<li><a href="#p-${x.s}">${esc(x.n)}</a></li>`).join('')}</ul>`:'<p class="small">Chargement des fiches…</p>');$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 $('#pyr').onclick=e=>{const b=e.target.closest('button');if(b)cos(+b.dataset.i)};cos(1);
 document.querySelector('#cosmologie .lead').insertAdjacentHTML('beforeend',' '+bh("Ce classement n'est pas officiel : il change selon les auteurs et les époques (Al Ewing a par exemple ajouté le Premier Firmament dans Ultimates², en 2017)."));
 
@@ -927,7 +934,7 @@ fetch('chars.json').then(async r=>{if(!r.ok)throw new Error(r.status);const rd=r
  CH=data.map(c=>({...c,s:slug(c.n)}));$('#loadMsg').remove();kp[1].textContent=CH.length;
  const us=[...new Set(CH.map(c=>c.u))].sort((a,b)=>a==='616'?-1:b==='616'?1:a.localeCompare(b));$('#fU').insertAdjacentHTML('beforeend',us.map(u=>`<option value="${esc(u)}">${esc(uName(u))}</option>`).join(''));
  const ds=[...new Set(CH.map(c=>Math.floor(c.y/10)*10))].sort();$('#fD').insertAdjacentHTML('beforeend',ds.map(d=>`<option value="${d}">Années ${d}</option>`).join(''));
- teamsUI();charts();filt();bhList();showVerse('616');route();
+ teamsUI();charts();filt();bhList();showVerse('616');drawPyr();cos(cosI);route();
  addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:c.n,'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
 }
