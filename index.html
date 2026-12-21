@@ -387,8 +387,10 @@ fit();
 #graph text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink);pointer-events:none}
 #graph .tm text{font:400 15px Anton,sans-serif}
 .tcard h3{font-size:22px}
-.tcard{transition:outline-color .3s,background .3s}
-.tcard.sel{outline:4px solid var(--tc);outline-offset:3px;background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+.tcard{transition:background .3s,color .3s}
+.tcard.sel{background:var(--tc);color:var(--tf)}
+.tcard.sel .small{color:inherit;opacity:.85}
+.tcard.sel h3{border-left-color:var(--tf)!important}
 .mem{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .mem a{font-size:14px;text-decoration:none;background:var(--bg);border-radius:6px;padding:4px 8px;color:var(--ink)}
 .mem a:hover{background:var(--red);color:#fff}
@@ -1347,7 +1349,7 @@ addEventListener('hashchange',route);
 /* ---------- ÉQUIPES + GRAPHE ---------- */
 let selTeam=()=>{};
 function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
- $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}" style="--tc:${t[3]}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p><div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
+ $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}" style="--tc:${t[3]};--tf:${lum(t[3])>.58?'#111':'#fff'}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p><div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
  const top=Object.keys(TEAMS).sort((a,b)=>cnt(b)-cnt(a));
  $('#gFilt').innerHTML=`<button class="chip" data-g="" aria-pressed="true">Toutes</button>`+top.slice(0,14).map(k=>`<button class="chip" data-g="${k}" aria-pressed="false">${esc(TEAMS[k][0])}</button>`).join('');
  $('#fG').insertAdjacentHTML('beforeend',top.map(k=>`<option value="${k}">${esc(TEAMS[k][0])}</option>`).join(''));
