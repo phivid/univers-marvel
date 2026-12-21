@@ -471,12 +471,7 @@ dialog::backdrop{background:rgba(10,10,14,.72)}
 
 <style>
 #sagas{background:var(--card)}
-.sg{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.sg .y{font-family:Anton,sans-serif;font-size:26px;color:var(--redt);line-height:1}
-.sg h3{font-size:21px;margin-bottom:2px}
-.sg p{margin:4px 0 0}
-.sg.on{background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:10px}
-#sgList{position:relative;max-height:680px;overflow-y:auto;padding-right:8px;scroll-behavior:smooth}
+#sgList{position:relative;margin-top:20px;min-height:400px}
 </style>
 <section id="sagas" class="band">
  <div class="wrap">
@@ -484,7 +479,7 @@ dialog::backdrop{background:rgba(10,10,14,.72)}
   <p class="lead">Les « events » qui ont bouleversé l'univers Marvel, des années 1960 aux crossovers de 2026, avec leurs auteurs et leurs adaptations.</p>
   <div class="row" id="sgDec"></div>
   <div class="row" style="margin-top:8px"><button class="chip" id="sgPlay">▶ Lecture animée</button></div>
-  <div id="sgList" style="margin-top:12px"></div>
+  <div id="sgList"></div>
  </div>
 </section>
 
@@ -907,7 +902,6 @@ function drawHist(){const E=era?ERAS.find(x=>x[0]===era):null;frL=HIST.filter(h=
 $('#eraBtns').innerHTML=`<button class="chip" data-e="" aria-pressed="true">Toutes</button>`+ERAS.map(e=>`<button class="chip" data-e="${e[0]}" aria-pressed="false">${esc(e[1])}</button>`).join('');
 $('#eraBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.e;$$('#eraBtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHist()};
 drawHist();
-function player(btn,sel,box){let tm=null;btn.onclick=()=>{if(tm){clearInterval(tm);tm=null;btn.textContent='▶ Lecture animée';return}const els=$$(sel);let i=0;btn.textContent='■ Arrêter';const step=()=>{els.forEach(e=>e.classList.remove('on'));if(i>=els.length){clearInterval(tm);tm=null;btn.textContent='▶ Lecture animée';return}const el=els[i++];el.classList.add('on');const c=$(box);c.scrollTop=el.offsetTop-20};step();tm=setInterval(step,RM?2600:1600)}}
 {let tm=null,k=0;const b=$('#histPlay'),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
  b.onclick=()=>{if(tm){stop();frClose();return}k=0;b.textContent='■ Arrêter';const st=()=>{if(k>=frL.length){stop();return}frOpen(k++,true)};st();tm=setInterval(st,RM?2600:1600)};
  $('#eraBtns').addEventListener('click',()=>{if(tm)stop()})}
@@ -1290,9 +1284,41 @@ sd.addEventListener('click',e=>{if(e.target===sd)sd.close();if(e.target.closest(
 let sd='';
 const decs=[...new Set(SAGAS.map(s=>Math.floor(s[0]/10)*10))];
 $('#sgDec').innerHTML=`<button class="chip" data-d="" aria-pressed="true">Toutes (${SAGAS.length})</button>`+decs.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">Années ${d}</button>`).join('');
-function drawS(){$('#sgList').innerHTML=SAGAS.filter(s=>!sd||Math.floor(s[0]/10)*10==sd).map(s=>`<article class="sg"><div class="y">${s[0]}</div><div><h3>${esc(s[1])} ${s[6]?bh(s[6]):''} ${s[5]&&s[5].includes('à venir')?bh('Adaptation pas encore sortie.'):''}</h3><span class="small">${esc(s[2])} · ${esc(s[3])}</span><p>${esc(s[4])}</p>${s[5]?`<span class="tag f">À l'écran : ${esc(s[5])}</span>`:''}</div></article>`).join('')}
+const DCOL={1960:'#e62429',1970:'#f29a2e',1980:'#2fc4ae',1990:'#4f86ff',2000:'#a98bff',2010:'#ff6aa8',2020:'#7bd389'};
+const dec=y=>Math.floor(y/10)*10;
+/* Frise générique : un point par élément, positionné selon l'année ; la tuile s'ouvre au survol, au toucher ou au clic */
+function mkTL(box,pre){let sel=-1,pin=false,tm=null,pts=[],L=[];const T=()=>$('#'+pre+'Track'),P=()=>$('#'+pre+'Pop');
+ function close(){clearTimeout(tm);sel=-1;pin=false;const p=P();if(p)p.hidden=true;pts.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-expanded','false')});const h=$('#'+pre+'Hint');if(h)h.hidden=false}
+ function open(i,p){clearTimeout(tm);if(i<0||i>=L.length)return;const pop=P(),b=pts[i];sel=i;pin=!!p;pts.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-expanded',k===i)});
+  pop.innerHTML=L[i].html;pop.style.setProperty('--c',L[i].c);pop.hidden=false;$('#'+pre+'Hint').hidden=true;
+  const W=box.clientWidth,pw=pop.offsetWidth,cx=parseFloat(b.style.left),l=Math.max(0,Math.min(W-pw,cx-pw/2));pop.style.left=l+'px';pop.style.setProperty('--cx',(cx-l)+'px')}
+ function layout(){const fr=T();if(!fr||!L.length)return;const W=fr.clientWidth,pad=14,g=22;if(!W)return;
+  const y0=Math.min(...L.map(h=>h.y)),y1=Math.max(...L.map(h=>h.y)),span=Math.max(1,y1-y0),X=y=>pad+(y-y0)/span*(W-2*pad);
+  [0,1].forEach(lane=>{const idx=L.map((h,i)=>i).filter(i=>i%2===lane),xs=idx.map(i=>X(L[i].y));
+   for(let k=1;k<xs.length;k++)xs[k]=Math.max(xs[k],xs[k-1]+g);
+   const over=xs.length?xs[xs.length-1]-(W-pad):0;if(over>0){xs[xs.length-1]-=over;for(let k=xs.length-2;k>=0;k--)xs[k]=Math.min(xs[k],xs[k+1]-g)}
+   idx.forEach((i,k)=>{pts[i].style.left=xs[k]+'px'})});
+  const step=[1,2,5,10,20,25,50].find(st=>st/span*(W-2*pad)>=54)||50;let tk='';for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step)tk+=`<span class="tick" style="left:${X(y)}px">${y}</span>`;
+  fr.querySelectorAll('.tick').forEach(t=>t.remove());fr.insertAdjacentHTML('beforeend',tk);if(sel>=0)open(sel,pin)}
+ function draw(items,hint){L=items;sel=-1;pin=false;
+  box.innerHTML=`<div class="fr" id="${pre}Track"><div class="axis"></div>${L.map((h,i)=>`<button type="button" class="pt ${i%2?'dn':'up'}" style="--c:${h.c};top:${i%2?'88px':'44px'};animation-delay:${Math.min(i,20)*25}ms" data-i="${i}" aria-expanded="false" aria-controls="${pre}Pop" aria-label="${esc(h.label)}"></button>`).join('')}</div><p class="small fhint" id="${pre}Hint">${hint}</p><div class="fpop" id="${pre}Pop" role="region" aria-live="polite" hidden></div>`;
+  pts=[...box.querySelectorAll('.pt')];layout()}
+ box.addEventListener('pointerover',e=>{const b=e.target.closest('.pt');if(b&&e.pointerType!=='touch'&&!pin)open(+b.dataset.i,false);else if(e.target.closest('.fpop'))clearTimeout(tm)});
+ box.addEventListener('pointerout',e=>{if(pin||e.pointerType==='touch')return;if(e.target.closest('.pt,.fpop')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pt,.fpop'))){clearTimeout(tm);tm=setTimeout(close,250)}});
+ box.addEventListener('click',e=>{const b=e.target.closest('.pt');if(b){const i=+b.dataset.i;if(sel===i&&pin)close();else open(i,true)}else if(!e.target.closest('.fpop'))close()});
+ box.addEventListener('focusin',e=>{const b=e.target.closest('.pt');if(b&&!pin)open(+b.dataset.i,false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel>=0){const b=pts[sel];close();b&&box.contains(document.activeElement)&&b.focus()}});
+ new ResizeObserver(layout).observe(box);
+ return{draw,open,close,get n(){return L.length}}}
+const sgTL=mkTL($('#sgList'),'sg');
+function drawS(){const L=SAGAS.filter(s=>!sd||dec(s[0])==sd).map(s=>({y:s[0],c:DCOL[dec(s[0])],label:`${s[0]} : ${s[1]}`,
+  html:`<div class="y">${s[0]}</div><span class="era">${esc(s[2])} · ${esc(s[3])}</span><h3>${esc(s[1])} ${s[6]?bh(s[6]):''} ${s[5]&&s[5].includes('à venir')?bh('Adaptation pas encore sortie.'):''}</h3><p>${esc(s[4])}</p>${s[5]?`<span class="tag f">À l'écran : ${esc(s[5])}</span>`:''}`}));
+ sgTL.draw(L,"Passez la souris sur un point (ou touchez-le) pour lire la saga.")}
 $('#sgDec').onclick=e=>{const b=e.target.closest('button');if(!b)return;sd=b.dataset.d;$$('#sgDec button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawS()};
-drawS();player($('#sgPlay'),'#sgList .sg','#sgList');
+drawS();
+{let tm=null,k=0;const b=$('#sgPlay'),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
+ b.onclick=()=>{if(tm){stop();sgTL.close();return}k=0;b.textContent='■ Arrêter';const st=()=>{if(k>=sgTL.n){stop();return}sgTL.open(k++,true)};st();tm=setInterval(st,RM?2600:1600)};
+ $('#sgDec').addEventListener('click',()=>{if(tm)stop()})}
 
 /* ---------- MCU ---------- */
 const PC=Object.fromEntries(PHASES.map(p=>[p[0],p[3]]));
