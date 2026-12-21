@@ -215,6 +215,8 @@ fit();
 .vleg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
 #vDia{display:block;width:100%;min-width:640px;max-width:900px;margin:8px auto 0;aspect-ratio:1}
 #vDia a{cursor:pointer;outline:none}
+.scroll.big{overflow:auto;max-height:85vh;border:1px solid var(--line);border-radius:12px}
+.scroll.big #vDia{margin:0}
 #vDia .nd2 circle{transition:transform .15s;transform-box:fill-box;transform-origin:center;stroke:var(--bg);stroke-width:3}
 #vDia a:hover .nd2 circle,#vDia a:focus-visible .nd2 circle{transform:scale(1.3);stroke:var(--ink)}
 #vDia a:hover text,#vDia a:focus-visible text{font-weight:800}
@@ -843,24 +845,23 @@ const XCH={'199999':['Iron Man','Captain America','Thor','Hulk','Black Widow','H
 '295':['Magneto','Apocalypse','Professeur X','Cyclope','Wolverine'],
 '811':['Wolverine','Kitty Pryde'],
 '2149':['Spider-Man','Wolverine','Luke Cage']};
-const VCAP=30;
 function vChars(v){const nums=v.num.split(/[ ·→]+/);const base=CH.filter(c=>String(c.u).split(/[ →]+/).some(u=>nums.includes(u)));const ex=(XCH[v.id]||[]).map(n=>CH.find(c=>c.n===n)).filter(Boolean);return [...new Set([...base,...ex])]}
 let curV='616';
 const vShort=v=>SH[v.id]||(/^\d+$/.test(v.num)?v.num:v.n);
 function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4 class="k-${k}">${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" class="k-${k}" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
-function drawDia(v){const C=450,RU=185,RC=285,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean);
- const all=vChars(v),chs=all.slice(0,VCAP),rest=all.length-chs.length,canFilt=v.num.split(/[ ·→]+/).length===1&&CH.some(c=>c.u===v.num);
- const items=chs.map(c=>({t:'p',c}));if(rest>0)items.push({t:'m',n:rest});
+function drawDia(v){const RU=185,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean);
+ const items=vChars(v).map(c=>({c})),N=items.length,RC=Math.max(285,N*13/(2*Math.PI)),SZ=Math.max(900,Math.ceil(2*(RC+190))),C=SZ/2,big=SZ>900,svgEl=$('#vDia');
+ svgEl.setAttribute('viewBox',`0 0 ${SZ} ${SZ}`);svgEl.style.width=big?SZ+'px':'';svgEl.style.maxWidth=big?'none':'';svgEl.style.minWidth=big?'0':'';svgEl.parentElement.classList.toggle('big',big);
  let ln='',nd='';
  rel.forEach((u,i)=>{const a=-Math.PI/2+i/rel.length*Math.PI*2,x=C+Math.cos(a)*RU,y=C+Math.sin(a)*RU;
   ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.mid}"/>`;
   nd+=`<a href="#u-${u.id}" data-u="${u.id}" aria-label="Univers : ${esc(u.n)}" style="animation-delay:${i*30}ms"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="17" fill="${VC.mid}"/><text y="32" text-anchor="middle">${esc(vShort(u))}</text></g></a>`});
  items.forEach((it,i)=>{const deg=-90+(i+.5)/items.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*RC,y=C+Math.sin(a)*RC,left=Math.cos(a)<0,rot=left?deg+180:deg,tx=left?-16:16;
-  const lab=it.t==='p'?it.c.n:`+${it.n} autres fiches`,full=it.t==='p'?`Fiche : ${it.c.n}`:`Voir les ${it.n} autres fiches`;
-  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity=".12"/>`;
-  nd+=`<a href="${it.t==='p'?'#p-'+it.c.s:'#personnages'}" ${it.t==='m'?`data-more="1"`:''} aria-label="${esc(full)}" style="animation-delay:${(rel.length+i)*20}ms"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(full)}</title><circle r="${it.t==='p'?9:11}" fill="${VC.chr}"${it.t==='m'?' fill-opacity=".45"':''}/><text transform="rotate(${rot.toFixed(1)}) translate(${tx},4)" text-anchor="${left?'end':'start'}">${esc(lab.length>24?lab.slice(0,23)+'…':lab)}</text></g></a>`});
+  const lab=it.c.n,full=`Fiche : ${it.c.n}`;
+  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
+  nd+=`<a href="#p-${it.c.s}" aria-label="${esc(full)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(full)}</title><circle r="${N>60?6:9}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx},4)" text-anchor="${left?'end':'start'}">${esc(lab.length>24?lab.slice(0,23)+'…':lab)}</text></g></a>`});
  $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="62" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="48" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+8}" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd;
- $('#vDia').dataset.filt=canFilt?v.num:''}
+ if(big)requestAnimationFrame(()=>{const w=svgEl.parentElement;w.scrollLeft=(SZ-w.clientWidth)/2;w.scrollTop=(SZ-w.clientHeight)/2})}
 function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;curV=id;
  $('#vCur').textContent=v.n;drawVMenu();
  const rel=(ADJ[id]||[]).length,n=CH.length?vChars(v).length:0;
@@ -875,7 +876,6 @@ function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;c
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!l.hidden){close();b.focus()}});
  $('#vDia').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
   if(a.dataset.u)selectVerse(a.dataset.u);
-  else if(a.dataset.more){const f=$('#vDia').dataset.filt;if(f){$('#fU').value=f;$('#q').value='';shown=60;filt()}$('#personnages').scrollIntoView()}
   else location.hash=a.getAttribute('href').slice(1)});
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#u-"]');if(a&&!a.closest('#vDia')){e.preventDefault();selectVerse(a.getAttribute('href').slice(3),true)}});
 }
