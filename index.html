@@ -201,12 +201,14 @@ fit();
 .vmenu .bg{font-size:24px;line-height:1;color:var(--redt)}
 .vlist{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(420px,92vw);max-height:min(60vh,520px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .vlist[hidden]{display:none}
-.vlist h4{margin:10px 8px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.vlist .k-c{--kc:var(--red)}.vlist .k-f{--kc:var(--blu)}.vlist .k-a{--kc:var(--tea)}
+.vlist h4{margin:10px 0 4px;padding:6px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--kc);border-radius:8px}
+.vlist h4.k-f,.vlist h4.k-a{color:var(--bg)}
 .vlist h4:first-child{margin-top:4px}
-.vlist button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px;min-height:40px;cursor:pointer}
-.vlist button:hover,.vlist button:focus-visible{background:var(--card)}
-.vlist button[aria-current=true]{background:color-mix(in srgb,var(--red) 14%,transparent);font-weight:700}
-.vlist .n{flex:none;min-width:5.5em;font-family:Anton,sans-serif;color:var(--redt)}
+.vlist button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;border-left:4px solid var(--kc);background:none;border-radius:4px 8px 8px 4px;padding:8px 10px;min-height:40px;cursor:pointer;margin-top:2px}
+.vlist button:hover,.vlist button:focus-visible{background:color-mix(in srgb,var(--kc) 14%,transparent)}
+.vlist button[aria-current=true]{background:color-mix(in srgb,var(--kc) 24%,transparent);font-weight:700}
+.vlist .n{flex:none;min-width:5.5em;font-family:Anton,sans-serif;color:var(--kc)}
 .vsel{margin-top:16px}
 .vsel h3{font-size:24px;margin:0 0 6px}
 .vleg{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 0;font-size:15px}
@@ -845,7 +847,7 @@ const VCAP=30;
 function vChars(v){const nums=v.num.split(/[ ·→]+/);const base=CH.filter(c=>String(c.u).split(/[ →]+/).some(u=>nums.includes(u)));const ex=(XCH[v.id]||[]).map(n=>CH.find(c=>c.n===n)).filter(Boolean);return [...new Set([...base,...ex])]}
 let curV='616';
 const vShort=v=>SH[v.id]||(/^\d+$/.test(v.num)?v.num:v.n);
-function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4>${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
+function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4 class="k-${k}">${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" class="k-${k}" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
 function drawDia(v){const C=450,RU=185,RC=285,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean);
  const all=vChars(v),chs=all.slice(0,VCAP),rest=all.length-chs.length,canFilt=v.num.split(/[ ·→]+/).length===1&&CH.some(c=>c.u===v.num);
  const items=chs.map(c=>({t:'p',c}));if(rest>0)items.push({t:'m',n:rest});
