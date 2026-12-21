@@ -213,16 +213,14 @@ fit();
 .vsel h3{font-size:24px;margin:0 0 6px}
 .vleg{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 0;font-size:15px}
 .vleg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
-#vDia{display:block;width:100%;min-width:640px;max-width:900px;margin:8px auto 0;aspect-ratio:1}
+#vDia{display:block;width:100%;max-width:900px;margin:8px auto 0;aspect-ratio:1}
 #vDia a{cursor:pointer;outline:none}
-.scroll.big{overflow:auto;max-height:85vh;border:1px solid var(--line);border-radius:12px}
-.scroll.big #vDia{margin:0}
-#vDia .nd2 circle{transition:transform .15s;transform-box:fill-box;transform-origin:center;stroke:var(--bg);stroke-width:3}
+#vDia .nd2 circle{transition:transform .15s;transform-box:fill-box;transform-origin:center;stroke:var(--bg);stroke-width:1}
 #vDia a:hover .nd2 circle,#vDia a:focus-visible .nd2 circle{transform:scale(1.3);stroke:var(--ink)}
 #vDia a:hover text,#vDia a:focus-visible text{font-weight:800}
 #vDia text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink)}
-#vDia .ctr text{font:400 24px Anton,sans-serif;fill:#fff}
-#vDia line{stroke-width:1.5;opacity:.35}
+#vDia .ctr text{font-family:Anton,sans-serif;font-weight:400;fill:#fff}
+#vDia line{stroke-width:1.5}
 @keyframes vfade{from{opacity:0}}
 #vDia .nd2{animation:vfade .5s both}
 </style>
@@ -233,7 +231,7 @@ fit();
   <div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers : <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div>
   <div class="card vsel" id="vSel" aria-live="polite"></div>
   <div class="vleg" id="vLeg"></div>
-  <div class="scroll"><svg id="vDia" viewBox="0 0 900 900" role="group" aria-label="Diagramme des relations de l'univers sélectionné"></svg></div>
+  <div><svg id="vDia" viewBox="0 0 900 900" role="group" aria-label="Diagramme des relations de l'univers sélectionné"></svg></div>
  </div>
 </section>
 
@@ -849,19 +847,21 @@ function vChars(v){const nums=v.num.split(/[ ·→]+/);const base=CH.filter(c=>S
 let curV='616';
 const vShort=v=>SH[v.id]||(/^\d+$/.test(v.num)?v.num:v.n);
 function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4 class="k-${k}">${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" class="k-${k}" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
-function drawDia(v){const RU=185,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean);
- const items=vChars(v).map(c=>({c})),N=items.length,RC=Math.max(285,N*13/(2*Math.PI)),SZ=Math.max(900,Math.ceil(2*(RC+190))),C=SZ/2,big=SZ>900,svgEl=$('#vDia');
- svgEl.setAttribute('viewBox',`0 0 ${SZ} ${SZ}`);svgEl.style.width=big?SZ+'px':'';svgEl.style.maxWidth=big?'none':'';svgEl.style.minWidth=big?'0':'';svgEl.parentElement.classList.toggle('big',big);
+function drawDia(v){const C=450,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean),chs=vChars(v),N=chs.length,two=N>150;
+ /* Tout tient dans 900x900 : 1 cercle (étiquettes vers l'extérieur) ou 2 cercles (le second a ses étiquettes vers l'intérieur) */
+ const RU=two?95:N>70?150:185,R1=two?345:N>70?340:285,R2=250,n1=two?Math.round(N*R1/(R1+R2)):N;
+ const rings=[{R:R1,list:chs.slice(0,n1),out:true}];if(two)rings.push({R:R2,list:chs.slice(n1),out:false});
+ const sp=Math.min(...rings.map(r=>2*Math.PI*r.R/Math.max(1,r.list.length))),fs=Math.max(4.5,Math.min(12,sp*.85)),dot=Math.max(2.5,Math.min(9,sp*.32));
  let ln='',nd='';
- rel.forEach((u,i)=>{const a=-Math.PI/2+i/rel.length*Math.PI*2,x=C+Math.cos(a)*RU,y=C+Math.sin(a)*RU;
-  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.mid}"/>`;
-  nd+=`<a href="#u-${u.id}" data-u="${u.id}" aria-label="Univers : ${esc(u.n)}" style="animation-delay:${i*30}ms"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="17" fill="${VC.mid}"/><text y="32" text-anchor="middle">${esc(vShort(u))}</text></g></a>`});
- items.forEach((it,i)=>{const deg=-90+(i+.5)/items.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*RC,y=C+Math.sin(a)*RC,left=Math.cos(a)<0,rot=left?deg+180:deg,tx=left?-16:16;
-  const lab=it.c.n,full=`Fiche : ${it.c.n}`;
-  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
-  nd+=`<a href="#p-${it.c.s}" aria-label="${esc(full)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(full)}</title><circle r="${N>60?6:9}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx},4)" text-anchor="${left?'end':'start'}">${esc(lab.length>24?lab.slice(0,23)+'…':lab)}</text></g></a>`});
- $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="62" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="48" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+8}" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd;
- if(big)requestAnimationFrame(()=>{const w=svgEl.parentElement;w.scrollLeft=(SZ-w.clientWidth)/2;w.scrollTop=(SZ-w.clientHeight)/2})}
+ rel.forEach((u,i)=>{const a=-Math.PI/2+i/rel.length*Math.PI*2,x=C+Math.cos(a)*RU,y=C+Math.sin(a)*RU,r=two?10:17,lab=vShort(u);
+  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.mid}" opacity=".4"/>`;
+  nd+=`<a href="#u-${u.id}" data-u="${u.id}" aria-label="Univers : ${esc(u.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="${r}" fill="${VC.mid}"/><text y="${r+14}" text-anchor="middle" style="font-size:${two?10:12}px">${esc(two&&lab.length>7?lab.slice(0,6)+'…':lab)}</text></g></a>`});
+ rings.forEach(({R,list,out})=>list.forEach((c,i)=>{const deg=-90+(i+.5)/list.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*R,y=C+Math.sin(a)*R,left=Math.cos(a)<0,rot=left?deg+180:deg,
+  towardEnd=out?!left:left,anchor=towardEnd?'start':'end',tx=(towardEnd?1:-1)*(dot+5),
+  room=out?C-R-dot-8:R-dot-8-(RU+(two?28:0)),mx=Math.max(6,Math.floor(room/(fs*.52))),lab=c.n.length>mx?c.n.slice(0,mx-1)+'…':c.n;
+  if(N<=150)ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
+  nd+=`<a href="#p-${c.s}" aria-label="Fiche : ${esc(c.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(c.n)}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
+ $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="${two?44:62}" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="${two?34:48}" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+(two?6:8)}" text-anchor="middle" style="font-size:${two?18:24}px">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd}
 function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;curV=id;
  $('#vCur').textContent=v.n;drawVMenu();
  const rel=(ADJ[id]||[]).length,n=CH.length?vChars(v).length:0;
