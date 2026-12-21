@@ -356,11 +356,25 @@ fit();
  </div>
 </section>
 
+<style>
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid #26242f;border-radius:16px;padding:14px 10px 12px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 22%,#0c0b10),#0c0b10 72%);color:#f4f1ec;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.sp:hover,.sp:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 8px 26px color-mix(in srgb,var(--c) 40%,transparent)}
+.sp .sil,.sdsil .sil{width:100%;max-width:120px;height:auto;display:block;filter:drop-shadow(0 0 10px color-mix(in srgb,currentColor 45%,transparent))}
+.sp .sil{transition:transform .25s}
+.sp:hover .sil,.sp:focus-visible .sil{transform:scale(1.07)}
+.spn{font:700 16px/1.2 "Source Sans 3",sans-serif;text-align:center}
+.sdm{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.sdsil{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 25%,#0c0b10),#0c0b10 75%);border-radius:14px;padding:12px}
+@media(max-width:520px){.sdm{grid-template-columns:1fr}.sdsil{max-width:170px;margin:0 auto}}
+</style>
 <section id="especes" class="band" style="background:var(--card)">
  <div class="wrap">
   <h2>Espèces et peuples</h2>
   <p class="lead">Mutants, Inhumains, Éternels, empires extraterrestres : qui est qui dans la grande famille Marvel.</p>
-  <div class="grid" id="spGrid"></div>
+  <p class="small" style="margin-top:-8px">Touchez une silhouette pour lire le détail de l'espèce ou du peuple.</p>
+  <div class="spgrid" id="spGrid"></div>
+  <dialog id="sdlg" aria-labelledby="sdT"><div id="sdC"></div></dialog>
  </div>
 </section>
 
@@ -1190,8 +1204,58 @@ gs.onclick=e=>{const g=e.target.closest('.gm');if(g)gem(+g.dataset.i)};gs.onkeyd
 $('#gC').onclick=()=>{gMode=0;$('#gC').setAttribute('aria-pressed','true');$('#gM').setAttribute('aria-pressed','false');drawGems();gem(0)};
 $('#gM').onclick=()=>{gMode=1;$('#gM').setAttribute('aria-pressed','true');$('#gC').setAttribute('aria-pressed','false');drawGems();gem(0)};
 
-/* ---------- ESPÈCES ---------- */
-$('#spGrid').innerHTML=SPEC.map(s=>`<article class="card" style="background:var(--bg)"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><span class="small">Exemple : ${esc(s[2])}</span></article>`).join('');
+/* ---------- ESPÈCES : silhouettes ---------- */
+{
+const HUM='M42 44Q60 38 78 44L88 84L80 86L74 60L73 96L70 146L62 146L60 100L58 146L50 146L47 96L46 60L40 86L32 84Z';
+const hum=(x='')=>`<circle cx="60" cy="26" r="11"/><path d="${HUM}"/>${x}`;
+const W='#fff',D='#0c0b10';
+const SIL=[
+/* Mutants : un humain, une visière rouge et un X d'énergie */
+()=>`<g stroke="currentColor" stroke-width="5" opacity=".28" stroke-linecap="round"><path d="M14 18L106 132M106 18L14 132"/></g>${hum(`<rect x="52" y="23" width="16" height="5" rx="2" fill="#ff4747"/>`)}`,
+/* Inhumains : antenne en fourche et cape */
+()=>`<path d="M44 46Q16 92 28 142L52 128ZM76 46Q104 92 92 142L68 128Z" opacity=".55"/><path d="M60 15V4M55 15L50 2M65 15L70 2" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>${hum()}`,
+/* Éternels : bras ouverts, halo et rayons */
+()=>`<circle cx="60" cy="26" r="22" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/><g stroke="currentColor" stroke-width="2.5" opacity=".4" stroke-linecap="round"><path d="M60 -2V-8M36 4L32 -2M84 4L88 -2M20 26H12M100 26H108"/></g><circle cx="60" cy="26" r="11"/><path d="M44 46Q60 40 76 46L112 30L114 38L82 62L72 96L70 142L62 142L60 100L58 142L50 142L48 96L38 62L6 38L8 30Z"/>`,
+/* Déviants : silhouette déformée, bosse, pointes et yeux multiples */
+()=>`<path d="M26 64Q40 32 74 36Q106 44 100 88L98 146L84 146L80 112L68 146L52 146L54 100Q34 100 24 124L14 114Q22 84 26 64Z"/><circle cx="42" cy="46" r="14"/><path d="M62 34L68 18L74 36ZM76 38L86 24L88 44ZM88 46L100 36L98 56Z"/><path d="M96 70L116 78L100 92Z"/><g fill="${W}"><circle cx="38" cy="44" r="2.6"/><circle cx="47" cy="41" r="2.2"/><circle cx="44" cy="51" r="1.8"/></g>`,
+/* Célestes : colosse casqué, un humain pour l'échelle */
+()=>`<path d="M44 4L76 4L84 34L36 34Z"/><path d="M52 4L60 -2L68 4Z"/><path d="M24 40L96 40L88 96L78 146L42 146L32 96Z"/><rect x="42" y="16" width="36" height="6" rx="3" fill="${W}"/><circle cx="60" cy="64" r="7" fill="${W}" opacity=".85"/><g transform="translate(100 112) scale(.3)" opacity=".9">${hum()}</g>`,
+/* Kree : casque à crête, épaulières et arme universelle */
+()=>`<path d="M50 20L60 -2L70 20Z"/><ellipse cx="38" cy="46" rx="11" ry="7"/><ellipse cx="82" cy="46" rx="11" ry="7"/>${hum()}<rect x="95" y="38" width="4" height="106"/><rect x="86" y="26" width="22" height="16" rx="3"/>`,
+/* Skrulls : oreilles pointues, plis du menton et contour fantôme (métamorphe) */
+()=>`<path d="${HUM}" transform="translate(16 0) scale(.96 1)" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity=".45"/><circle cx="60" cy="26" r="11"/><path d="M50 22L36 14L49 30ZM70 22L84 14L71 30Z"/><path d="${HUM}"/><g stroke="${D}" stroke-width="1.6" opacity=".7"><path d="M54 34L60 37L66 34M56 30L60 32L64 30"/></g><g fill="${W}"><ellipse cx="55.5" cy="24" rx="2.4" ry="1.4"/><ellipse cx="64.5" cy="24" rx="2.4" ry="1.4"/></g>`,
+/* Shi'ar : grandes ailes et crête de plumes */
+()=>`<path d="M44 48Q-2 20 6 86Q20 72 28 96Q32 74 44 88Z"/><path d="M76 48Q122 20 114 86Q100 72 92 96Q88 74 76 88Z"/><path d="M54 16Q56 2 62 -2Q64 8 68 16" /><circle cx="60" cy="26" r="11"/><path d="M44 46Q60 40 76 46L74 60L73 96L70 146L62 146L60 100L58 146L50 146L47 96L46 60Z"/>`,
+/* Asgardiens : casque ailé, cape et marteau levé */
+()=>`<path d="M42 46Q14 88 24 138L52 126ZM78 46Q96 70 94 110L72 120Z" opacity=".5"/><path d="M50 20L34 8L46 28ZM70 20L86 8L74 28Z"/>${hum()}<rect x="94" y="32" width="5" height="34" rx="2"/><rect x="82" y="14" width="26" height="18" rx="3"/>`,
+/* Géants de glace : brute cornue, éclats de glace aux épaules */
+()=>`<path d="M20 42Q60 28 100 42L112 92L98 102L94 146L72 146L68 112L52 112L48 146L26 146L22 102L8 92Z"/><circle cx="60" cy="26" r="14"/><path d="M48 18L36 -2L52 8ZM72 18L84 -2L68 8Z"/><path d="M24 40L28 22L34 38ZM38 36L44 18L48 36ZM72 36L76 18L82 36ZM86 38L92 22L96 40Z" opacity=".9"/><g fill="${W}"><circle cx="54" cy="25" r="2.4"/><circle cx="66" cy="25" r="2.4"/></g>`,
+/* Symbiotes : colosse à tentacules, yeux blancs et mâchoire déchiquetée */
+()=>`<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M30 64Q4 54 12 30Q18 48 30 50"/><path d="M90 64Q116 54 108 30Q102 48 90 50"/><path d="M36 100Q14 116 24 140"/><path d="M84 100Q106 116 96 140"/></g><ellipse cx="60" cy="26" rx="16" ry="15"/><path d="M30 44Q60 34 90 44L96 94L84 98L80 146L66 146L60 108L54 146L40 146L36 98L24 94Z"/><g fill="${W}"><path d="M48 18Q56 16 58 26Q52 28 46 24ZM72 18Q64 16 62 26Q68 28 74 24Z"/></g><path d="M46 33L50 37L54 32L58 37L62 32L66 37L70 32L74 33" fill="none" stroke="${W}" stroke-width="2"/>`,
+/* Gardiens : crâne immense, robe et regard fixe */
+()=>`<path d="M44 48Q60 42 76 48L100 146L20 146Z"/><ellipse cx="60" cy="26" rx="18" ry="21"/><path d="M52 86Q60 96 68 86L66 76L54 76Z" opacity=".5" fill="${W}"/><circle cx="60" cy="62" r="6" fill="${W}"/><circle cx="60" cy="62" r="2.4" fill="${D}"/>`,
+/* Anciens de l'Univers : silhouette voûtée à capuche, bâton cosmique */
+()=>`<path d="M60 6Q40 12 40 36L46 46Q60 52 74 46L80 36Q80 12 60 6Z"/><path d="M44 48L76 48L92 146L28 146Z"/><rect x="99" y="14" width="4" height="132"/><circle cx="101" cy="12" r="9"/><g fill="${W}"><circle cx="54" cy="30" r="2"/><circle cx="66" cy="30" r="2"/></g><g fill="currentColor" opacity=".6"><circle cx="16" cy="40" r="2"/><circle cx="24" cy="22" r="1.6"/><circle cx="12" cy="70" r="1.8"/></g>`,
+/* Atlantes : ailes aux tempes et aux chevilles, trident, vagues */
+()=>`<path d="M50 20L32 8L46 28ZM70 20L88 8L74 28Z"/>${hum()}<path d="M52 140L36 130L50 146ZM68 140L84 130L70 146Z"/><g stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M98 12V146M90 12V30Q98 38 106 30V12"/></g><path d="M4 138Q14 130 24 138T44 138T64 138T84 138T104 138T124 138" stroke="currentColor" stroke-width="3" fill="none" opacity=".55"/>`,
+/* Chitauri : reptile voûté, crâne à crête, glaive */
+()=>`<path d="M24 66Q36 40 66 44Q96 50 94 90L92 146L78 146L74 112L62 146L48 146L50 104Q30 104 22 126L12 118Q20 90 24 66Z"/><path d="M38 24L70 10L90 22L72 34L44 38Z"/><path d="M40 26L34 14L50 22ZM56 18L54 4L66 14Z"/><path d="M10 146L104 18" stroke="currentColor" stroke-width="3.5"/><path d="M104 18L112 6L96 12Z"/><circle cx="74" cy="24" r="2.6" fill="#ff5a4a"/>`,
+/* Brood : insecte à mandibules, abdomen en queue et pattes anguleuses */
+()=>`<path d="M50 12L70 12L76 30L60 38L44 30Z"/><path d="M48 32L38 46M72 32L82 46" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="64" rx="16" ry="20"/><path d="M52 80Q58 138 80 146Q64 118 68 80Z"/><g stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M46 54L22 42L10 68M74 54L98 42L110 68M46 66L20 84L12 112M74 66L100 84L108 112M48 50L30 28M72 50L90 28"/></g><g fill="${W}"><circle cx="54" cy="22" r="2.2"/><circle cx="66" cy="22" r="2.2"/></g>`,
+/* Badoon : reptilien à long museau, collerette et queue */
+()=>`<path d="M62 100Q98 112 112 142" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M38 14Q54 6 90 20L94 28L70 30Q62 38 48 32Q36 28 38 14Z"/><path d="M40 12L34 2L46 8ZM48 8L46 -4L56 6Z"/><path d="M80 28L84 36L88 28M72 30L76 38L80 30" stroke="${W}" stroke-width="1.6" fill="none"/><path d="M42 44Q58 38 74 44L84 84L76 86L70 62L70 98L68 146L60 146L58 104L56 146L48 146L46 98L48 62L42 86L34 84Z"/><circle cx="52" cy="18" r="2.2" fill="#ffd23f"/>`,
+/* Flerkens : chat assis, tentacules cachés */
+()=>`<g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"><path d="M60 72Q36 92 14 80"/><path d="M60 72Q60 104 38 124"/><path d="M60 72Q86 94 108 74"/></g><path d="M90 124Q120 112 110 78" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="108" rx="28" ry="36"/><circle cx="60" cy="58" r="21"/><path d="M42 46L40 22L58 38ZM78 46L80 22L62 38Z"/><g fill="#ffe27a"><ellipse cx="52" cy="56" rx="4" ry="5"/><ellipse cx="68" cy="56" rx="4" ry="5"/></g><g fill="${D}"><rect x="51" y="52" width="2" height="8" rx="1"/><rect x="67" y="52" width="2" height="8" rx="1"/></g>`];
+const COLS=['#ffcf33','#7fd3ff','#ffd27a','#c26bff','#ffa84d','#4f8dff','#5fd36a','#d974ff','#e8d36a','#8fd7ff','#9a9ab0','#cfe3ff','#ff8a5c','#2fc4ae','#a6c24a','#e0555e','#b08a5a','#ff9ec7'];
+const sil=(i,cls='')=>`<svg class="sil ${cls}" viewBox="-6 -12 132 168" aria-hidden="true" style="color:${COLS[i]}"><g fill="currentColor">${SIL[i]()}</g></svg>`;
+$('#spGrid').innerHTML=SPEC.map((s,i)=>`<button type="button" class="sp" data-i="${i}" style="--c:${COLS[i]}" aria-haspopup="dialog">${sil(i)}<span class="spn">${esc(s[0])}</span></button>`).join('');
+const sd=$('#sdlg');
+function spec(i){const s=SPEC[i],c=COLS[i],fg=lum(c)>.58?'#111':'#fff';
+ $('#sdC').innerHTML=`<div class="mh" style="background:${c};color:${fg}"><div><h3 id="sdT">${esc(s[0])}</h3><span>Espèce ou peuple ${i+1} sur ${SPEC.length}</span></div><button class="xbtn" id="sdX" aria-label="Fermer">×</button></div><div class="mb sdm"><div class="sdsil" style="--c:${c}">${sil(i)}</div><div><p>${esc(s[1])}</p><dl><dt>Exemples</dt><dd>${esc(s[2])}</dd></dl></div></div>`;
+ $('#sdX').onclick=()=>sd.close();sd.showModal()}
+$('#spGrid').onclick=e=>{const b=e.target.closest('.sp');if(b)spec(+b.dataset.i)};
+sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
+}
 
 /* ---------- SAGAS ---------- */
 let sd='';
