@@ -130,7 +130,7 @@ fit();
 .vinfo a{color:#ff8a8d}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:#c9c5bf;margin-top:10px;align-items:center}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.bhleg{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:#d8d4ce}
+.bhleg{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:0;font-size:15px;color:#d8d4ce}
 .bhleg svg{width:44px;height:44px;flex:none}
 </style>
 <section id="accueil" class="band">
@@ -141,9 +141,9 @@ fit();
    <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
    <div class="vinfo" id="vinfo" aria-live="polite"><h3>Terre-616</h3><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
    <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
-   <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
   </div>
   <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
+  <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
  </div>
 </section>
 
