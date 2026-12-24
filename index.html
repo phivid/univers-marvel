@@ -342,6 +342,9 @@ fit();
   <div id="dmBar"></div>
   <div class="scn" id="dmScn"><svg id="dmSvg" viewBox="0 0 800 1340" role="group" aria-label="Flux d'énergie des dimensions et plans d'existence"></svg></div>
   <dialog id="ddlg" aria-labelledby="ddT"><div id="ddC"></div></dialog>
+  <h3 class="subh">Autres lieux vus dans les films et séries</h3>
+  <p class="small">Villes, planètes et dimensions qui ne figurent pas sur les cartes ci-dessus. Chacun a sa fiche.</p>
+  <div id="lxList"></div>
  </div>
 </section>
 
@@ -353,6 +356,10 @@ fit();
 #gauntlet .gm:hover,#gauntlet .gm[aria-pressed=true]{transform:scale(1.12)}
 #gauntlet text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
 .pulse{animation:pls 2.6s ease-in-out infinite}
+#lxList details{margin:8px 0}
+#lxList summary{cursor:pointer;font-weight:700}
+.lxg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.lxg a.chip{text-decoration:none;color:var(--ink)}
 @keyframes pls{50%{opacity:.35}}
 </style>
 <section id="gemmes" class="band">
@@ -723,7 +730,9 @@ const VERSES=[
 {id:"webb",n:"The Amazing Spider-Man",num:"?",k:"f",r:3,y:"2012",d:"Les deux films avec Andrew Garfield ; ce Peter revient aussi dans No Way Home.",b:"Aucun numéro de Terre n'a été officialisé à l'écran."},
 {id:"sv",n:"Spider-Verse (Sony Animation)",num:"1610 · 65 · 928 · 42",k:"a",r:4,y:"2018",d:"Dans les films d'animation, Miles vit sur la Terre-1610, Gwen sur la Terre-65 et Miguel dirige la Société des Araignées depuis Nueva York (Terre-928)."},
 {id:"wi",n:"What If…?",num:"multiples",k:"a",r:4,y:"2021",d:"Série d'animation du MCU qui explore des variantes, racontée par le Gardien (Captain Carter, zombies…)."},
-{id:"x97",n:"X-Men '97",num:"?",k:"a",r:4,y:"2024",d:"Suite du dessin animé de 1992, hors continuité du MCU. Saison 2 depuis le 1er juillet 2026.",b:"Numéro de Terre non officialisé."}];
+{id:"x97",n:"X-Men '97",num:"?",k:"a",r:4,y:"2024",d:"Suite du dessin animé de 1992, hors continuité du MCU. Saison 2 depuis le 1er juillet 2026.",b:"Numéro de Terre non officialisé."},
+{id:"82111",n:"Terre de Captain Carter",num:"82111",k:"a",r:4,y:"2021",d:"Réalité de What If…? où Peggy Carter reçoit le sérum du super-soldat à la place de Steve Rogers."},
+{id:"yfn",n:"Spider-Man de quartier",num:"?",k:"a",r:4,y:"2025",d:"Réalité de la série d'animation Your Friendly Neighborhood Spider-Man, où Norman Osborn devient le mentor de Peter Parker.",b:"Numéro de Terre non officialisé."}];
 
 /* ---------- MONDES ---------- */
 const REALMS=[
@@ -923,7 +932,7 @@ const FPL={
 "X-Men '97":[["x97",{"T":"Institut Xavier;Genosha"}]],
 "Agatha All Along":[["199999",{"T":"Westview","D":"Route des sorcières"}]],
 "What If…?, saison 3":[["wi",{}]],
-"Your Friendly Neighborhood Spider-Man":[["Univers alternatif",{"T":"New York"}]],
+"Your Friendly Neighborhood Spider-Man":[["yfn",{"T":"New York"}]],
 "Daredevil: Born Again":[["199999",{"T":"New York;Hell's Kitchen"}]],
 "Ironheart":[["199999",{"T":"Chicago"}]],
 "Eyes of Wakanda":[["199999",{"T":"Wakanda;Troie;Chine;Éthiopie"}]],
@@ -1041,7 +1050,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bhb');if(tip){t
 const svg=$('#orrery'),NS='http://www.w3.org/2000/svg',CX=300,CY=300,RR=[0,92,158,218,262],COL={c:'#e62429',f:'#4f86ff',a:'#2fc4ae'};
 let orb='';for(const r of RR.slice(1))orb+=`<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="#2c2a33" stroke-dasharray="3 6"/>`;
 orb+=`<circle cx="${CX}" cy="${CY}" r="58" fill="#e62429" opacity=".12"/><g class="nd" tabindex="0" role="button" data-id="616" aria-label="Terre-616"><circle cx="${CX}" cy="${CY}" r="40" fill="#e62429"/><circle cx="${CX-12}" cy="${CY-12}" r="14" fill="#ff6f73" opacity=".7"/><text x="${CX}" y="${CY+5}" text-anchor="middle" style="font:400 20px Anton,sans-serif;fill:#fff">616</text></g>`;
-const SH={raimi:'Raimi',webb:'Webb',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:"X-Men '97"};
+const SH={raimi:'Raimi',webb:'Webb',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:"X-Men '97",yfn:'Spidey'};
 const ringNodes=[1,2,3,4].map(r=>VERSES.filter(v=>v.r===r));
 const ND=[];
 ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>{const a0=i/arr.length*Math.PI*2+ri*.6;ND.push({v,r:RR[ri+1],a0,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)});orb+=`<g class="nd" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc(v.n)}"><circle r="${v.k==='c'?13:15}" fill="${COL[v.k]}" stroke="#0c0b10" stroke-width="3"/><circle r="5" cx="-4" cy="-4" fill="#fff" opacity=".35"/><text y="27" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:SH[v.id])}</text></g>`}));
@@ -1118,7 +1127,7 @@ const VC={mid:'#7d3db8',chr:'#f29a2e'};
 const REL=[['616','1610'],['616','6160'],['616','928'],['616','65'],['616','295'],['616','811'],['616','2149'],['616','807128'],['616','9200'],['616','982'],['616','311'],['616','58163'],['616','9997'],['616','691'],['616','8311'],['616','90214'],['616','14512'],['616','138'],['616','bw'],
 ['1610','6160'],['1610','bw'],['1610','2149'],['1610','sv'],['928','sv'],['65','sv'],['14512','sv'],['138','sv'],['8311','sv'],['90214','sv'],['982','sv'],
 ['bw','2149'],['bw','295'],['bw','807128'],
-['199999','838'],['199999','828'],['199999','10005'],['199999','raimi'],['199999','webb'],['199999','wi']];
+['199999','838'],['199999','828'],['199999','10005'],['199999','raimi'],['199999','webb'],['199999','wi'],['199999','82111'],['199999','yfn'],['wi','82111']];
 const ADJ={};REL.forEach(([a,b])=>{(ADJ[a]??=[]).push(b);(ADJ[b]??=[]).push(a)});
 /* Personnages dont la présence est citée dans les descriptions ou les œuvres (en plus du champ « univers » de la fiche) */
 const XCH={'199999':['Iron Man','Captain America','Thor','Hulk','Black Widow','Hawkeye','Spider-Man','Doctor Strange','Black Panther','Captain Marvel','Loki','Scarlet Witch','Vision','Ant-Man (Scott Lang)','Star-Lord','Gamora'],
@@ -1127,6 +1136,7 @@ const XCH={'199999':['Iron Man','Captain America','Thor','Hulk','Black Widow','H
 '10005':['Professeur X','Cyclope','Wolverine','Magneto','Tornade','Deadpool'],
 'raimi':['Spider-Man','Mary Jane Watson','Docteur Octopus','L\'Homme-sable','Le Bouffon vert','Venom'],
 'webb':['Spider-Man','Gwen Stacy','Le Lézard','Electro','Le Bouffon vert'],
+'yfn':['Spider-Man','Le Bouffon vert','Harry Osborn','Tante May'],
 'wi':['Captain Carter','Doctor Strange','Thor','Black Panther','Le Gardien','Kahhori'],
 'x97':['Professeur X','Cyclope','Jean Grey','Wolverine','Tornade','Gambit','Magneto'],
 'midnight':['Spider-Man'],
@@ -1583,10 +1593,10 @@ function fMap(i){const t=MCU[i][0],L=pList(t);fPts=[];if(!L.length)return '<p cl
  return `<p class="small" style="margin:0 0 6px">Touchez un lieu pour le découvrir, ou un univers pour l'explorer dans le multivers. ${FPLN[t]?bh(FPLN[t]):''}</p>
  <div class="scroll"><svg class="fmap${nar?' nar':''}" viewBox="0 0 ${W} ${y}" role="group" aria-label="Diagramme des univers, dimensions et lieux">${ed}${nd}</svg></div>
  <div class="card" id="fpInfo" aria-live="polite" hidden></div>
- <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${esc(n.join(', '))}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
+ <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${n.map(x=>`<a href="${placeHref(x)}">${esc(x)}</a>`).join(', ')}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
 function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=W_.filter(j=>j!==i&&pList(MCU[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
  $$('#fdC .fpl').forEach(x=>x.setAttribute('aria-pressed',x===g));box.hidden=false;
- box.innerHTML=`<b>${esc(p.n)}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(MCU[j][0])}</a>`).join('')}</div>`:''}`;
+ box.innerHTML=`<b>${esc(p.n)}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(MCU[j][0])}</a>`).join('')}</div>`:''}`;
  box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 $('#fdC').addEventListener('click',e=>{if(e.target.closest('a[href^="#u-"]'))return closeF();const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>MCU[j][0]===$('#fdT').textContent),g)});
 $('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -1607,7 +1617,7 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
   <p class="small" style="margin:8px 0 4px">Juste avant et juste après à l'écran, films compris :</p>${nav(W_,W_.indexOf(i))}
   ${near.length?`<p class="small" style="margin:12px 0 4px">Films situés à la même époque :</p><div class="scroll fstrip">${near.map(chip).join('')}</div>`:''}`}
  $('#fdC').innerHTML=`<div class="mh" style="background:${ph[3]}"><div><h3 id="fdT">${esc(m[0])}</h3><span>${kind} · Phase ${m[3]} · ${ph[2]}</span></div><button class="xbtn" id="fdX" aria-label="Fermer">×</button></div><div class="mb">
- <dl><dt>${film?(fut?'Sortie prévue':'Sortie'):(fut?'Diffusion prévue':'Première diffusion')}</dt><dd>${fmt(m[1])} (États-Unis)</dd><dt>${film?'Réalisation':'Création'}</dt><dd>${esc(f[1]||'Non renseigné')}</dd><dt>Univers</dt><dd>${esc(uName(u))}${u==='199999'?' (MCU)':''}</dd>${(d?.inf||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${m[4]?`<dt>À noter</dt><dd>${esc(m[4])}</dd>`:''}</dl>
+ <dl><dt>${film?(fut?'Sortie prévue':'Sortie'):(fut?'Diffusion prévue':'Première diffusion')}</dt><dd>${fmt(m[1])} (États-Unis)</dd><dt>${film?'Réalisation':'Création'}</dt><dd>${esc(f[1]||'Non renseigné')}</dd><dt>Univers</dt><dd>${uHTML(u,uName(u))}${u==='199999'?' (MCU)':''}</dd>${(d?.inf||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${m[4]?`<dt>À noter</dt><dd>${esc(m[4])}</dd>`:''}</dl>
  ${film||XD.serie?'':pending()}
  <h4>Synopsis ${f[6]?bh(f[6]):''}</h4><p>${esc(f[2])}</p>
  ${sec('Ce qui se passe (avec révélations)',paras(d?.txt))}
@@ -1684,10 +1694,10 @@ function relations(n){const b=BIO[n]||{},known=new Set([...(b.all||[]),...(b.enn
  const a=cited('all'),e=cited('enn').filter(x=>!a.includes(x));return{all:[...(b.all||[]),...a],enn:[...(b.enn||[]),...e],fam:b.fam||[]}}
 function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComponent((c.r&&!/inconnu|\(/i.test(c.r)?c.r:c.n.replace(/\(.*?\)/g,'')).trim());
  const b=BIO[c.n]||{},r=relations(c.n),films=FL_.filter(i=>cast(i).includes(c.n)),series=SR_.filter(i=>cast(i).includes(c.n)),fr=[...filmRel(c.n)];
- const v=VERSES.find(x=>x.num===c.u),lvl=COSMO[c.l??COSMO.length-1],sp=SPCH.map((x,i)=>x.f.includes(c.n)?i:-1).filter(i=>i>=0);
+ const lvl=COSMO[c.l??COSMO.length-1],sp=SPCH.map((x,i)=>x.f.includes(c.n)?i:-1).filter(i=>i>=0);
  const inS=SAGAS.filter(x=>XD.saga?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c)),inH=HIST.filter(x=>XD.hist?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c));
  $('#dlgC').innerHTML=headHTML('dlgT',c.n,esc(c.r),'#e62429',emb(c))+`<div class="mb">
- <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${v?`<a href="#x-verse-${v.id}">${esc(uName(c.u))}</a>`:esc(uName(c.u))}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
+ <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
  ${sec('Alliés',chips(r.all))}${sec('Ennemis',chips(r.enn))}${sec('Famille et proches',chips(r.fam))}
@@ -1705,6 +1715,16 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
 /* ----- Autres fiches : équipes, dates, sagas, univers, lieux, gemmes, espèces, cosmologie, époques ----- */
 const PLACES={realm:[REALMS,"Royaume d'Yggdrasil",'#8a5f0c',3,4],space:[SPACE,"Planète ou lieu de l'espace",'#1d5bd0',1,2],earth:[EARTH,'Lieu de la Terre','#0b8a7c',1,2],dim:[DIMS,'Dimension ou plan d’existence','#a3359f',1,2]};
 const placeFilms=n=>W_.filter(i=>pList(MCU[i][0]).some(([,G])=>G.some(([,l])=>l.includes(n))));
+/* Fiche d'un lieu : celle des sections Mondes si elle existe, sinon la fiche « lieu vu à l'écran » */
+const placeType=n=>Object.keys(PLACES).find(t=>PLACES[t][0].some(x=>x[0]===n))||'lieu';
+const placeHref=n=>`#x-${placeType(n)}-${slug(n)}`;
+const LIEUX=(()=>{const m=new Map();Object.values(FPL).forEach(L=>L.forEach(([u,g])=>Object.entries(g).forEach(([k,v])=>v.split(';').forEach(n=>{if(placeType(n)!=='lieu')return;if(!m.has(n))m.set(n,{n,k,u:new Set()});m.get(n).u.add(u)}))));return [...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'fr'))})();
+const LK={T:['Lieu de la Terre','Sur Terre'],E:["Planète ou lieu de l'espace","Dans l'espace"],R:['Lieu des Neuf Royaumes','Dans les Neuf Royaumes'],D:['Dimension ou plan d’existence','Dimensions et hors du temps']};
+/* Référence à un univers (numéro de Terre, identifiant ou libellé) vers sa fiche */
+const U_ALIAS={'Multivers':'wi','What If…?':'wi','Univers alternatif':'yfn',"Univers de X-Men '97":'x97'};
+function uHref(u){const v=VERSES.find(x=>x.id===u)||VERSES.find(x=>x.num===u)||VERSES.find(x=>x.id===U_ALIAS[u]);return v?`#x-verse-${v.id}`:u==='Mojovers'?'#x-dim-mojovers':u==='Hors du temps (TVA)'?placeHref('Siège de la TVA'):''}
+const uHTML=(u,label)=>{const h=uHref(u);return h?`<a href="${h}">${esc(label)}</a>`:esc(label)};
+$('#lxList').innerHTML=Object.entries(LK).map(([k,[,t]])=>{const l=LIEUX.filter(p=>p.k===k);return l.length?`<details><summary>${t} (${l.length})</summary><div class="lxg">${l.map(p=>`<a class="chip" href="${placeHref(p.n)}">${esc(p.n)}</a>`).join('')}</div></details>`:''}).join('');
 /* Partie détaillée ajoutée aux fiches des royaumes, dimensions et espèces, et reprise dans la fiche générique */
 function xExtra(t,k){const d=XD[t]?.[k];let h=rich(d,t==='species'?'Histoire et particularités':'Présentation');
  if(PLACES[t]){const p=PLACES[t][0].find(x=>slug(x[0])===k),f=placeFilms(p[0]);h+=sec('Films et séries où ce lieu apparaît',f.length?filmLinks(f):'')}
@@ -1731,6 +1751,10 @@ const XF={
 };
 for(const t in PLACES)XF[t]=k=>{const [list,kind,bg,di,mi]=PLACES[t],i=list.findIndex(x=>slug(x[0])===k),p=list[i];if(!p)return;
  return{title:p[0],sub:kind,bg,html:`<p>${esc(p[di])}</p><dl><dt>À l'écran</dt><dd>${esc(p[mi]&&p[mi]!=='—'?p[mi]:'Comics seulement ou non renseigné')}</dd></dl>`+xExtra(t,k)+around(list,i,x=>`#x-${t}-${slug(x[0])}`,x=>x[0])}};
+XF.lieu=k=>{const p=LIEUX.find(x=>slug(x.n)===k);if(!p)return;const same=LIEUX.filter(x=>x.k===p.k),f=placeFilms(p.n),seen=new Map();
+ f.forEach(i=>new Set(pList(MCU[i][0]).flatMap(([,G])=>G.flatMap(([,l])=>l))).forEach(n=>n!==p.n&&seen.set(n,(seen.get(n)||0)+1)));
+ const near=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n])=>[placeHref(n),n]),us=[...p.u].filter(Boolean).map(u=>{const v=VERSES.find(x=>x.id===u);return uHTML(u,v?v.n:u)});
+ return{title:p.n,sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k])+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>x.n)}};
 const xdlg=$('#xdlg');
 function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])&&XF[m[1]](m[2]);if(!d){if(xdlg.open)xdlg.close();return}
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
