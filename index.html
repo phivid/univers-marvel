@@ -489,19 +489,28 @@ a.era{text-decoration:underline;color:var(--mut)}
 .charts{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
 .br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
 .br .v{font-weight:700;text-align:right}
+a.br{color:inherit;text-decoration:none;border-radius:6px;padding:3px 6px;margin:2px -6px;cursor:pointer}
+a.br:hover,a.br:focus-visible{background:var(--line)}
+a.br:hover>span:first-child{text-decoration:underline}
+.bsec .br{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em}
+.lbox{max-height:300px;overflow-y:auto}
+table.xt{border-collapse:collapse;font-size:14px;min-width:100%}
+table.xt th,table.xt td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.xt tbody th{text-align:left}
+table.xt a{color:inherit;font-weight:700}
 .stk{display:flex;height:22px;border-radius:4px;overflow:hidden;transform-origin:left;animation:grow 1.2s both}
 .big{font-family:Anton,sans-serif;font-size:clamp(40px,6vw,64px);color:var(--redt);line-height:1}
 </style>
 <section id="chiffres" class="band">
  <div class="wrap">
   <h2 id="chTitle">Les années 1960 ont créé l'essentiel du panthéon</h2>
-  <p class="lead">Graphiques calculés à partir des fiches de cette page (et non de toute l'histoire Marvel). Ils montrent quelles décennies, quels auteurs et quelles équipes reviennent le plus.</p>
+  <p class="lead">Graphiques calculés à partir des fiches de cette page (et non de toute l'histoire Marvel). Ils montrent quelles décennies, quels auteurs et quelles équipes reviennent le plus. Touchez une barre pour ouvrir sa fiche.</p>
   <div class="charts">
-   <div class="card"><h3>Fiches par décennie de première apparition</h3><div id="chDec"></div></div>
-   <div class="card"><h3>Héros, vilains, ambigus, entités</h3><div id="chType"></div></div>
-   <div class="card"><h3>Créateurs les plus présents</h3><div id="chCre"></div></div>
-   <div class="card"><h3>Œuvres du MCU par phase</h3><div id="chMcu"></div><p class="small"><span style="color:var(--red)">■</span> films &nbsp;<span style="color:var(--blu)">■</span> séries et spéciaux &nbsp;<span style="color:var(--tea)">■</span> animation</p></div>
-   <div class="card"><h3>Équipes les plus représentées</h3><div id="chTeam"></div></div>
+   <div class="card"><h3>Fiches par décennie de première apparition</h3><div id="chDec"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-decennies">Analyse par décennie →</a></p></div>
+   <div class="card"><h3>Héros, vilains, ambigus, entités</h3><div id="chType"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-types">Analyse par type →</a></p></div>
+   <div class="card"><h3>Créateurs les plus présents</h3><div id="chCre"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-createurs">Tous les créateurs →</a></p></div>
+   <div class="card"><h3>Œuvres du MCU par phase</h3><div id="chMcu"></div><p class="small"><span style="color:var(--red)">■</span> films &nbsp;<span style="color:var(--blu)">■</span> séries et spéciaux &nbsp;<span style="color:var(--tea)">■</span> animation</p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-mcu">Le MCU en détail →</a></p></div>
+   <div class="card"><h3>Équipes les plus représentées</h3><div id="chTeam"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-equipes">Toutes les équipes →</a></p></div>
   </div>
  </div>
 </section>
@@ -1732,7 +1741,7 @@ function xExtra(t,k){const d=XD[t]?.[k];let h=rich(d,t==='species'?'Histoire et 
 const XF={
  team(k){const t=TEAMS[k];if(!t)return;const mem=CH.filter(c=>c.g.includes(k)).sort((a,b)=>a.n.localeCompare(b.n,'fr')),names=mem.map(c=>c.n),
    films=FL_.filter(i=>cast(i).filter(n=>names.includes(n)).length>1),series=SR_.filter(i=>cast(i).filter(n=>names.includes(n)).length>1);
-  return{title:t[0],sub:'Équipe ou organisation · '+esc(t[1]),bg:t[3],html:`<p>${esc(t[2])}</p>`+rich(XD.team?.[k],'Histoire')+sec(`Membres avec une fiche (${mem.length})`,charLinks(mem))+sec("Films du MCU réunissant au moins deux d'entre eux",films.length?filmLinks(films):'')+sec("Séries et spéciaux réunissant au moins deux d'entre eux",series.length?filmLinks(series):'')+`<p style="margin-top:22px"><button type="button" class="chip" data-graph="${k}">Voir dans le graphe des équipes</button></p>`}},
+  return{title:t[0],sub:'Équipe ou organisation · '+esc(t[1]),bg:t[3],html:`<p>${esc(t[2])}</p>`+rich(XD.team?.[k],'Histoire')+barSec('L’équipe par type',typeRows(mem,t=>'#x-type-'+t).filter(r=>r[1]))+barSec('Ses membres par décennie d’apparition',decRows(mem,d=>'#x-dec-'+d).filter(r=>r[1]))+barSec('Créateurs de ses membres',creRows(mem,6))+sec(`Membres avec une fiche (${mem.length})`,charLinks(mem))+sec("Films du MCU réunissant au moins deux d'entre eux",films.length?filmLinks(films):'')+sec("Séries et spéciaux réunissant au moins deux d'entre eux",series.length?filmLinks(series):'')+`<p style="margin-top:22px"><button type="button" class="chip" data-graph="${k}">Voir dans le graphe des équipes</button></p>`}},
  hist(k){const i=HIST.findIndex(x=>slug(x[0]+' '+x[1])===k),h=HIST[i];if(!h)return;const y=h[0],era=ERAS.find(e=>y>=e[2]&&y<=e[3]),
    same=HIST.filter(x=>x[0]===y&&x!==h),sg=SAGAS.filter(x=>x[0]===y),born=CH.filter(c=>c.y===y),mcu=MCU.map((m,i)=>i).filter(i=>+MCU[i][1].slice(0,4)===y);
   return{title:h[1],sub:`${y} · ${esc(era[1])}`,bg:ECOL[era[0]],html:`<p>${esc(h[2])} ${h[3]?bh(h[3]):''}</p>`+rich(XD.hist?.[k],'Le contexte')+sec(`Aussi en ${y}`,same.length?histLinks(same):'')+sec(`Sagas des comics en ${y}`,sg.length?sagaLinks(sg):'')+sec(`Personnages apparus en ${y} (${born.length})`,born.length?charLinks(born):'')+sec(`Le MCU en ${y}`,mcu.length?links(mcu.map(i=>[FILMS[MCU[i][0]]?'#f-'+fSlug(i):'#mcu',MCU[i][0],KL[MCU[i][2]]])):'')+`<p style="margin-top:14px">${more('era',era[0],'Fiche de l’époque →')}</p>`+around(HIST,i,x=>'#x-hist-'+slug(x[0]+' '+x[1]),x=>x[1])}},
@@ -1760,7 +1769,8 @@ function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
  $('#xdC .xbtn').onclick=closeX;if(!xdlg.open)xdlg.showModal();xdlg.scrollTop=0}
 function closeX(){if(xdlg.open)xdlg.close();if(location.hash.startsWith('#x-'))history.replaceState(null,'',location.pathname+location.search)}
-xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){closeX();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}});
+xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){closeX();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
+ const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);closeX();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
 xdlg.addEventListener('cancel',e=>{e.preventDefault();closeX()});
 /* Retour à la fiche précédente */
 document.addEventListener('click',e=>{if(e.target.closest('.bkb'))history.back()});
@@ -1805,13 +1815,82 @@ function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
  $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
 
 /* ---------- GRAPHIQUES ---------- */
-function bars(el,rows,max,col){$(el).innerHTML=rows.map(([l,v,c],i)=>`<div class="br"><span>${esc(l)}</span><div><div class="bar" style="width:${(v/max*100).toFixed(1)}%;background:${c||col||'var(--red)'};animation-delay:${i*60}ms"></div></div><span class="v">${v}</span></div>`).join('')}
-function charts(){const dec={};CH.forEach(c=>{const d=Math.floor(c.y/10)*10;dec[d]=(dec[d]||0)+1});const dr=Object.keys(dec).sort().map(d=>[`Années ${d}`,dec[d]]);const mx=Math.max(...dr.map(r=>r[1]));bars('#chDec',dr.map(r=>[r[0],r[1],r[1]===mx?'var(--red)':'#8f8f99']),mx);
+/* Barres horizontales ; chaque ligne [libellé, valeur, couleur, lien] est cliquable quand elle a un lien */
+function barsHTML(rows,max,col){const mx=max||Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v,c,h],i)=>{const t=h?'a':'div';return `<${t} class="br"${h?` href="${h}" title="${esc(l)} : voir le détail"`:''}><span>${esc(l)}</span><div><div class="bar" style="width:${(v/mx*100).toFixed(1)}%;background:${c||col||'var(--red)'};animation-delay:${Math.min(i,16)*50}ms"></div></div><span class="v">${v}</span></${t}>`}).join('')}
+function bars(el,rows,max,col){$(el).innerHTML=barsHTML(rows,max,col)}
+const TP={H:'Héros',V:'Vilains',A:'Ambigus',C:'Entités cosmiques'};
+const GREY='#8f8f99';
+const decOf=c=>Math.floor(c.y/10)*10;
+const creOf=c=>(c.c||'').split(',').map(s=>s.replace(/\?/g,'').trim()).filter(Boolean);
+/* Compte les valeurs rendues par fn pour chaque élément, de la plus fréquente à la moins fréquente */
+const tally=(list,fn)=>{const m=new Map();list.forEach(x=>[].concat(fn(x)).forEach(k=>m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'fr'))};
+const decades=()=>[...new Set(CH.map(decOf))].sort((a,b)=>a-b);
+const teamN=k=>CH.filter(c=>c.g.includes(k)).length;
+const creRows=(L,n)=>tally(L,creOf).slice(0,n).map(([k,v],i)=>[k,v,i<2?'var(--red)':GREY,'#x-createur-'+slug(k)]);
+const teamRows=(L,n)=>tally(L,c=>c.g).slice(0,n).filter(([k])=>TEAMS[k]).map(([k,v])=>[TEAMS[k][0],v,TEAMS[k][3],'#x-team-'+k]);
+const typeRows=(L,href)=>Object.keys(TP).map(t=>{const v=L.filter(c=>c.t===t).length;return[TP[t],v,TC[t],v?href(t):'']});
+const decRows=(L,href)=>decades().map(d=>{const v=L.filter(c=>decOf(c)===d).length;return[`Années ${d}`,v,GREY,v&&href?href(d):'']});
+const workKinds=[['F','films','var(--red)'],['S','séries et spéciaux','var(--blu)'],['A','animation','var(--tea)']];
+const phaseRows=()=>{const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);return `<a class="br" href="#x-phase-${p[0]}" title="Phase ${p[0]} : voir le détail"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%">${workKinds.map(([k,,c])=>`<i style="flex:${f.filter(m=>m[2]===k).length};background:${c}"></i>`).join('')}</div><span class="v">${f.length}</span></a>`}).join('')};
+function charts(){const dr=decRows(CH,d=>'#x-dec-'+d),mx=Math.max(...dr.map(r=>r[1]));bars('#chDec',dr.map(r=>[r[0],r[1],r[1]===mx?'var(--red)':GREY,r[3]]),mx);
  const top=dr.reduce((a,b)=>b[1]>a[1]?b:a);$('#chTitle').textContent=`Les ${top[0].toLowerCase()} ont créé le plus de personnages de ces fiches`;
- const TP={H:'Héros',V:'Vilains',A:'Ambigus',C:'Entités cosmiques'};const tp=Object.keys(TP).map(t=>[TP[t],CH.filter(c=>c.t===t).length,TC[t]]);bars('#chType',tp,Math.max(...tp.map(r=>r[1])));
- const cr={};CH.forEach(c=>(c.c||'').split(',').map(s=>s.replace(/\?/g,'').trim()).filter(Boolean).forEach(n=>cr[n]=(cr[n]||0)+1));const crr=Object.entries(cr).sort((a,b)=>b[1]-a[1]).slice(0,12);bars('#chCre',crr.map((r,i)=>[r[0],r[1],i<2?'var(--red)':'#8f8f99']),crr[0][1]);
- $('#chMcu').innerHTML=PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);const n=k=>f.filter(m=>m[2]===k).length;const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return `<div class="br"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%"><i style="flex:${n('F')};background:var(--red)"></i><i style="flex:${n('S')};background:var(--blu)"></i><i style="flex:${n('A')};background:var(--tea)"></i></div><span class="v">${f.length}</span></div>`}).join('');
- const tm=Object.entries(TEAMS).map(([k,t])=>[t[0],CH.filter(c=>c.g.includes(k)).length,t[3]]).sort((a,b)=>b[1]-a[1]).slice(0,12);bars('#chTeam',tm,tm[0][1])}
+ bars('#chType',typeRows(CH,t=>'#x-type-'+t));
+ bars('#chCre',creRows(CH,12));
+ $('#chMcu').innerHTML=phaseRows();
+ bars('#chTeam',Object.entries(TEAMS).map(([k,t])=>[t[0],teamN(k),t[3],'#x-team-'+k]).sort((a,b)=>b[1]-a[1]).slice(0,12))}
+
+/* ---------- FICHES « EN CHIFFRES » ---------- */
+const pct=n=>`${(n/CH.length*100).toFixed(1).replace('.',',')} %`;
+const rankOf=(list,k)=>{const i=list.findIndex(x=>x[0]===k),r=list.filter(x=>x[1]>list[i][1]).length+1;return r===1?'1er':r+'e'};
+const byYear=L=>[...L].sort((a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'));
+const charBox=L=>`<div class="lbox">${links(byYear(L).map(c=>['#p-'+c.s,c.n,String(c.y)]))}</div>`;
+const listBtn=(f,label)=>`<p><button type="button" class="chip" data-list='${JSON.stringify(f)}'>${label||'Voir dans la liste des personnages'}</button></p>`;
+const barSec=(t,rows,max)=>sec(t,rows.length?`<div class="bsec">${barsHTML(rows,max)}</div>`:'');
+const xtable=(head,rows)=>`<div class="scroll"><table class="xt"><thead><tr><th></th>${head.map(([l,h])=>`<th scope="col">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,h,cells])=>`<tr><th scope="row">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>${cells.map(([v,u])=>`<td>${v&&u?`<a href="${u}">${v}</a>`:v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* Personnages et lieux les plus présents dans un ensemble d'œuvres */
+const onScreen=(works,n)=>tally(works,cast).filter(([p])=>charBy(p)).slice(0,n).map(([p,v])=>{const c=charBy(p);return[p,v,TC[c.t],'#p-'+c.s]});
+const placesIn=i=>[...new Set(pList(MCU[i][0]).flatMap(([,G])=>G.flatMap(([,l])=>l)))];
+const placeRows=(works,n)=>tally(works,placesIn).slice(0,n).map(([p,v])=>[p,v,'var(--tea)',placeHref(p)]);
+const blue='#1d5bd0',purple='#6a3fc9';
+
+XF.dec=k=>{const d=+k,L=CH.filter(c=>decOf(c)===d);if(!L.length)return;const D=decades(),rank=tally(CH,decOf),years=[...Array(10)].map((_,i)=>d+i),inD=y=>y>=d&&y<d+10,best=tally(L,c=>c.y)[0];
+ const cnt=years.map(y=>{const v=L.filter(c=>c.y===y).length;return[String(y),v,v===best[1]?'var(--red)':GREY,v?'#x-annee-'+y:'']});
+ return{title:`Années ${d}`,sub:`${L.length} fiche${L.length>1?'s':''} · ${pct(L.length)} du total`,bg:'#3b2a6e',html:rich(XD.dec?.[k],'Le contexte')+facts([['Rang',`${rankOf(rank,d).replace('1er','1re')} décennie sur ${D.length} par le nombre de fiches`],['Année la plus riche',`${best[0]} (${best[1]})`]])+barSec('Année par année',cnt)+barSec('Par type',typeRows(L,t=>`#x-croise-${d}-${t}`))+barSec('Créateurs les plus présents',creRows(L,8))+barSec('Équipes les plus représentées',teamRows(L,8))+sec('Les grandes dates',histLinks(HIST.filter(x=>inD(x[0]))))+sec('Les sagas des comics',sagaLinks(SAGAS.filter(x=>inD(x[0]))))+sec(`Les ${L.length} personnages`,charBox(L))+listBtn({d},'Voir ces personnages dans la liste')+around(D,D.indexOf(d),x=>'#x-dec-'+x,x=>`Années ${x}`)}};
+
+XF.annee=k=>{const y=+k,L=CH.filter(c=>c.y===y),hi=HIST.filter(x=>x[0]===y),sg=SAGAS.filter(x=>x[0]===y),mc=MCU.map((m,i)=>i).filter(i=>+MCU[i][1].slice(0,4)===y);
+ if(!L.length&&!hi.length&&!sg.length&&!mc.length)return;const Y=[...new Set(CH.map(c=>c.y))].sort((a,b)=>a-b),era=ERAS.find(e=>y>=e[2]&&y<=e[3]),d=Math.floor(y/10)*10;
+ return{title:`Année ${y}`,sub:`${L.length} fiche${L.length>1?'s':''}${era?' · '+esc(era[1]):''}`,bg:'#3b2a6e',html:links([['#x-dec-'+d,`Toutes les années ${d}`],...(era?[['#x-era-'+era[0],era[1]]]:[])])+sec('Les grandes dates',histLinks(hi))+sec('Les sagas des comics',sagaLinks(sg))+sec('Le MCU cette année-là',links(mc.map(i=>['#f-'+fSlug(i),MCU[i][0],KL[MCU[i][2]]])))+(L.length?barSec('Par type',typeRows(L,t=>`#x-croise-${d}-${t}`))+barSec('Créateurs',creRows(L,8))+sec('Personnages apparus',charBox(L)):'')+around(Y,Y.indexOf(y),x=>'#x-annee-'+x,x=>String(x))}};
+
+XF.type=k=>{if(!Object.hasOwn(TP,k))return;const L=CH.filter(c=>c.t===k),T=Object.keys(TP),works=W_.filter(i=>!isAlt(i));
+ const lv=COSMO.map((c,i)=>{const v=L.filter(x=>(x.l??COSMO.length-1)===i).length;return[c[0],v,c[1]==='#111'?'#555':c[1],v?'#x-cosmo-'+slug(c[0]):'']}).filter(r=>r[1]);
+ const scr=onScreen(works,400).filter(r=>charBy(r[0]).t===k).slice(0,10);
+ const uni=tally(L,c=>c.u).slice(0,8).map(([u,v])=>[uName(u),v,blue,uHref(u.split(' → ')[0])]);
+ return{title:TP[k],sub:`${L.length} fiches · ${pct(L.length)} du total`,bg:TC[k],html:rich(XD.typ?.[k],'Qui sont-ils ?')+barSec('Par décennie d’apparition',decRows(L,d=>`#x-croise-${d}-${k}`))+barSec('Les plus présents à l’écran (nombre d’œuvres)',scr)+barSec('Créateurs les plus présents',creRows(L,8))+barSec('Équipes',teamRows(L,8))+barSec('Niveau cosmique',lv)+barSec('Univers d’origine',uni)+sec(`Les ${L.length} personnages`,charBox(L))+listBtn({t:k},'Voir ces personnages dans la liste')+around(T,T.indexOf(k),x=>'#x-type-'+x,x=>TP[x])}};
+
+XF.croise=k=>{const m=k.match(/^(\d{4})-([HVAC])$/);if(!m)return;const d=+m[1],t=m[2],L=CH.filter(c=>decOf(c)===d&&c.t===t);if(!L.length)return;
+ return{title:`${TP[t]} des années ${d}`,sub:`${L.length} fiche${L.length>1?'s':''}`,bg:TC[t],html:links([['#x-dec-'+d,`Années ${d}`],['#x-type-'+t,TP[t]]])+sec('Personnages',charBox(L))+barSec('Leurs créateurs',creRows(L,10))+barSec('Leurs équipes',teamRows(L,8))+listBtn({d,t},'Voir dans la liste des personnages')}};
+
+XF.createur=k=>{const rank=tally(CH,creOf),e=rank.find(r=>slug(r[0])===k);if(!e)return;const n=e[0],L=CH.filter(c=>creOf(c).includes(n)),S=byYear(L),i=rank.indexOf(e);
+ const co=tally(L,creOf).filter(r=>r[0]!==n).slice(0,8).map(([x,v])=>[x,v,GREY,'#x-createur-'+slug(x)]);
+ const sg=SAGAS.filter(x=>x[3].split(',').map(s=>s.trim()).includes(n));
+ return{title:n,sub:`${L.length} personnage${L.length>1?'s':''} parmi les fiches`,bg:'#2b2b33',html:rich(XD.createur?.[k],'Portrait')+facts([['Rang',`${rankOf(rank,n)} sur ${rank.length} créateurs`],['Première création',`${S[0].n} (${S[0].y})`],['Plus récente',`${S[S.length-1].n} (${S[S.length-1].y})`]])+sec('Ses personnages',charBox(L))+barSec('Par décennie',decRows(L).filter(r=>r[1]))+barSec('Par type',typeRows(L,t=>'#x-type-'+t).filter(r=>r[1]))+barSec('Co-créateurs les plus fréquents',co)+barSec('Équipes de ses personnages',teamRows(L,8))+sec('Sagas des comics auxquelles ce nom est associé',sagaLinks(sg))+around(rank,i,x=>'#x-createur-'+slug(x[0]),x=>x[0])}};
+
+XF.phase=k=>{const p=PHASES.find(x=>String(x[0])===k);if(!p)return;const all=MCU.map((m,i)=>i).filter(i=>MCU[i][3]===p[0]),works=all.filter(i=>FILMS[MCU[i][0]]),out=all.filter(i=>iso(MCU[i][1])<=today).length;
+ const list=`<ul class="xl">${all.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(MCU[i][0])}</a> <span class="small">${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}${iso(MCU[i][1])>today?' (à venir)':''}</span></li>`).join('')}</ul>`;
+ return{title:`Phase ${p[0]}`,sub:`${esc(p[2])} · ${esc(p[1])}`,bg:p[3],html:rich(XD.phase?.[k],'Ce qui s’y joue')+facts([['Œuvres',`${all.length}, dont ${out} déjà sortie${out>1?'s':''}`],...workKinds.map(([c,l])=>[l[0].toUpperCase()+l.slice(1),String(all.filter(i=>MCU[i][2]===c).length)])])+sec('Les œuvres, dans l’ordre de sortie',list)+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(works,12))+barSec('Lieux les plus vus',placeRows(works,10))+around(PHASES,PHASES.indexOf(p),x=>'#x-phase-'+x[0],x=>`Phase ${x[0]}`)}};
+
+const STATS={
+ decennies:['Les décennies en détail',()=>{const D=decades(),T=Object.keys(TP);let cum=0;
+  return barSec('Fiches par décennie',decRows(CH,d=>'#x-dec-'+d))+sec('Croisement décennie et type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),D.map(d=>[`Années ${d}`,'#x-dec-'+d,T.map(t=>[CH.filter(c=>decOf(c)===d&&c.t===t).length,`#x-croise-${d}-${t}`])])))+barSec('Cumul au fil des décennies',D.map(d=>{cum+=CH.filter(c=>decOf(c)===d).length;return[`Fin des années ${d}`,cum,blue,'#x-dec-'+d]}),CH.length)+barSec('Les dix années les plus riches',tally(CH,c=>c.y).slice(0,10).map(([y,v])=>[String(y),v,'var(--red)','#x-annee-'+y]))}],
+ types:['Les types en détail',()=>{const T=Object.keys(TP),lv=COSMO.map((c,i)=>i).filter(i=>CH.some(c=>(c.l??COSMO.length-1)===i));
+  return barSec('Répartition',typeRows(CH,t=>'#x-type-'+t))+facts(T.map(t=>[TP[t],pct(CH.filter(c=>c.t===t).length)]))+sec('Croisement niveau cosmique et type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),lv.map(i=>[COSMO[i][0],'#x-cosmo-'+slug(COSMO[i][0]),T.map(t=>[CH.filter(c=>(c.l??COSMO.length-1)===i&&c.t===t).length,''])])))+sec('Croisement équipe et type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),tally(CH,c=>c.g).slice(0,12).map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))}],
+ createurs:['Tous les créateurs',()=>{const all=tally(CH,creOf),duos=tally(CH,c=>{const l=creOf(c).sort((a,b)=>a.localeCompare(b,'fr')),o=[];l.forEach((a,i)=>l.slice(i+1).forEach(b=>o.push(a+' et '+b)));return o}).slice(0,10);
+  return `<p>${all.length} noms sont crédités dans les fiches ; un personnage compte pour chacun de ses créateurs. Touchez un nom pour sa fiche.</p>`+barSec('Les duos les plus fréquents',duos.map(([d,v])=>[d,v,purple,'#x-createur-'+slug(d.split(' et ')[0])]))+barSec('Classement complet',all.map(([n,v],i)=>[n,v,i<2?'var(--red)':GREY,'#x-createur-'+slug(n)]))}],
+ mcu:['Le MCU en chiffres',()=>{const years=tally(MCU,m=>m[1].slice(0,4)).sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<div class="bsec">${phaseRows()}</div>`+sec('Phases et formats',xtable(workKinds.map(([,l])=>[l,'']),PHASES.map(p=>[`Phase ${p[0]}`,'#x-phase-'+p[0],workKinds.map(([k])=>[MCU.filter(m=>m[3]===p[0]&&m[2]===k).length,''])])))+barSec('Sorties par année',years.map(([y,v])=>[y,v,blue,'#x-annee-'+y]))+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(W_,20))+barSec('Lieux les plus vus',placeRows(W_,15))}],
+ equipes:['Toutes les équipes',()=>{const all=Object.keys(TEAMS).map(g=>[g,teamN(g)]).sort((a,b)=>b[1]-a[1]),T=Object.keys(TP);
+  return barSec('Classement complet',all.map(([g,v])=>[TEAMS[g][0],v,TEAMS[g][3],'#x-team-'+g]))+sec('Composition par type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),all.map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))+barSec('Personnages passés par le plus d’équipes',[...CH].sort((a,b)=>b.g.length-a.g.length||a.n.localeCompare(b.n,'fr')).slice(0,12).map(c=>[c.n,c.g.length,TC[c.t],'#p-'+c.s]))}]};
+XF.stats=k=>{if(!Object.hasOwn(STATS,k))return;const [title,f]=STATS[k];return{title,sub:'En chiffres · calculé à partir des fiches de cette page',bg:'#3b2a6e',html:f()}};
 
 /* ---------- TROUS NOIRS (liste) ---------- */
 function bhList(){const items=[];VERSES.filter(v=>v.b).forEach(v=>items.push([`Multivers · ${v.n}`,v.b,'#u-'+v.id]));COSMO.filter(c=>c[3]).forEach(c=>items.push([`Cosmologie · ${c[0]}`,c[3],'#cosmologie']));SAGAS.filter(s=>s[6]).forEach(s=>items.push([`Saga · ${s[1]}`,s[6],'#sagas']));MCU.filter(m=>m[5]).forEach(m=>items.push([`MCU · ${m[0]}`,m[5],'#mcu']));CH.filter(c=>c.b).forEach(c=>items.push([`Personnage · ${c.n}`,c.b,'#p-'+c.s]));CH.filter(c=>/vérifier/.test(c.a)).forEach(c=>items.push([`Donnée · ${c.n}`,'Numéro de première apparition à confirmer.','#p-'+c.s]));
