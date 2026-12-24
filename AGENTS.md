@@ -25,6 +25,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | `fiches.json` | Textes des autres fiches, classés par section. |
 | `land.json` | Fond de carte du globe. |
 | `vendor/`, `fonts/` | d3 et polices hébergés avec le site, avec leurs licences. |
+| `tests/`, `.github/workflows/tests.yml` | Tests automatiques et leur lancement sur GitHub. |
 
 - Le code de `app.js` est dans un bloc `{ }` : ses noms ne sont pas globaux.
 - Les fiches ont une adresse : `#p-` (personnage), `#f-` (film ou série), `#x-<type>-<clé>` (autres fiches), `#u-` (univers).
@@ -66,17 +67,26 @@ Le moins possible et espacées (une toutes les 20 secondes a fonctionné). S'arr
 - Messages de commit en anglais, à l'impératif.
 - Commiter avec l'adresse GitHub `noreply` (vérifier `git config user.email`). Ne pas réécrire l'historique.
 
-## Vérifications avant de publier
+## Tests
 
-1. `node --check` sur les fichiers `.js`.
-2. Servir le dossier (`python3 -m http.server`) et tester dans un navigateur, en largeur 1280 et 360 pixels : aucune erreur dans la console, aucune violation de la politique de sécurité, fiches et diagrammes affichés.
-3. Après une seule visite, couper le réseau et recharger : l'application doit s'afficher.
+Avant de publier, lancer les tests (Node 22 ou plus) :
 
-La politique de sécurité interdit `eval` : pour un test qui doit lire les variables de `app.js`, modifier une copie servie, jamais les fichiers du dépôt.
+```sh
+cd tests
+npm ci --ignore-scripts
+npx playwright-core install chromium   # la première fois
+npm test
+```
+
+- `donnees.test.mjs` : données, politique de sécurité, liste hors-ligne, intégrité de d3.
+- `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens, portraits, blocage d'un script injecté, hors-ligne après une seule visite.
+- Ajouter un test pour toute nouvelle règle ou tout défaut corrigé. Ne pas affaiblir un test pour le faire passer.
+- Les tests ne doivent contacter ni Marvel ni Wikimedia : les portraits sont remplacés par un pixel.
+- GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Ils ne bloquent pas la publication : un échec signale un site déjà en ligne.
+- Les dépendances de test restent dans `tests/`, en version exacte. Les actions GitHub sont épinglées par commit.
 
 ## Limites connues (au 24 décembre 2026)
 
-- Pas de tests ni d'intégration continue dans le dépôt.
 - Tests faits avec Chromium seulement.
 - Les fiches de « Spider-Man : Brand New Day » et « Avengers : Doomsday » ne racontent pas l'intrigue et datent d'avant leur sortie.
 - Beaucoup de biographies détaillées sont courtes, et des personnages cités dans les relations n'ont pas de fiche.

@@ -1,0 +1,79 @@
+/* Contrôles sans navigateur : données, politique de sécurité, liste hors-ligne */
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {join, posix} from 'node:path';
+import {RACINE, lire, json, slug} from './outils.mjs';
+
+const html = lire('index.html');
+const persos = json('chars.json');
+const scripts = readdirSync(RACINE).filter(f => f.endsWith('.js'));
+const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
+const directive = nom => csp.split(';').map(d => d.trim().split(/\s+/)).find(d => d[0] === nom)?.slice(1) || [];
+
+test('les fichiers JavaScript sont syntaxiquement valides', () => {
+  for (const f of scripts) execFileSync(process.execPath, ['--check', join(RACINE, f)], {stdio: 'pipe'});
+});
+
+test('chars.json : noms uniques et champs valides', () => {
+  const equipes = lire('app.js').match(/const TEAMS=\{([\s\S]*?)\n\};/)[1];
+  const codes = [...equipes.matchAll(/^([A-Z0-9]+):\[/gm)].map(m => m[1]);
+  assert.ok(codes.length > 10, 'codes d’équipes introuvables dans app.js');
+  const images = directive('img-src').filter(s => s.startsWith('https://'));
+  const vus = new Set(), erreurs = [];
+  for (const c of persos) {
+    const faux = m => erreurs.push(`${c.n} : ${m}`);
+    if (!c.n || vus.has(slug(c.n))) faux('nom vide ou en double');
+    vus.add(slug(c.n));
+    for (const k of ['r', 'a', 'c', 'u', 'o', 'p', 'm', 'b']) if (typeof c[k] !== 'string') faux(`champ ${k} absent`);
+    if (!['H', 'V', 'A', 'C'].includes(c.t)) faux(`type ${c.t}`);
+    for (const g of c.g) if (!codes.includes(g)) faux(`équipe ${g}`);
+    if (!Number.isInteger(c.y) || c.y < 1900 || c.y > 2100) faux(`année ${c.y}`);
+    if (c.w && !c.w.startsWith('https://www.marvel.com/')) faux(`page officielle ${c.w}`);
+    if (c.i && !images.some(h => c.i.startsWith(h + '/'))) faux(`portrait sur un hôte non autorisé ${c.i}`);
+  }
+  assert.deepEqual(erreurs, []);
+});
+
+test('bios.json ne contient que des personnages connus', () => {
+  const noms = new Set(persos.map(c => c.n));
+  assert.deepEqual(Object.keys(json('bios.json')).filter(n => !noms.has(n)), []);
+});
+
+test('la description de la page annonce le bon nombre de personnages', () => {
+  const annonce = html.match(/name="claude:search"[^>]*?(\d+) fiches personnages/)?.[1];
+  assert.equal(Number(annonce), persos.length);
+});
+
+test('la politique de sécurité reste stricte', () => {
+  assert.deepEqual(directive('default-src'), ["'self'"]);
+  assert.deepEqual(directive('script-src'), ["'self'"]);
+  assert.deepEqual(directive('object-src'), ["'none'"]);
+});
+
+test('aucun script en ligne, gestionnaire en attribut ni ressource tierce', () => {
+  for (const balise of html.match(/<script\b[^>]*>/g) || []) assert.match(balise, /\ssrc="(?!https?:|\/\/)[^"]+"/, balise);
+  for (const balise of html.match(/<link\b[^>]*>/g) || []) assert.doesNotMatch(balise, /href="(https?:|\/\/)/, balise);
+  assert.doesNotMatch(html, /<[a-z][^<>]*\son[a-z]+\s*=/i);
+  for (const f of scripts) assert.doesNotMatch(lire(f), /\son(click|load|error|input|change|submit|key\w+|mouse\w+|focus|blur)=\\?["']/, f);
+});
+
+test('la liste hors-ligne de sw.js contient tout ce que l’application charge', () => {
+  const liste = [...lire('sw.js').match(/const FILES=\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const besoins = new Set(['index.html']);
+  const ajouter = (ref, base = '') => { if (ref && !/^(https?:|data:|#)/.test(ref)) besoins.add(posix.join(base, ref)); };
+  for (const [, ref] of html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) ajouter(ref);
+  for (const [, ref] of html.matchAll(/<link\b[^>]*\shref="([^"]+)"/g)) ajouter(ref);
+  for (const [, ref] of lire('fonts/fonts.css').matchAll(/url\(['"]?([^'")]+)/g)) ajouter(ref, 'fonts');
+  for (const f of scripts.filter(f => f !== 'sw.js')) for (const [, ref] of lire(f).matchAll(/(?:fetch|getJSON)\('([^']+)'/g)) ajouter(ref);
+  for (const icone of json('manifest.webmanifest').icons) ajouter(icone.src);
+  assert.deepEqual([...besoins].filter(f => !liste.includes(f)), [], 'fichiers chargés mais absents de FILES');
+  assert.deepEqual(liste.filter(f => f !== './' && !existsSync(join(RACINE, f))), [], 'fichiers de FILES introuvables');
+});
+
+test('d3 est la version 7.8.5 non modifiée', () => {
+  const empreinte = createHash('sha512').update(readFileSync(join(RACINE, 'vendor/d3.min.js'))).digest('base64');
+  assert.equal(empreinte, 'M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==');
+});
