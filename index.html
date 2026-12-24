@@ -510,6 +510,11 @@ dialog::backdrop{background:rgba(10,10,14,.72)}
 #fdlg a.chip.on{background:var(--red);border-color:var(--red);color:#fff}
 .fgraph{width:100%;min-width:600px;height:auto;display:block}
 .fgl{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.fmap{width:100%;min-width:600px;height:auto;display:block}
+.fmap.nar{min-width:0;max-width:440px}
+.fmap text{font-size:14px;font-weight:700;fill:#fff}.fmap .sub{font-size:12px;font-weight:400}.fmap .leaf{font-weight:400;fill:var(--ink)}
+.fpl{cursor:pointer}.fpl:hover rect,.fpl[aria-pressed=true] rect{stroke-width:4}
+#fpInfo{margin:10px 0}
 .fleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:4px 0 8px}.fleg i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 </style>
 <section id="mcu" class="band">
@@ -830,6 +835,51 @@ const MCU=[
 ["Ant-Man et la Guêpe : Quantumania","2023-02-17","F",5],["Les Gardiens de la Galaxie Vol. 3","2023-05-05","F",5],["Secret Invasion","2023-06-21","S",5],["Loki, saison 2","2023-10-05","S",5],["The Marvels","2023-11-10","F",5],["What If…?, saison 2","2023-12-22","A",5],["Echo","2024-01-09","S",5,"Public averti (TV-MA aux États-Unis)."],["X-Men '97","2024-03-20","A",5,"Marvel Animation, hors continuité du MCU."],["Deadpool & Wolverine","2024-07-26","F",5,"Public averti (classé R aux États-Unis)."],["Agatha All Along","2024-09-18","S",5],["What If…?, saison 3","2024-12-22","A",5],["Your Friendly Neighborhood Spider-Man","2025-01-29","A",5,"Animation hors continuité principale."],["Captain America : Brave New World","2025-02-14","F",5],["Daredevil: Born Again","2025-03-04","S",5,"Public averti (TV-MA aux États-Unis)."],["Thunderbolts*","2025-05-02","F",5],["Ironheart","2025-06-24","S",5],
 ["Les 4 Fantastiques : Premiers pas","2025-07-25","F",6],["Eyes of Wakanda","2025-08-01","A",6,"","Rattachement de phase non confirmé ici."],["Marvel Zombies","2025-09-24","A",6,"Public averti : première série d'animation Marvel classée TV-MA.","Rattachement de phase non confirmé ici."],["Wonder Man","2026-01-27","S",6],["Daredevil: Born Again, saison 2","2026-03-24","S",6,"Public averti (TV-MA aux États-Unis)."],["The Punisher : One Last Kill","2026-05-12","S",6,"Spécial d'environ une heure. Contenu très violent : vérifiez la classification."],["X-Men '97, saison 2","2026-07-01","A",6,"Marvel Animation, hors continuité du MCU."],["Spider-Man : Brand New Day","2026-07-31","F",6,"Record de démarrage en Amérique du Nord : 360 M$ selon Sony."],["VisionQuest","2026-10-13","S",6,"Diffusée le 14 octobre en France."],["Avengers : Doomsday","2026-12-18","F",6,"Sorti au cinéma il y a quelques jours."],["Avengers : Secret Wars","2027-12-17","F",6,"","À venir : clôture prévue de la Multiverse Saga."]];
 const CHRONO=[["Captain America : First Avenger","1942–1945"],["Captain Marvel","1995"],["Iron Man",""],["Iron Man 2",""],["L'Incroyable Hulk",""],["Thor",""],["Avengers","2012"],["Iron Man 3",""],["Thor : Le Monde des ténèbres",""],["Captain America : Le Soldat de l'Hiver",""],["Les Gardiens de la Galaxie",""],["Les Gardiens de la Galaxie Vol. 2",""],["Avengers : L'Ère d'Ultron",""],["Ant-Man",""],["Captain America : Civil War",""],["Black Widow",""],["Black Panther",""],["Spider-Man : Homecoming",""],["Doctor Strange",""],["Thor : Ragnarok",""],["Ant-Man et la Guêpe",""],["Avengers : Infinity War","2018"],["Avengers : Endgame","2023"],["Spider-Man : Far From Home","2024"]];
+/* Lieux par film : [univers, {T Terre, E Espace, R Neuf Royaumes, D dimensions et plans}], lieux séparés par ";" */
+const FPL={
+"Iron Man":[["199999",{T:"Afghanistan;Malibu;Stark Industries"}]],
+"L'Incroyable Hulk":[["199999",{T:"Brésil;Université Culver;New York;Colombie-Britannique"}]],
+"Iron Man 2":[["199999",{T:"Moscou;Monaco;Malibu;Stark Expo"}]],
+"Thor":[["199999",{R:"Asgard;Jotunheim",T:"Nouveau-Mexique"}]],
+"Captain America : First Avenger":[["199999",{T:"New York;Camp Lehigh;Norvège;Alpes;Arctique"}]],
+"Avengers":[["199999",{T:"Base Pegasus;Calcutta;Stuttgart;Héliporteur;New York",E:"Armada chitauri"}]],
+"Iron Man 3":[["199999",{T:"Malibu;Tennessee;Miami"}]],
+"Thor : Le Monde des ténèbres":[["199999",{R:"Asgard;Vanaheim;Svartalfheim;Jotunheim",T:"Londres",E:"Knowhere"}]],
+"Captain America : Le Soldat de l'Hiver":[["199999",{T:"Océan Indien;Washington;Camp Lehigh"}]],
+"Les Gardiens de la Galaxie":[["199999",{T:"Missouri",E:"Morag;Xandar;Prison du Kyln;Knowhere"}]],
+"Les Gardiens de la Galaxie Vol. 2":[["199999",{T:"Missouri",E:"Planète des Souverains;Contraxia;Berhert;Ego (planète)"}]],
+"Avengers : L'Ère d'Ultron":[["199999",{T:"Sokovie;Manoir / Tour des Avengers;Johannesburg;Séoul;Ferme des Barton"}]],
+"Ant-Man":[["199999",{T:"San Francisco;Pym Technologies",D:"Microvers / Royaume quantique"}]],
+"Captain America : Civil War":[["199999",{T:"Lagos;Vienne;Bucarest;Berlin;New York;Sibérie;Le Raft;Wakanda"}]],
+"Black Widow":[["199999",{T:"Ohio;Norvège;Budapest;Sibérie;Chambre rouge"}]],
+"Black Panther":[["199999",{T:"Oakland;Londres;Wakanda;Busan"}]],
+"Spider-Man : Homecoming":[["199999",{T:"New York;Washington;Complexe des Avengers"}]],
+"Doctor Strange":[["199999",{T:"New York;Kamar-Taj;Sanctum Sanctorum;Londres;Hong Kong",D:"Plan astral;Dimension miroir;Dimension noire"}]],
+"Thor : Ragnarok":[["199999",{R:"Muspelheim;Asgard",T:"Sanctum Sanctorum;Norvège",E:"Sakaar"}]],
+"Avengers : Infinity War":[["199999",{T:"New York;Écosse;Wakanda",E:"Knowhere;Titan;Vormir",R:"Nidavellir",D:"Monde de l'âme"}]],
+"Ant-Man et la Guêpe":[["199999",{T:"San Francisco",D:"Microvers / Royaume quantique"}]],
+"Captain Marvel":[["199999",{E:"Hala;Torfa;Laboratoire de Mar-Vell",T:"Los Angeles;Louisiane"}]],
+"Avengers : Endgame":[["199999",{T:"Complexe des Avengers;Nouvelle-Asgard;Tokyo;New York;Camp Lehigh",E:"Planète-jardin de Thanos;Morag;Vormir",R:"Asgard",D:"Microvers / Royaume quantique"}]],
+"Spider-Man : Far From Home":[["199999",{T:"Mexique;Venise;Autriche;Prague;Berlin;Londres",E:"Vaisseau skrull"}]],
+"Shang-Chi et la Légende des Dix Anneaux":[["199999",{T:"San Francisco;Macao;Repaire des Dix Anneaux",D:"Ta Lo"}]],
+"Les Éternels":[["199999",{T:"Mésopotamie;Londres;Australie;Dakota du Sud;Amazonie;Océan Indien",E:"Forge des Mondes"}]],
+"Spider-Man : No Way Home":[["199999",{T:"New York;Sanctum Sanctorum;Statue de la Liberté",D:"Dimension miroir"}],["raimi",{T:"New York de Tobey Maguire"}],["webb",{T:"New York d'Andrew Garfield"}]],
+"Doctor Strange in the Multiverse of Madness":[["199999",{T:"New York;Kamar-Taj;Mont Wundagore",D:"Entre les univers"}],["838",{T:"New York (838);Quartier général des Illuminati"}]],
+"Thor : Love and Thunder":[["199999",{T:"Nouvelle-Asgard",E:"Indigarr;Cité de l'Omnipotence;Royaume des Ombres",D:"Autel d'Éternité"}]],
+"Black Panther : Wakanda Forever":[["199999",{T:"Wakanda;Talokan;Cambridge (MIT);Haïti"}]],
+"Ant-Man et la Guêpe : Quantumania":[["199999",{T:"San Francisco",D:"Microvers / Royaume quantique"}]],
+"Les Gardiens de la Galaxie Vol. 3":[["199999",{E:"Knowhere;Orgoscope;Contre-Terre",T:"Missouri"}]],
+"The Marvels":[["199999",{T:"Jersey City",E:"Station S.A.B.E.R.;Tarnax;Aladna;Hala"}]],
+"Deadpool & Wolverine":[["10005",{T:"New York;Dakota du Nord"}],["199999",{T:"Stark Industries"}],["",{D:"Siège de la TVA;Le Vide (TVA)"}]],
+"Captain America : Brave New World":[["199999",{T:"Oaxaca;Washington;Océan Indien;Le Raft"}]],
+"Thunderbolts*":[["199999",{T:"Malaisie;Coffre O.X.E.;New York",D:"Le Néant"}]],
+"Les 4 Fantastiques : Premiers pas":[["828",{T:"Baxter Building;New York;Subterranea",E:"Vaisseau de Galactus;Étoile à neutrons"}]],
+"Spider-Man : Brand New Day":[["199999",{T:"New York"}]],
+"Avengers : Doomsday":[["199999",{T:"Latvérie"}],["828",{}],["10005",{}]],
+"Avengers : Secret Wars":[]};
+const FPLN={"Spider-Man : Brand New Day":"Seul le cadre annoncé figure ici : l'intrigue n'est pas détaillée.","Avengers : Doomsday":"Liste provisoire : univers déduits de la distribution annoncée, la Latvérie vient des comics et du personnage de Fatalis.","Deadpool & Wolverine":"La TVA et le Vide sont hors des univers."};
+/* Lieux propres aux films, absents des autres sections */
+const PLD={"Afghanistan":"Grottes où Tony Stark est retenu et fabrique sa première armure.","Malibu":"Villa et atelier de Tony Stark, en Californie.","Stark Industries":"L'entreprise d'armement devenue technologique de la famille Stark.","Brésil":"Refuge de Bruce Banner à Rio de Janeiro.","Université Culver":"Campus de Virginie où travaille Betty Ross.","New York":"La ville où vivent le plus de héros Marvel.","Colombie-Britannique":"Cabane isolée de Bruce Banner à la fin du film.","Moscou":"Point de départ d'Ivan Vanko.","Monaco":"Grand Prix où Vanko attaque Tony Stark.","Stark Expo":"Exposition technologique à New York.","Nouveau-Mexique":"Désert où tombent Thor et Mjolnir.","Camp Lehigh":"Base militaire du New Jersey où Steve Rogers s'entraîne ; le S.H.I.E.L.D. s'y installe ensuite.","Norvège":"Tønsberg, lié depuis des siècles aux Asgardiens.","Alpes":"Théâtre de la traque d'Hydra et de la chute de Bucky.","Arctique":"Là où Captain America reste pris dans la glace.","Base Pegasus":"Laboratoire du S.H.I.E.L.D. qui étudie le Tesseract.","Calcutta":"Ville où Bruce Banner soigne en secret.","Stuttgart":"Loki s'y livre aux Avengers.","Héliporteur":"Porte-avions volant du S.H.I.E.L.D.","Armada chitauri":"Flotte postée de l'autre côté du portail.","Tennessee":"Petite ville où Tony Stark mène l'enquête.","Miami":"Cachette du faux Mandarin.","Londres":"Capitale britannique.","Océan Indien":"Zone maritime au cœur de l'action.","Washington":"Capitale des États-Unis et siège de ses institutions.","Missouri":"État natal de Peter Quill.","Morag":"Planète abandonnée où est caché l'orbe.","Prison du Kyln":"Prison spatiale d'où les Gardiens s'évadent.","Planète des Souverains":"Monde du peuple doré d'Ayesha.","Contraxia":"Monde glacé fréquenté par les Ravageurs.","Berhert":"Planète forestière où les Gardiens s'écrasent.","Ego (planète)":"Planète vivante, père de Peter Quill.","Johannesburg":"Hulk, manipulé, y affronte Iron Man.","Séoul":"Poursuite pour le corps de Vision.","Ferme des Barton":"Refuge secret de la famille de Hawkeye.","San Francisco":"Ville de Scott Lang et de Shang-Chi.","Pym Technologies":"L'entreprise fondée par Hank Pym.","Lagos":"Mission dont les victimes mènent aux accords de Sokovie.","Vienne":"Attentat pendant la signature des accords.","Bucarest":"Cachette de Bucky.","Berlin":"Ville d'Allemagne liée à l'action du film.","Sibérie":"Installations secrètes et affrontements dans la neige.","Le Raft":"Prison de haute sécurité en pleine mer.","Ohio":"La fausse famille de Natasha y vit en 1995.","Budapest":"Ville au passé commun de Natasha et Clint.","Chambre rouge":"Base volante du programme des Veuves noires.","Oakland":"Ville d'enfance de Killmonger.","Busan":"Poursuite contre Klaue en Corée du Sud.","Complexe des Avengers":"Base des Avengers dans l'État de New York.","Hong Kong":"Site du troisième Sanctum.","Écosse":"Édimbourg, où Vision et Wanda se cachent.","Torfa":"Planète où Vers est capturée par les Skrulls.","Laboratoire de Mar-Vell":"Vaisseau caché en orbite autour de la Terre.","Los Angeles":"Vers y atterrit en 1995.","Louisiane":"Maison de Maria Rambeau.","Nouvelle-Asgard":"Village de Norvège où se réfugient les Asgardiens.","Tokyo":"Clint Barton y agit en justicier.","Planète-jardin de Thanos":"Monde où Thanos se retire après le claquement de doigts.","Mexique":"Première apparition de Mystério.","Venise":"Première étape du voyage scolaire.","Autriche":"Étape alpine du voyage.","Prague":"Combat contre l'Élémentaire de feu.","Vaisseau skrull":"Où se trouve le véritable Nick Fury.","Macao":"Club de combat de Xialing.","Repaire des Dix Anneaux":"Domaine de Wenwu.","Ta Lo":"Village mystique d'une autre dimension, patrie de Ying Li.","Mésopotamie":"Les Éternels y guident les premières civilisations.","Australie":"Refuge de Thena et Gilgamesh.","Dakota du Sud":"Ferme d'Ajak.","Amazonie":"Retraite de Druig.","Forge des Mondes":"Là où les Célestes fabriquent les Éternels.","Statue de la Liberté":"Décor du combat final.","New York de Tobey Maguire":"Monde d'origine du premier Peter visiteur.","New York d'Andrew Garfield":"Monde d'origine du second Peter visiteur.","Mont Wundagore":"Montagne du Darkhold, liée à la Sorcière rouge.","Entre les univers":"Passage traversé par America Chavez.","New York (838)":"Version de New York de la Terre-838.","Quartier général des Illuminati":"Siège du conseil secret de la Terre-838.","Indigarr":"Monde que les Gardiens et Thor secourent.","Cité de l'Omnipotence":"Lieu de rassemblement des dieux, chez Zeus.","Royaume des Ombres":"Monde sans couleur de Gorr.","Autel d'Éternité":"Au centre de l'univers, il exauce un vœu.","Talokan":"Cité sous-marine de Namor.","Cambridge (MIT)":"Université où étudie Riri Williams.","Haïti":"Refuge de Nakia.","Orgoscope":"Siège vivant de l'entreprise du Maître de l'Évolution.","Jersey City":"Ville de Kamala Khan.","Station S.A.B.E.R.":"Station orbitale de Nick Fury.","Tarnax":"Colonie de réfugiés skrulls.","Aladna":"Planète où l'on communique en chantant.","Dakota du Nord":"Tombe de Logan.","Siège de la TVA":"Administration qui surveille les lignes temporelles.","Oaxaca":"Mission d'ouverture de Sam Wilson au Mexique.","Malaisie":"Mission d'ouverture de Yelena.","Coffre O.X.E.":"Installation secrète où le piège se referme.","Le Néant":"Monde intérieur sombre né de Bob, alias Sentry.","Subterranea":"Royaume souterrain de l'Homme-taupe.","Vaisseau de Galactus":"Loin dans l'espace, là où les héros rencontrent Galactus.","Étoile à neutrons":"Étape périlleuse du retour."};
 const PHASES=[[1,"2008–2012","Infinity Saga","#e62429"],[2,"2013–2015","Infinity Saga","#c41e3a"],[3,"2016–2019","Infinity Saga","#8a1c1c"],[4,"2021–2022","Multiverse Saga","#1d5bd0"],[5,"2023–2025","Multiverse Saga","#0b8a7c"],[6,"2025–2027","Multiverse Saga","#6a3fc9"]];
 /* Fiches détaillées des films : [année dans l'histoire, réalisation, synopsis, personnages, relations "a-bT" (A allié, E affrontement, F famille, L amour, M mentor ou maître), univers si ≠ 199999, note] */
 const FILMS={
@@ -1414,6 +1464,39 @@ function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const 
  return `<div class="scroll"><svg class="fgraph" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages du film">${ed}${nd}</svg></div>
  <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
  <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}
+const PK={T:['Terre','#0b8a7c'],E:['Espace','#1d5bd0'],R:['Neuf Royaumes','#a8770f'],D:['Dimensions et plans','#a3359f']};
+const pDesc=n=>{const r=REALMS.find(x=>x[0]===n);if(r)return r[3];const o=[...SPACE,...EARTH,...DIMS].find(x=>x[0]===n);return PLD[n]||(o?o[1]:'')};
+const pList=t=>(FPL[t]||[]).map(([u,g])=>[u,Object.entries(g).map(([k,v])=>[k,v.split(';')])]);
+const fpVerse=u=>{const v=VERSES.find(x=>x.id===u);return !v?['Hors univers','']:[v.num==='?'?v.n:'Terre-'+v.num,v.num==='?'?'':v.n]};
+let fPts=[];
+function fMap(i){const t=MCU[i][0],L=pList(t);fPts=[];if(!L.length)return '<p class="small">Aucun lieu connu pour le moment.</p>';
+ const RH=34,cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s,link=(x1,y1,x2,y2,c)=>`<path d="M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}" fill="none" stroke="${c}" stroke-width="2.5" opacity=".75"/>`;
+ /* Petit écran : arborescence verticale, pour que les lieux restent visibles */
+ const nar=matchMedia('(max-width:640px)').matches,W=nar?340:720;let y=4,ed='',nd='';
+ const box=(x,cy,w,c,a,b)=>`<rect x="${x}" y="${cy-(b?21:14)}" width="${w}" height="${b?42:28}" rx="8" fill="${c}"/><text x="${x+w/2}" y="${cy+(b?-3:5)}" text-anchor="middle">${esc(a)}</text>${b?`<text x="${x+w/2}" y="${cy+13}" text-anchor="middle" class="sub">${esc(cut(b,26))}</text>`:''}`;
+ const leaf=(x,cy,w,c,n,k,u)=>{const p=fPts.push({n,k,u})-1;nd+=`<g class="fpl" tabindex="0" role="button" data-p="${p}" aria-pressed="false" aria-label="${esc(n)} : afficher la description"><rect x="${x}" y="${cy-14}" width="${w}" height="28" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x+12}" y="${cy+5}" class="leaf">${esc(cut(n,36))}</text></g>`};
+ const uBox=(u,cy,x,w)=>{const [a,b]=fpVerse(u),v=VERSES.find(z=>z.id===u),g=box(x,cy,w,u?'#4b3a8f':'#55535c',a,b);nd+=v?`<a href="#u-${v.id}" aria-label="Voir l'univers ${esc(v.n)} dans la section Multivers">${g}</a>`:g};
+ const elbow=(x1,y1,x2,y2,c)=>`<path d="M${x1},${y1} V${y2} H${x2}" fill="none" stroke="${c}" stroke-width="2.5" opacity=".75"/>`;
+ L.forEach(([u,G])=>{
+  if(nar){uBox(u,y+21,2,336);let from=y+(u?42:35);y+=50;
+   G.forEach(([k,names])=>{const c=PK[k][1],ky=y+14;ed+=elbow(14,from,26,ky,c);from=ky;nd+=box(26,ky,190,c,PK[k][0]);y+=RH;let prev=ky+14;
+    names.forEach(n=>{const cy=y+14;ed+=elbow(38,prev,50,cy,c);prev=cy;leaf(50,cy,288,c,n,k,u);y+=RH})});y+=10;return}
+  const y0=y,mids=[];
+  G.forEach(([k,names])=>{const top=y,c=PK[k][1];
+   names.forEach(n=>{leaf(452,y+RH/2,264,c,n,k,u);y+=RH});
+   const my=(top+y)/2;mids.push([my,c]);names.forEach((n,j)=>ed+=link(406,my,452,top+j*RH+RH/2,c));nd+=box(232,my,174,c,PK[k][0]);y+=6});
+  if(!G.length)y+=48;
+  const uy=(y0+y-(G.length?6:0))/2;uBox(u,uy,4,178);mids.forEach(([my,c])=>ed+=link(182,uy,232,my,c));y+=14});
+ return `<p class="small" style="margin:0 0 6px">Touchez un lieu pour le découvrir, ou un univers pour l'explorer dans le multivers. ${FPLN[t]?bh(FPLN[t]):''}</p>
+ <div class="scroll"><svg class="fmap${nar?' nar':''}" viewBox="0 0 ${W} ${y}" role="group" aria-label="Diagramme des univers, dimensions et lieux du film">${ed}${nd}</svg></div>
+ <div class="card" id="fpInfo" aria-live="polite" hidden></div>
+ <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${esc(n.join(', '))}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
+function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=FL_.filter(j=>j!==i&&pList(MCU[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
+ $$('#fdC .fpl').forEach(x=>x.setAttribute('aria-pressed',x===g));box.hidden=false;
+ box.innerHTML=`<b>${esc(p.n)}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(MCU[j][0])}</a>`).join('')}</div>`:''}`;
+ box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
+$('#fdC').addEventListener('click',e=>{if(e.target.closest('a[href^="#u-"]'))return closeF();const g=e.target.closest('.fpl');if(g)fPlace(FL_.find(j=>MCU[j][0]===$('#fdT').textContent),g)});
+$('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 function openF(s){const i=FL_.find(j=>fSlug(j)===s);if(i===undefined)return;const m=MCU[i],f=FILMS[m[0]]||['?','','',[],''],ph=PHASES.find(p=>p[0]===m[3]),fut=iso(m[1])>today,rn=FL_.indexOf(i),ci=fChrono.indexOf(i),u=fUniv(i);
  const chip=j=>`<a class="chip fchip${j===i?' on':''}" href="#f-${fSlug(j)}"${j===i?' aria-current="true"':''}><b>${esc(FILMS[MCU[j][0]][0])}</b> ${esc(MCU[j][0])}</a>`;
  const share=FL_.filter(j=>j!==i).map(j=>[j,FILMS[MCU[j][0]][3].filter(p=>f[3].includes(p)).length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,5);
@@ -1425,6 +1508,7 @@ function openF(s){const i=FL_.find(j=>fSlug(j)===s);if(i===undefined)return;cons
  <div class="row fnav">${rn>0?`<a class="chip" href="#f-${fSlug(FL_[rn-1])}">← ${esc(MCU[FL_[rn-1]][0])}</a>`:''}${rn<FL_.length-1?`<a class="chip" href="#f-${fSlug(FL_[rn+1])}">${esc(MCU[FL_[rn+1]][0])} →</a>`:''}</div>
  ${ci>=0?`<p class="small" style="margin:12px 0 4px">Ordre de l'histoire :</p><div class="scroll fstrip">${fChrono.map(chip).join('')}</div>`:''}
  <h4>Relations entre les personnages</h4>${fGraph(f)}
+ <h4>Lieux, univers et dimensions</h4>${fMap(i)}
  ${share.length?`<h4>Films liés</h4><p class="small" style="margin:0 0 6px">Ceux qui partagent le plus de personnages avec celui-ci.</p><div class="row">${share.map(([j,n])=>`<a class="chip" href="#f-${fSlug(j)}">${esc(MCU[j][0])} <span class="small">(${n})</span></a>`).join('')}</div>`:''}
  <p class="links small"><a href="https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(m[0]+' film Marvel')}">Wikipédia (non officiel)</a><a href="https://www.marvel.com/movies">Marvel.com (officiel)</a></p></div>`;
  $('#fdX').onclick=closeF;if(dlg.open)dlg.close();if(!fdlg.open)fdlg.showModal();fdlg.scrollTop=0;
