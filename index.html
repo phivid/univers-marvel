@@ -423,11 +423,15 @@ fit();
 .pc b{display:block;font-size:16px;line-height:1.2}
 .pc span{font-size:13px;color:var(--mut)}
 .em{width:52px;height:52px}
+.pt-img{position:relative;display:block;flex:none}.pt-img svg{width:100%;height:100%;display:block}
+.pt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;border-radius:10px;border:2px solid var(--c);box-sizing:border-box;opacity:0}
+.pt-img.ok img{opacity:1}.pt-img.ok svg{visibility:hidden}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(10,10,14,.72)}
 .mh{display:flex;gap:14px;align-items:center;background:var(--red);color:#fff;padding:16px}
 .mh h3{margin:0;font-size:30px}
 .mh .em{width:72px;height:72px;flex:none}
+#dlg .mh .pt-img{width:120px;height:150px}#dlg .mh .pt-img img{border-color:#fff}
 .mb{padding:16px}
 .mb dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:0 0 12px}
 .mb dt{font-weight:700;color:var(--mut)}.mb dd{margin:0}
@@ -1529,7 +1533,9 @@ $('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a><
 /* ---------- PERSONNAGES ---------- */
 const TN={H:'Héros',V:'Vilain',A:'Ambigu',C:'Entité cosmique'},TC={H:'#1d5bd0',V:'#e62429',A:'#0b8a7c',C:'#6a3fc9'};
 const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|les|l'|de|du|des)$/i.test(w)).slice(0,2).map(w=>w.replace(/^l'/i,'')[0]).join('').toUpperCase();
-const emb=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
+/* Portrait distant (champ "i") posé sur l'icône, qui reste visible si l'image ne charge pas */
+const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>`:hex(c);
+const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
 let shown=60,FL=[];
 const uName=u=>/^\d/.test(u)?'Terre-'+u:u;
 function filt(){const q=$('#q').value.trim().toLowerCase(),t=$('#fT').value,g=$('#fG').value,u=$('#fU').value,d=$('#fD').value,s=$('#fS').value;
@@ -1544,6 +1550,7 @@ const scrF=t=>{if(!t)return 'Pas encore adapté en live ou non renseigné';const
 function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComponent((c.r&&!/inconnu|\(/i.test(c.r)?c.r:c.n.replace(/\(.*?\)/g,'')).trim());
  $('#dlgC').innerHTML=`<div class="mh">${emb(c)}<div><h3 id="dlgT">${esc(c.n)}</h3><span>${esc(c.r)}</span></div><button class="xbtn" id="xb" aria-label="Fermer">×</button></div><div class="mb">
  <dl><dt>Type</dt><dd>${TN[c.t]}</dd><dt>Univers</dt><dd>${esc(uName(c.u))}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd><dt>Origine</dt><dd>${esc(c.o)} ${c.b?bh(c.b):''}</dd><dt>Pouvoirs</dt><dd>${esc(c.p)}</dd><dt>À l'écran</dt><dd>${scrF(c.m)}</dd><dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#equipes" data-team="${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
+ ${c.i?`<p class="small">Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':'Marvel.com'}.</p>`:''}
  <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="${/^https:\/\/www\.marvel\.com\/(characters|teams-and-groups)\/[\w-]+(\/[\w-]+)?$/.test(c.w||'')?c.w:'https://www.marvel.com/characters'}">Marvel.com (officiel)</a></p></div>`;
  $('#xb').onclick=closeC;if(!dlg.open)dlg.showModal()}
 function closeC(){if(dlg.open)dlg.close();if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search+'#personnages')}
