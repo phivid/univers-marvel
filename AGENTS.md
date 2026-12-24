@@ -34,6 +34,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 ## Contenu
 
 - Tous les textes de l'application sont en français.
+- La description `claude:search` de `index.html` annonce le nombre de fiches personnages : la mettre à jour quand `chars.json` change.
 - Tout élément affiché doit mener à une fiche détaillée : films, séries, spéciaux et animation, personnages (secondaires compris), équipes, lieux, planètes, univers, dimensions, gemmes, espèces, dates et sections « En chiffres ». Les fiches doivent être complètes, pas seulement un résumé.
 - Fiche d'un film : synopsis, chronologie, diagramme des relations entre personnages, puis diagramme des lieux, univers et dimensions. Les diagrammes montrent les portraits.
 - Chaque personnage a un portrait (`i`) ; à défaut, ses initiales s'affichent.
