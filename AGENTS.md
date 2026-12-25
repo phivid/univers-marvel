@@ -122,6 +122,8 @@ Limiter les connexions pour ne pas être bloqué :
 - ne jamais redemander une page déjà obtenue : en garder une copie hors du dépôt le temps du travail ;
 - s'arrêter au premier refus (403, 429, page de contrôle), sans contourner le blocage ; continuer alors avec les autres sources et le signaler.
 
+Pages de personnages : `robots.txt` les autorise (25 décembre 2026). Le plan du site est très incomplet (moins de la moitié des pages connues) : sinon, essayer une seule adresse probable (`/characters/<nom>`). Vérifier à l'œil chaque image avant de la retenir : la page d'une variante peut montrer le personnage d'origine.
+
 ## Git et GitHub
 
 - `main` est protégée contre la réécriture et la suppression, administrateurs compris. Les push directs sont autorisés, sans pull request obligatoire.
@@ -150,4 +152,4 @@ npm test
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
-- 24 des personnages ajoutés avec les films Sony et Fox, et 18 des 31 ajoutés ensuite pour les distributions, n'ont pas de portrait (initiales).
+- 32 personnages sur 504 n'ont pas de portrait (initiales). Cherchés le 25 décembre 2026 sur marvel.com puis Wikipédia, sans image sûre : ne pas les redemander sans raison nouvelle. Noms : Laufey, Captain Carter, Aldrich Killian, L'Être suprême, Colonel America (zombie), Karli Morgenthau, Layla El-Faouly, Verussa Bloodstone, G'iah, O.B., Alice Wu-Gulliver, Heather Glenn, Natalie Washington, Joe McGillicuddy, Von Kovak, Bill Metzger, Riot, Shingen Yashida, Vanessa, Ajax, Zander Rice, Vuk, Franklin Storm, Jack Murdock, Roxanne Simpson, Rex Strickland, Ho Yinsen, Général Dreykov, Harley Keener, Whiplash (Ivan Vanko), M. Paradox, Kevin Bacon.
