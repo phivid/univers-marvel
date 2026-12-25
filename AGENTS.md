@@ -18,6 +18,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | --- | --- |
 | `index.html` | Structure, styles, politique de sécurité. Aucun script en ligne. |
 | `app.js` | Code principal, tables des œuvres (`MCU`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
+| `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `sw.js` | Hors-ligne. |
 | `chars.json` | Personnages, un par ligne. |
@@ -42,6 +43,21 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - Chaque personnage a un portrait (`i`) ; à défaut, ses initiales s'affichent.
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
+
+## Recherche globale
+
+- Bouton « Rechercher » de l'en-tête, ou Ctrl+K (Cmd+K). Pas de raccourci à une seule touche : la règle WCAG 2.1.4 l'interdit sans réglage pour le désactiver.
+- Tout ce qui a une fiche, et le glossaire, doit figurer dans `searchIndex()` : ajouter toute nouvelle sorte de fiche à cet endroit.
+- La recherche ignore les accents, la casse et la ponctuation. Elle porte sur les noms, les alias et les résumés courts, pas sur les biographies détaillées.
+
+## Accessibilité
+
+- Viser le niveau AA des règles WCAG.
+- Tout ce qui se clique doit aussi s'utiliser au clavier : préférer `<button>` et `<a href>` ; un élément SVG cliquable reçoit `tabindex`, `role`, un nom, et réagit à Entrée et Espace.
+- Sur un fond de couleur, prendre la couleur du texte avec `fgOn(fond)`. Ne pas colorer un texte avec une couleur venue des données (gemmes, équipes) : la mettre en liseré.
+- Ouvrir une fiche avec `showSheet()`, qui gère le focus et le titre de la page.
+- Le contenu de la page est dans `<main id="contenu">`, atteint par le lien « Aller au contenu ».
+- Vérifié avec axe-core et au clavier dans Chromium, pas avec un vrai lecteur d'écran.
 
 ## Vérification des faits
 
@@ -87,7 +103,7 @@ npm test
 ```
 
 - `donnees.test.mjs` : données, politique de sécurité, liste hors-ligne, intégrité de d3.
-- `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens, portraits, blocage d'un script injecté, hors-ligne après une seule visite.
+- `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens (y compris ceux de la recherche), portraits, blocage d'un script injecté, recherche globale, accessibilité (axe-core sur la page et un échantillon de fiches, clavier, 320 pixels), hors-ligne après une seule visite.
 - Ajouter un test pour toute nouvelle règle ou tout défaut corrigé. Ne pas affaiblir un test pour le faire passer.
 - Les tests ne doivent contacter ni Marvel ni Wikimedia : les portraits sont remplacés par un pixel.
 - GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Ils ne bloquent pas la publication : un échec signale un site déjà en ligne.

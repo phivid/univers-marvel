@@ -35,10 +35,13 @@ button{cursor:pointer}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .card{background:var(--card);border-radius:14px;padding:16px}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--line);margin:0 4px 4px 0}
-.tag.c{background:var(--red);color:#fff}.tag.f{background:var(--blu);color:#fff}.tag.a{background:var(--tea);color:#fff}
+.tag.c{background:#c3141a;color:#fff}.tag.f{background:#1d5bd0;color:#fff}.tag.a{background:#0a7a6e;color:#fff}
 .small{font-size:14px;color:var(--mut)}
 .bhb{border:0;background:none;padding:0;vertical-align:middle;width:30px;height:30px;display:inline-grid;place-items:center}
 .bhb svg{width:26px;height:26px}
+.skip{position:absolute;left:8px;top:-80px;z-index:60;background:var(--bg);color:var(--ink);border:3px solid var(--red);border-radius:8px;padding:8px 14px;font-weight:700}
+.skip:focus{top:8px}
+#contenu:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .bar{height:22px;background:var(--red);border-radius:4px;transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scaleX(0)}}
@@ -49,6 +52,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
   <linearGradient id="bhd" x1="0" x2="1"><stop offset="0" stop-color="#e62429"/><stop offset=".5" stop-color="#ffe4d6"/><stop offset="1" stop-color="#e62429"/></linearGradient>
@@ -79,6 +83,23 @@ nav.menu .more>button:hover,nav.menu .more>button[aria-expanded="true"]{backgrou
 nav.menu .drop{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;background:var(--red);border-radius:8px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 nav.menu .drop[hidden]{display:none}
 nav.menu .drop a{white-space:nowrap}
+.rbtn{flex:none;display:flex;align-items:center;gap:8px;min-width:44px;min-height:40px;justify-content:center;background:#fff;color:#c3141a;border:0;border-radius:999px;padding:6px 14px;font-weight:700}
+.rbtn svg{width:18px;height:18px}
+@media(max-width:700px){.rbtn{padding:6px}.rbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+#rech{margin-top:6vh;max-height:86vh;overflow:hidden}
+#rech[open]{display:flex;flex-direction:column}
+.rhead{display:flex;gap:8px;align-items:center;background:var(--red);padding:12px}
+.rhead input::-webkit-search-cancel-button{display:none}
+.rhead input{flex:1;min-width:0;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:var(--bg);font-size:18px}
+#rech>[role=status]{margin:10px 14px}
+#rechL{overflow-y:auto;padding:0 8px 8px}
+.rgt{margin:8px 6px 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+#rechL [role=option]{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;cursor:pointer;scroll-margin:36px 0 8px}
+#rechL [role=option] span{font-size:14px;color:var(--mut)}
+#rechL [role=option]:hover{background:var(--line)}
+#rechL [role=option][aria-selected=true]{background:#c3141a;color:#fff}
+#rechL [role=option][aria-selected=true] span{color:#fff}
+#rechL .rmore{font-weight:700;font-size:15px}
 </style>
 <header class="top">
  <div class="wrap">
@@ -87,9 +108,19 @@ nav.menu .drop a{white-space:nowrap}
    <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
    <div class="more" hidden><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop" aria-label="Plus de sections">…</button><div class="drop" id="navDrop" hidden></div></div>
   </nav>
+  <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
  </div>
 </header>
 <script src="nav.js"></script>
+
+<dialog id="rech" aria-labelledby="rechT">
+ <h2 class="sr" id="rechT">Recherche dans toute l'encyclopédie</h2>
+ <div class="rhead"><input type="search" role="combobox" aria-expanded="false" aria-controls="rechL" aria-autocomplete="list" aria-label="Rechercher dans toute l'encyclopédie" placeholder="Personnage, film, lieu, équipe…" autocomplete="off" spellcheck="false"><button type="button" class="xbtn" aria-label="Fermer la recherche">×</button></div>
+ <p class="small" role="status"></p>
+ <div id="rechL" role="listbox" aria-label="Résultats" hidden></div>
+</dialog>
+
+<main id="contenu" tabindex="-1">
 
 <style>
 #accueil{background:var(--space);color:#f4f1ec;color-scheme:dark}
@@ -106,7 +137,7 @@ nav.menu .drop a{white-space:nowrap}
 #orrery .nd{cursor:pointer}
 #orrery .nd:focus-visible circle{stroke:#fff;stroke-width:3}
 .vinfo{background:#1b1a21;border-radius:14px;padding:16px;min-height:150px;border-left:6px solid var(--red)}
-.vinfo h3{color:#fff}
+.vinfo h2{color:#fff;font-size:24px}
 .vinfo .small{color:#b9b5ae}
 .vinfo a{color:#ff8a8d}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:#c9c5bf;margin-top:10px;align-items:center}
@@ -120,7 +151,7 @@ nav.menu .drop a{white-space:nowrap}
    <h1><span>Encyclopédie interactive</span>L'univers Marvel</h1>
    <p class="lead">Des comics de 1939 aux films de 2026 : les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
    <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
-   <div class="vinfo" id="vinfo" aria-live="polite"><h3>Terre-616</h3><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
+   <div class="vinfo" id="vinfo" aria-live="polite"><h2>Terre-616</h2><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
    <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
   </div>
   <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
@@ -166,13 +197,13 @@ nav.menu .drop a{white-space:nowrap}
 .cos{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .pyr{display:flex;flex-direction:column;align-items:center;gap:6px}
-.pyr button{border:0;border-radius:8px;color:#fff;padding:12px 10px;min-height:48px;font-weight:700;text-align:center;animation:pop .6s both;transition:transform .2s}
+.pyr button{border:0;border-radius:8px;padding:12px 10px;min-height:48px;font-weight:700;text-align:center;animation:pop .6s both;transition:transform .2s}
 .pyr button:hover,.pyr button[aria-pressed=true]{transform:scale(1.03);outline:3px solid var(--ink);outline-offset:1px}
 .cosd{background:var(--bg);border-radius:14px;padding:18px;align-self:start}
 .cosl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none;max-height:340px;overflow-y:auto}
 .cosl a{display:block;padding:8px 12px;min-height:20px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .cosl a:hover,.cosl a:focus-visible{border-color:var(--cc,var(--red));outline:2px solid var(--cc,var(--red));outline-offset:1px}
-.pyr button small{font-weight:600;opacity:.85}
+.pyr button small{font-weight:600}
 </style>
 <section id="cosmologie" class="band">
  <div class="wrap">
@@ -313,11 +344,11 @@ nav.menu .drop a{white-space:nowrap}
   <h3 class="subh">Planètes et lieux de l'espace</h3>
   <p class="small">Chaque planète est un lieu. Survolez-la pour voir sa fiche, cliquez pour la garder ouverte. Le menu et la recherche permettent de la retrouver.</p>
   <div id="spBar"></div>
-  <div class="scn" id="spScn"><svg id="spSvg" viewBox="0 0 800 700" role="group" aria-label="Planètes et lieux de l'espace Marvel"></svg><div class="ptile" id="spPop" hidden role="region" aria-live="polite"></div></div>
+  <div class="scn" id="spScn"><svg id="spSvg" viewBox="0 0 800 700" role="group" aria-label="Planètes et lieux de l'espace Marvel"></svg><div class="ptile" id="spPop" hidden role="region" aria-label="Détail de la planète" aria-live="polite"></div></div>
   <h3 class="subh">Lieux de la Terre</h3>
   <p class="small">Faites glisser le globe pour le tourner dans tous les sens ; les boutons + et − règlent le zoom. Les lieux fictifs sont placés de façon approximative.</p>
   <div id="erBar"></div>
-  <div class="scn gl" id="erScn"><canvas id="erCv" tabindex="0" role="img" aria-label="Globe terrestre interactif : flèches pour tourner, + et − pour zoomer. La liste des lieux est dans le menu."></canvas><button type="button" class="arakko" id="erMars">♂ Arakko (Mars)</button><div class="gctl"><button type="button" id="erZi" aria-label="Zoomer">+</button><button type="button" id="erZo" aria-label="Dézoomer">−</button><button type="button" id="erZr" aria-label="Réinitialiser la vue">⟲</button></div><div class="ptile" id="erPop" hidden role="region" aria-live="polite"></div></div>
+  <div class="scn gl" id="erScn"><canvas id="erCv" tabindex="0" role="img" aria-label="Globe terrestre interactif : flèches pour tourner, + et − pour zoomer. La liste des lieux est dans le menu."></canvas><button type="button" class="arakko" id="erMars">♂ Arakko (Mars)</button><div class="gctl"><button type="button" id="erZi" aria-label="Zoomer">+</button><button type="button" id="erZo" aria-label="Dézoomer">−</button><button type="button" id="erZr" aria-label="Réinitialiser la vue">⟲</button></div><div class="ptile" id="erPop" hidden role="region" aria-label="Détail du lieu" aria-live="polite"></div></div>
   <h3 class="subh">Dimensions et plans d'existence</h3>
   <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail : cliquez dessus pour lire le détail de la dimension.</p>
   <div id="dmBar"></div>
@@ -397,7 +428,7 @@ nav.menu .drop a{white-space:nowrap}
   <p class="lead">Le graphe relie chaque personnage des fiches à ses équipes. Glissez les nœuds, choisissez une équipe pour l'isoler, touchez un personnage pour ouvrir sa fiche.</p>
   <div class="row" id="gFilt"></div>
   <p class="small" id="gStat">Chargement du graphe…</p>
-  <svg id="graph" role="img" aria-label="Réseau des personnages et de leurs équipes"></svg>
+  <svg id="graph" role="img" aria-label="Réseau des personnages et de leurs équipes. Les mêmes liens figurent dans les fiches d'équipe qui suivent."></svg>
   <div class="grid" id="tGrid" style="margin-top:24px"></div>
  </div>
 </section>
@@ -522,6 +553,7 @@ table.xt a{color:inherit;font-weight:700}
 .mcud{margin-top:12px}
 .ml{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .ml .n{font-family:Anton,sans-serif;color:var(--redt);font-size:20px}
+button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .ml.on{background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:8px}
 .ml.fm{cursor:pointer}.ml.fm:hover b{color:var(--redt);text-decoration:underline}.dot{cursor:pointer}
 #fdlg{max-width:min(860px,94vw)}#fdlg h4{margin:20px 0 6px;font-size:19px}
@@ -588,7 +620,10 @@ table.xt a{color:inherit;font-weight:700}
  </div>
 </section>
 
+</main>
+
 <script src="vendor/d3.min.js"></script>
+<script src="recherche.js"></script>
 <script src="app.js"></script>
 <style>
 .inst{position:fixed;z-index:30;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;background:#0c0b10;color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both}

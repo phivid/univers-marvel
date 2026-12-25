@@ -1,6 +1,8 @@
 /* Tests dans Chromium, sur la page réelle avec sa politique de sécurité */
 import {test, describe, before, after} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {chromium} from 'playwright-core';
 import {servir, json, slug} from './outils.mjs';
 
@@ -18,10 +20,12 @@ after(async () => {
   await site?.arreter();
 });
 
-async function ouvrir({largeur = 1280, serviceWorker = false, url = site.url} = {}) {
-  const contexte = await navigateur.newContext({viewport: {width: largeur, height: 800}, serviceWorkers: serviceWorker ? 'allow' : 'block'});
+async function ouvrir({largeur = 1280, serviceWorker = false, url = site.url, theme = 'light', reducedMotion = 'no-preference'} = {}) {
+  const contexte = await navigateur.newContext({viewport: {width: largeur, height: 800}, colorScheme: theme, reducedMotion, serviceWorkers: serviceWorker ? 'allow' : 'block'});
   await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', body: PIXEL}));
   const page = await contexte.newPage();
+  /* L'index de la recherche globale est gardé pour être contrôlé */
+  await page.addInitScript(() => document.addEventListener('um:index', e => { window.__index = e.detail; }));
   const erreurs = [], tiers = [];
   page.on('pageerror', e => erreurs.push(e.message));
   page.on('console', m => { if (m.type() === 'error') erreurs.push(m.text()); });
@@ -70,6 +74,8 @@ test('toutes les fiches s’ouvrent et aucun lien ne mène nulle part', {timeout
     for (const cle of Object.keys(entrees)) depart.push(`x-${section === 'typ' ? 'type' : section}-${cle}`);
   }
   const bilan = await page.evaluate(async depart => {
+    /* Tout résultat de la recherche globale doit mener quelque part */
+    depart.push(...window.__index.map(e => e.href.slice(1)));
     const liens = racine => [...racine.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(Boolean);
     const univers = new Set([...document.querySelectorAll('#vList [data-u]')].map(b => b.dataset.u));
     const file = [...depart, ...liens(document.body)], vus = new Set(), echecs = [];
@@ -136,6 +142,131 @@ test('la politique de sécurité bloque un script injecté', async () => {
   });
   assert.equal(execute, null);
   await contexte.close();
+});
+
+describe('recherche globale', () => {
+  const titres = page => page.locator('#rechL [role=option] b').allInnerTexts();
+
+  test('l’index couvre tous les personnages et toutes les sortes de fiches', async () => {
+    const {contexte, page} = await ouvrir();
+    await page.waitForFunction(() => window.__index?.length);
+    const index = await page.evaluate(() => window.__index.map(({href, group}) => ({href, group})));
+    assert.equal(index.filter(e => e.group === 'Personnages').length, json('chars.json').length);
+    for (const debut of ['#p-', '#f-', '#x-team-', '#x-lieu-', '#x-verse-', '#x-saga-', '#x-hist-', '#x-gem-', '#x-species-', '#x-createur-', '#g-']) {
+      assert.ok(index.some(e => e.href.startsWith(debut)), `aucune entrée ${debut}`);
+    }
+    await contexte.close();
+  });
+
+  test('clavier : ouvrir, chercher sans accents ni tirets, choisir, fermer', async () => {
+    const {contexte, page, erreurs} = await ouvrir();
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#rech[open]');
+    await page.keyboard.type('spiderman');
+    assert.equal((await titres(page))[0], 'Spider-Man');
+    await page.locator('#rech input').fill('eternels');
+    assert.ok((await titres(page)).some(t => /Éternels/.test(t)));
+    await page.locator('#rech input').fill('zzzzzz');
+    assert.equal(await page.locator('#rech [role=status]').innerText(), 'Aucun résultat');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#rech input').inputValue(), '');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#rech', {state: 'hidden'});
+
+    await page.locator('#rechBtn').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('thor');
+    assert.equal(await page.locator('#rechL [aria-selected=true] b').innerText(), 'Thor');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#dlg[open] h4');
+    assert.equal(await page.title(), 'Thor — Univers Marvel');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#dlg', {state: 'hidden'});
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'rechBtn');
+    await page.waitForFunction(() => document.title === 'Univers Marvel');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('en 360 px : voir tous les résultats d’un groupe, puis suivre un terme du glossaire', async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+    await page.locator('#rechBtn').click();
+    await page.keyboard.type('spider');
+    const avant = (await titres(page)).length;
+    await page.locator('#rechL .rmore').first().click();
+    assert.ok((await titres(page)).length > avant);
+    assert.ok(await page.evaluate(() => { const d = document.getElementById('rech'); return d.scrollWidth <= d.clientWidth; }), 'la recherche déborde');
+    await page.locator('#rech input').fill('variante');
+    await page.locator('#rechL a[href="#g-variante"]').click();
+    await page.waitForFunction(() => document.activeElement?.id === 'g-variante');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+});
+
+describe('accessibilité', () => {
+  const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+  /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'recherche'];
+
+  for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
+    test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
+      const {contexte, page} = await ouvrir({theme, largeur, reducedMotion: 'reduce'});
+      await page.evaluate(axe);
+      const echecs = [];
+      for (const vue of VUES) {
+        await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, vue === 'recherche' ? '' : vue);
+        if (vue === 'recherche') { await page.keyboard.press('Control+k'); await page.keyboard.type('thor'); }
+        else if (vue) await page.waitForSelector('dialog[open] h3', {timeout: 5000}).catch(() => { throw new Error(`la fiche ${vue} ne s’ouvre pas`); });
+        const violations = await page.evaluate(async () => {
+          const resultat = await window.axe.run(document.querySelector('dialog[open]') || document, {
+            resultTypes: ['violations'],
+            /* axe prend les adresses de fiches (#p-…) pour des liens d'évitement */
+            rules: {'skip-link': {enabled: false}}
+          });
+          return resultat.violations.flatMap(v => v.nodes
+            /* Ces deux diagrammes tronquent ou coupent les noms affichés ; le nom lu reste complet */
+            .filter(n => !(v.id === 'label-content-name-mismatch' && document.querySelector(n.target.join(' '))?.closest('#vDia, #dmSvg')))
+            .map(n => `${v.id} : ${n.target.join(' ')}`));
+        });
+        echecs.push(...violations.slice(0, 5).map(v => `${vue || 'page'} : ${v}`));
+      }
+      assert.deepEqual(echecs, []);
+      await contexte.close();
+    });
+  }
+
+  test('lien d’évitement, liste du MCU et gemmes au clavier, focus entre deux fiches', async () => {
+    const {contexte, page, erreurs} = await ouvrir();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'skip');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement.id === 'contenu');
+
+    await page.locator('#gauntlet .gm').nth(2).focus();
+    await page.keyboard.press(' ');
+    assert.equal(await page.locator('#gauntlet .gm').nth(2).getAttribute('aria-pressed'), 'true');
+
+    await page.locator('#mcuList button.ml').first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#fdlg[open] h4');
+    await page.locator('#fdC a[href^="#p-"]').first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#dlg[open] h4');
+    await page.locator('#dlgC a[href^="#p-"]').first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement.id === 'dlgT');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('rien ne déborde en 320 px de large', async () => {
+    const {contexte, page} = await ouvrir({largeur: 320});
+    assert.ok((await etat(page)).deborde <= 0);
+    await contexte.close();
+  });
 });
 
 describe('hors-ligne', () => {
