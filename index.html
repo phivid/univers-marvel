@@ -372,7 +372,6 @@ nav.menu .drop a{white-space:nowrap}
 #lxList summary{cursor:pointer;font-weight:700}
 .lxg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .lxg a.chip{text-decoration:none;color:var(--ink)}
-#hfGrid a.chip{border-radius:12px;padding:6px 12px;min-height:40px}
 @keyframes pls{50%{opacity:.35}}
 </style>
 <section id="gemmes" class="band">
@@ -545,9 +544,14 @@ table.xt a{color:inherit;font-weight:700}
 <style>
 .phases{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));margin:16px 0}
 .ph{border-radius:12px;padding:12px;color:#fff}
+a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:underline}
 .ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
 #mcuTrack{position:relative;height:150px;min-width:1100px;margin-top:8px}
+#hfTrack{position:relative;height:182px;min-width:1100px;margin-top:8px}
+#hfTrack .dot{box-shadow:0 0 0 1px var(--mut)}
+.uh{font-size:22px;margin:18px 0 4px}
 .yr{position:absolute;top:118px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+#hfTrack .yr{top:154px}
 .yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
 .dot{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,0);padding:0;animation:pop .5s both}
 .dot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
@@ -588,9 +592,13 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <section id="sony-fox" class="band">
  <div class="wrap">
-  <h2>Hors MCU : les films Sony et Fox</h2>
+  <h2>Sony et Fox, de X-Men à Beyond the Spider-Verse</h2>
   <p class="lead">Avant et à côté du MCU, Sony (Columbia) et 20th Century Fox ont porté leurs personnages Marvel au cinéma, chacun dans ses propres univers. Dates de sortie américaines.</p>
-  <div class="grid" id="hfGrid"></div>
+  <div class="phases" id="hfPhases"></div>
+  <div class="row"><button class="chip" id="hOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="hOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="hPlay">▶ Lecture animée</button></div>
+  <div class="scroll" style="margin-top:12px"><div id="hfTrack" aria-label="Frise des sorties des films Sony et Fox"></div></div>
+  <div class="card mcud" id="hfInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir le film.</p></div>
+  <div id="hfList" style="margin-top:16px"></div>
  </div>
 </section>
 

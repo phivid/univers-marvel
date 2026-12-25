@@ -152,7 +152,7 @@ describe('recherche globale', () => {
     await page.waitForFunction(() => window.__index?.length);
     const index = await page.evaluate(() => window.__index.map(({href, group}) => ({href, group})));
     assert.equal(index.filter(e => e.group === 'Personnages').length, json('chars.json').length);
-    for (const debut of ['#p-', '#f-', '#x-team-', '#x-lieu-', '#x-verse-', '#x-saga-', '#x-hist-', '#x-gem-', '#x-species-', '#x-createur-', '#g-']) {
+    for (const debut of ['#p-', '#f-', '#x-team-', '#x-lieu-', '#x-verse-', '#x-saga-', '#x-hist-', '#x-gem-', '#x-species-', '#x-createur-', '#x-phase-', '#x-franchise-', '#g-']) {
       assert.ok(index.some(e => e.href.startsWith(debut)), `aucune entrée ${debut}`);
     }
     await contexte.close();
@@ -206,11 +206,37 @@ describe('recherche globale', () => {
   });
 });
 
+test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur sélection', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const selection = id => page.locator(`${id} h3`).innerText();
+  const mcu = await selection('#mcuInfo');
+  await page.locator('#hfTrack .dot[aria-label="Logan"]').click();
+  await page.waitForSelector('#fdlg[open] h4');
+  await page.keyboard.press('Escape');
+  assert.match(await selection('#hfInfo'), /^Logan/);
+  assert.equal(await selection('#mcuInfo'), mcu);
+  assert.equal(await page.locator('#mcuTrack .dot[aria-pressed=true]').count(), 1);
+  await page.locator('#hOrdC').click();
+  const titres = await page.locator('#hfList button.ml b').allInnerTexts();
+  assert.equal(titres.length, await page.locator('#hfTrack .dot').count());
+  assert.ok(titres.indexOf('X-Men : Le Commencement') < titres.indexOf('X-Men'));
+  assert.ok(titres.indexOf('Madame Web') < titres.indexOf('Venom'));
+  assert.equal(await page.locator('#hfList h3.uh a[href^="#x-verse-"]').count(), await page.locator('#hfList h3.uh').count());
+  assert.equal(await page.locator('#mOrdR').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#hfGrid article').count(), 8);
-  assert.ok(await page.locator('#hfGrid a[href^="#f-"]').count() >= 34);
-  await page.locator('#hfGrid a[href="#f-deadpool"]').click();
+  assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 8);
+  const films = await page.locator('#hfList button.ml').count();
+  assert.ok(films >= 34);
+  assert.equal(await page.locator('#hfTrack .dot').count(), films);
+  /* Aucun point de la frise ne doit en recouvrir un autre */
+  const centres = await page.locator('#hfTrack .dot').evaluateAll(l => l.map(d => [d.offsetLeft, d.offsetTop]));
+  assert.deepEqual(centres.filter(([x, y], i) => centres.some(([a, b], j) => j > i && Math.hypot(x - a, y - b) < 18)), []);
+  await page.locator('#hfList button.ml', {hasText: /^\d+Deadpool ·/}).click();
   await page.waitForSelector('#fdlg[open] h4');
   assert.match(await page.locator('#fdlg .mh span').innerText(), /X-Men et Deadpool · Fox/);
   assert.equal(await page.locator('#fdC a[href^="https://www.marvel.com"]').count(), 0);
@@ -232,7 +258,7 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {

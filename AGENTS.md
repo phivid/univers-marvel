@@ -48,7 +48,10 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 ## Films hors MCU
 
 - Section « Sony & Fox » (`#sony-fox`) : les longs métrages Marvel de Sony et de la Fox, sans les séries. Non couverts : Blade (New Line), les Punisher et Hulk (2003, Universal).
-- `HORS` : `[titre, date de sortie américaine, format F ou A, série]` ; `HGR` : nom, studio et couleur de chaque série ; `HSTORY` : ordre de l'histoire quand il diffère de l'ordre de sortie. La fiche (`FILMS`), les lieux (`FPL`) et le récit (`fiches.json`, section `film`) utilisent le même titre qu'une œuvre du MCU.
+- La section fonctionne comme celle du MCU : cartes (une par série), frise, carte de détail, liste, ordre de sortie ou chronologique, lecture animée. Les deux sections passent par `oeuvres()` : un changement de l'une vaut pour l'autre.
+- Les univers Sony et Fox n'ont pas de chronologie commune : l'ordre de l'histoire est donné univers par univers.
+- Chaque série a une fiche `#x-franchise-<clé>`, avec son texte dans la section `franchise` de `fiches.json`.
+- `HORS` : `[titre, date de sortie américaine, format F ou A, série]` ; `HGR` : nom, studio, couleur et nom court de chaque série ; `HSTORY` : ordre de l'histoire quand il diffère de l'ordre de sortie, et `HNOTE` : ce qu'il a d'incertain. La fiche (`FILMS`), les lieux (`FPL`) et le récit (`fiches.json`, section `film`) utilisent le même titre qu'une œuvre du MCU.
 - `OE` réunit `MCU` puis `HORS` : les indices du MCU ne changent pas. Tout ce qui ouvre ou relie une fiche passe par `OE` ; la frise, la liste, les phases et les chiffres « MCU » restent sur `MCU`.
 - Un titre doit donner une adresse `#f-` unique, MCU compris.
 - Dans le champ `m` d'un personnage, écrire `Titre (Sony, année)` ou `Titre (Fox, année)` : c'est ce qui crée le lien (« Daredevil (Netflix, …) » ne doit pas mener au film de la Fox).

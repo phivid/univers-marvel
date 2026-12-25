@@ -500,14 +500,14 @@ const FILMS={
 /* ---------- FILMS HORS MCU (Sony et Fox) ---------- */
 /* Séries de films : clé → [nom, studio, couleur de fond (texte blanc)] */
 const HGR={
-xm:["X-Men et Deadpool","Fox","#7a5c00"],
-ff:["Les 4 Fantastiques","Fox","#1d5bd0"],
-dd:["Daredevil et Elektra","Fox","#8a1c1c"],
-sm:["Spider-Man de Sam Raimi","Sony","#b51218"],
-asm:["The Amazing Spider-Man","Sony","#0b6e62"],
-ssu:["Venom et les autres","Sony","#3a2152"],
-sv:["Spider-Verse","Sony, animation","#5a2fb5"],
-gr:["Ghost Rider","Sony","#9c3d00"]};
+xm:["X-Men et Deadpool","Fox","#7a5c00","X-Men"],
+ff:["Les 4 Fantastiques","Fox","#1d5bd0","4 Fantastiques"],
+dd:["Daredevil et Elektra","Fox","#8a1c1c","Daredevil"],
+sm:["Spider-Man de Sam Raimi","Sony","#b51218","Raimi"],
+asm:["The Amazing Spider-Man","Sony","#0b6e62","Amazing"],
+ssu:["Venom et les autres","Sony","#3a2152","Venom & co"],
+sv:["Spider-Verse","Sony, animation","#5a2fb5","Spider-Verse"],
+gr:["Ghost Rider","Sony","#9c3d00","Ghost Rider"]};
 /* [titre, date de sortie américaine, format, série] ; la fiche est dans FILMS et les lieux dans FPL, sous le même titre */
 const HORS=[
 ["X-Men","2000-07-14","F","xm"],
@@ -544,8 +544,11 @@ const HORS=[
 ["Venom: The Last Dance","2024-10-25","F","ssu"],
 ["Kraven the Hunter","2024-12-13","F","ssu"],
 ["Spider-Man : Beyond the Spider-Verse","2027-06-18","A","sv"]];
-/* Ordre de l'histoire, pour la seule série où il diffère de l'ordre de sortie */
-const HSTORY={xm:["X-Men : Le Commencement","X-Men Origins: Wolverine","X-Men : Apocalypse","X-Men : Dark Phoenix","X-Men","X-Men 2","X-Men : L'Affrontement final","Wolverine : Le Combat de l'Immortel","X-Men : Days of Future Past","Deadpool","Deadpool 2","Les Nouveaux Mutants","Logan"]};
+/* Ordre de l'histoire, pour les séries où il diffère de l'ordre de sortie ; HNOTE dit ce qu'il a d'incertain */
+const HSTORY={xm:["X-Men : Le Commencement","X-Men Origins: Wolverine","X-Men : Apocalypse","X-Men : Dark Phoenix","X-Men","X-Men 2","X-Men : L'Affrontement final","Wolverine : Le Combat de l'Immortel","X-Men : Days of Future Past","Deadpool","Deadpool 2","Les Nouveaux Mutants","Logan"],
+ssu:["Madame Web","Venom","Venom : Let There Be Carnage","Morbius","Venom: The Last Dance","Kraven the Hunter"]};
+const HNOTE={xm:"Les voyages dans le temps de Days of Future Past réécrivent la chronologie des films X-Men : aucun ordre n'est pleinement cohérent.",
+ssu:"Seul Madame Web est daté, en 2003. La place des films les uns par rapport aux autres n'est pas établie : les suivants sont donnés dans l'ordre de sortie."};
 /* Toutes les œuvres : celles du MCU gardent leurs indices, les films Sony et Fox suivent */
 const OE=MCU.concat(HORS);
 
@@ -1068,21 +1071,38 @@ drawS();
 /* ---------- MCU ---------- */
 const PC=Object.fromEntries(PHASES.map(p=>[p[0],p[3]]));
 const KL={F:'Film',S:'Série / spécial',A:'Animation'};
-$('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<div class="ph" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</div>`}).join('');
+$('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<a class="ph" href="#x-phase-${p[0]}" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</a>`}).join('');
 const today=new Date();const iso=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
-const Y0=2008,Y1=2028,tr=$('#mcuTrack');
-let th='';for(let y=Y0;y<=Y1;y++){const x=(y-Y0)/(Y1-Y0)*96+2;th+=`<div class="yl" style="left:${x}%"></div><div class="yr" style="left:${x}%">${y}</div>`}
-const lanes={F:12,S:46,A:80};
-MCU.forEach((m,i)=>{const d=iso(m[1]),x=((d.getFullYear()+d.getMonth()/12+d.getDate()/365)-Y0)/(Y1-Y0)*96+2;th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(m[0])}" style="left:${x}%;top:${lanes[m[2]]}px;background:${PC[m[3]]};animation-delay:${i*25}ms"></button>`});
-th+=`<span class="small" style="position:absolute;left:0;top:-4px">Films</span><span class="small" style="position:absolute;left:0;top:30px">Séries</span><span class="small" style="position:absolute;left:0;top:64px">Animation</span>`;
-tr.innerHTML=th;
 const fmt=d=>iso(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-function mInfo(i){const m=MCU[i];const fut=iso(m[1])>today;$('#mcuInfo').innerHTML=`<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${fut?'Prévu le ':'Sorti le '}${fmt(m[1])}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}${FILMS[m[0]]?`<p><a href="#f-${slug(m[0])}">Ouvrir la fiche ${m[2]==='F'?'du film':'détaillée'} : synopsis, chronologie, relations →</a></p>`:''}`;$$('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));$$('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))}
-let mOrd='r';
-function drawML(){if(mOrd==='r'){$('#mcuList').innerHTML=MCU.map((m,i)=>`<button type="button" class="ml${FILMS[m[0]]?' fm':''}" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(m[0])}</b> <span class="small">· ${KL[m[2]]} · ${fmt(m[1])}</span>${m[4]?`<br><span class="small">${esc(m[4])}</span>`:''}</span><span class="tag" style="background:${PC[m[3]]};color:#fff">P${m[3]}</span></button>`).join('')}
- else{$('#mcuList').innerHTML=`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`+CHRONO.map((c,j)=>{const i=MCU.findIndex(m=>m[0]===c[0]);return `<button type="button" class="ml fm" data-i="${i}"><span class="n">${j+1}</span><span><b>${esc(c[0])}</b>${c[1]?` <span class="small">· se déroule en ${esc(c[1])}</span>`:''}</span><span class="tag" style="background:${PC[MCU[i][3]]};color:#fff">P${MCU[i][3]}</span></button>`}).join('')}}
-$('#mOrdR').onclick=()=>{mOrd='r';$('#mOrdR').setAttribute('aria-pressed','true');$('#mOrdC').setAttribute('aria-pressed','false');drawML()};
-$('#mOrdC').onclick=()=>{mOrd='c';$('#mOrdC').setAttribute('aria-pressed','true');$('#mOrdR').setAttribute('aria-pressed','false');drawML()};
+/* Frise, carte de détail et liste d'œuvres (indices de OE) : le MCU et les films Sony et Fox fonctionnent pareil.
+   box : préfixe des blocs ; btn : préfixe des boutons ; lanes : [libellé, hauteurs] ; story : [[titre de groupe, [[indice, époque]]]] */
+function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
+ const tr=$(`#${box}Track`),list=$(`#${box}List`),X=y=>(y-y0)/(y1-y0)*96+2,open=i=>{if(FILMS[OE[i][0]])location.hash='f-'+slug(OE[i][0])};
+ let th='';for(let y=y0;y<=y1;y++)th+=`<div class="yl" style="left:${X(y)}%"></div><div class="yr" style="left:${X(y)}%">${y}</div>`;
+ /* Deux sorties rapprochées d'une même ligne sont décalées en hauteur quand la ligne a plusieurs hauteurs */
+ const last=lanes.map(l=>l[1].map(()=>-99));
+ idx.forEach((i,k)=>{const d=iso(OE[i][1]),x=X(d.getFullYear()+d.getMonth()/12+d.getDate()/365),l=lane(i);let r=last[l].findIndex(v=>x-v>=1.9);if(r<0)r=last[l].indexOf(Math.min(...last[l]));last[l][r]=x;
+  th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="left:${x}%;top:${lanes[l][1][r]}px;background:${color(i)};animation-delay:${k*25}ms"></button>`});
+ tr.innerHTML=th+lanes.map(([n,t])=>`<span class="small" style="position:absolute;left:0;top:${t[0]-16}px">${n}</span>`).join('');
+ const info=i=>{$(`#${box}Info`).innerHTML=detail(i);tr.querySelectorAll('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
+ const row=(i,n,sub,extra)=>{const [t,c]=tag(i);return `<button type="button" class="ml${FILMS[OE[i][0]]?' fm':''}" data-i="${i}"><span class="n">${n}</span><span><b>${esc(OE[i][0])}</b>${sub?` <span class="small">· ${sub}</span>`:''}${extra?`<br><span class="small">${extra}</span>`:''}</span><span class="tag" style="background:${c};color:#fff">${esc(t)}</span></button>`};
+ let ord='r',tm=null;
+ const draw=()=>{list.innerHTML=ord==='r'?idx.map((i,k)=>row(i,k+1,...meta(i))).join(''):story().map(([head,l])=>head+l.map(([i,when],j)=>row(i,j+1,when?'se déroule en '+esc(when):'')).join('')).join('')};
+ const order=o=>{ord=o;$(`#${btn}OrdR`).setAttribute('aria-pressed',o==='r');$(`#${btn}OrdC`).setAttribute('aria-pressed',o==='c');draw()};
+ $(`#${btn}OrdR`).onclick=()=>order('r');$(`#${btn}OrdC`).onclick=()=>order('c');
+ const b=$(`#${btn}Play`),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
+ b.onclick=()=>{if(tm){stop();return}let k=0;b.textContent='■ Arrêter';const seq=ord==='r'?idx:story().flatMap(([,l])=>l.map(([i])=>i));
+  const st=()=>{if(k>=seq.length){stop();return}const i=seq[k++];info(i);const d=tr.querySelector(`[data-i="${i}"]`);d&&d.scrollIntoView({block:'nearest',inline:'center'})};tm=setInterval(st,RM?2400:900);st()};
+ tr.onclick=e=>{const d=e.target.closest('.dot');if(!d)return;const i=+d.dataset.i;info(i);open(i)};
+ list.onclick=e=>{const l=e.target.closest('.ml');if(!l)return;const i=+l.dataset.i;info(i);open(i)};
+ draw();info(first);
+ return info}
+const fiche=(m,quoi)=>FILMS[m[0]]?`<p><a href="#f-${slug(m[0])}">Ouvrir la fiche ${quoi} : synopsis, chronologie, relations →</a></p>`:'';
+const sortie=m=>(iso(m[1])>today?'Prévu le ':'Sorti le ')+fmt(m[1]);
+const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),y0:2008,y1:2028,lanes:[['Films',[12]],['Séries',[46]],['Animation',[80]]],lane:i=>'FSA'.indexOf(MCU[i][2]),
+ color:i=>PC[MCU[i][3]],tag:i=>['P'+MCU[i][3],PC[MCU[i][3]]],meta:i=>[`${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}`,esc(MCU[i][4]||'')],first:MCU.findIndex(m=>m[0]==='Avengers : Doomsday'),
+ detail:i=>{const m=MCU[i],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${sortie(m)}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}${fiche(m,m[2]==='F'?'du film':'détaillée')}`},
+ story:()=>[[`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`,CHRONO.map(([t,when])=>[MCU.findIndex(m=>m[0]===t),when])]]});
 /* ---------- FICHES FILMS ET SÉRIES ---------- */
 const RT={A:['Allié','#4f86ff'],E:['Affrontement','#e62429'],F:['Famille','#2fc4ae'],L:['Amour','#ff5fa2'],M:['Mentor ou maître','#f29a2e']};
 const FL_=MCU.map((m,i)=>i).filter(i=>MCU[i][2]==='F'),fSlug=i=>slug(OE[i][0]);
@@ -1095,6 +1115,8 @@ const fYear=i=>{const y=(FILMS[OE[i][0]]||[])[0]||'',n=y.match(/\d{4}/g);return 
 const fUniv=i=>(FILMS[OE[i][0]]||[])[5]||'199999';
 const fChrono=FL_.filter(i=>fUniv(i)==='199999'&&fYear(i)!==null).sort((a,b)=>{const ca=CHRONO.findIndex(c=>c[0]===MCU[a][0]),cb=CHRONO.findIndex(c=>c[0]===MCU[b][0]);return ca>=0&&cb>=0?ca-cb:fYear(a)-fYear(b)||a-b});
 const fdlg=$('#fdlg');
+/* Une série de films dans l'ordre de l'histoire : HSTORY, sinon l'ordre de sortie */
+const inStory=l=>{const o=HSTORY[OE[l[0]]?.[3]];return o?[...l].sort((a,b)=>o.indexOf(OE[a][0])-o.indexOf(OE[b][0])):l};
 function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
  if(!P.length)return '<p class="small">Pas encore de distribution connue.</p>';
  const W=720,H=460,cx=W/2,cy=H/2-6,R=Math.min(240,90+P.length*14),ry=170,pos=P.map((p,k)=>k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry]);
@@ -1148,11 +1170,11 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  const linked=(t,l)=>l.length?`<h4>${t}</h4><p class="small" style="margin:0 0 6px">Entre parenthèses, le nombre de personnages en commun.</p><div class="row">${l.map(([j,n])=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])} <span class="small">(${n})</span></a>`).join('')}</div>`:'';
  const nav=(l,k)=>`<div class="row fnav">${k>0?`<a class="chip" href="#f-${fSlug(l[k-1])}">← ${esc(OE[l[k-1]][0])}</a>`:''}${k<l.length-1?`<a class="chip" href="#f-${fSlug(l[k+1])}">${esc(OE[l[k+1]][0])} →</a>`:''}</div>`;
  let chrono;
- if(h){const story=(HSTORY[m[3]]||[]).map(t=>list.find(j=>OE[j][0]===t)).filter(j=>j!==undefined);
-  chrono=`<p class="small">Film n° ${rn+1} sur ${list.length} de la série « ${esc(g[0])} », dans l'ordre de sortie.${f[0]?` L'histoire se déroule en <b>${esc(f[0])}</b>.`:''}</p>
+ if(h){const story=HSTORY[m[3]]?inStory(list):[];
+  chrono=`<p class="small">Film n° ${rn+1} sur ${list.length} de la série <a href="#x-franchise-${m[3]}">« ${esc(g[0])} »</a>, dans l'ordre de sortie.${f[0]?` L'histoire se déroule en <b>${esc(f[0])}</b>.`:''}</p>
   ${nav(list,rn)}
   <p class="small" style="margin:12px 0 4px">Toute la série, par année de sortie :</p><div class="scroll fstrip">${list.map(hchip).join('')}</div>
-  ${story.length?`<p class="small" style="margin:12px 0 4px">Ordre de l'histoire, approximatif ${bh("Les voyages dans le temps de Days of Future Past réécrivent la chronologie des films X-Men : aucun ordre n'est pleinement cohérent.")}</p><div class="scroll fstrip">${story.map(hchip).join('')}</div>`:''}`}
+  ${story.length?`<p class="small" style="margin:12px 0 4px">Ordre de l'histoire, approximatif ${bh(HNOTE[m[3]])}</p><div class="scroll fstrip">${story.map(hchip).join('')}</div>`:''}`}
  else if(film)chrono=`<p class="small">Film n° ${rn+1} sur ${FL_.length} dans l'ordre de sortie.${ci>=0?` Dans l'histoire, il se déroule en <b>${esc(f[0])}</b> : ${ci+1}<sup>e</sup> sur ${fChrono.length} films de la Terre-199999.`:` ${u!=='199999'?'Il se passe dans un autre univers, hors de la chronologie principale.':'Sa place dans la chronologie n\'est pas encore établie.'}`} ${bh("Années tirées de la chronologie officielle des studios et de l'ordre Disney+ ; certaines places restent débattues, surtout après Endgame.")}</p>
  ${nav(FL_,rn)}
  ${ci>=0?`<p class="small" style="margin:12px 0 4px">Ordre de l'histoire :</p><div class="scroll fstrip">${fChrono.map(chip).join('')}</div>`:''}`;
@@ -1178,19 +1200,21 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  $('#fdX').onclick=closeF;
  /* Images SVG : Chrome ne signale leur chargement qu'à un écouteur posé sur l'image elle-même */
  $$('#fdC image[data-pt]').forEach(i=>{i.addEventListener('load',()=>i.parentNode.classList.add('ok'));i.addEventListener('error',()=>i.remove())});if(dlg.open)dlg.close();showSheet(fdlg);
- const on=$('#fdC .fchip.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});const gs=$('#fdC .fgraph');if(gs){const sc=gs.parentElement;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2}fdlg.scrollTop=0;if(!h)mInfo(i)}
+ const on=$('#fdC .fchip.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});const gs=$('#fdC .fgraph');if(gs){const sc=gs.parentElement;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2}fdlg.scrollTop=0;(h?hInfo:mInfo)(i)}
 function closeF(){if(fdlg.open)fdlg.close();if(location.hash.startsWith('#f-')){const s=location.hash.slice(3);history.replaceState(null,'',location.pathname+location.search+(HF.some(i=>fSlug(i)===s)?'#sony-fox':'#mcu'))}}
 fdlg.addEventListener('click',e=>{if(e.target===fdlg)closeF()});
 fdlg.addEventListener('cancel',e=>{e.preventDefault();closeF()});
-const filmAt=i=>MCU[i]&&!!FILMS[MCU[i][0]];
-tr.onclick=e=>{const d=e.target.closest('.dot');if(!d)return;const i=+d.dataset.i;mInfo(i);if(filmAt(i))location.hash='f-'+fSlug(i)};
-$('#mcuList').onclick=e=>{const l=e.target.closest('.ml');if(!l)return;const i=+l.dataset.i;mInfo(i);if(filmAt(i))location.hash='f-'+fSlug(i)};
-drawML();mInfo(MCU.findIndex(m=>m[0]==='Avengers : Doomsday'));
-{let tm=null;const b=$('#mPlay');b.onclick=()=>{if(tm){clearInterval(tm);tm=null;b.textContent='▶ Lecture animée';return}let k=0;b.textContent='■ Arrêter';const seq=mOrd==='r'?MCU.map((m,i)=>i):CHRONO.map(c=>MCU.findIndex(m=>m[0]===c[0]));const st=()=>{if(k>=seq.length){clearInterval(tm);tm=null;b.textContent='▶ Lecture animée';return}const i=seq[k++];mInfo(i);const d=tr.querySelector(`[data-i="${i}"]`);d&&d.scrollIntoView({block:'nearest',inline:'center'})};st();tm=setInterval(st,RM?2400:900)}}
 
 /* ---------- HORS MCU : SONY ET FOX ---------- */
-$('#hfGrid').innerHTML=Object.entries(HGR).map(([k,[nom,studio,col]])=>{const l=horsOf(k),a=OE[l[0]][1].slice(0,4),b=OE[l[l.length-1]][1].slice(0,4);
- return `<article class="card" style="background:var(--bg)"><h3 style="font-size:22px;border-left:6px solid ${col};padding-left:8px">${esc(nom)}</h3><p class="small">${esc(studio)} · ${l.length} films · ${a===b?a:a+'–'+b}</p><div class="lxg">${l.map(i=>`<a class="chip" href="#f-${fSlug(i)}">${esc(OE[i][0])} <span class="small">${OE[i][1].slice(0,4)}${iso(OE[i][1])>today?' · à venir':''}</span></a>`).join('')}</div></article>`}).join('');
+const hfAll=[...HF].sort(byDate),hgKeys=Object.keys(HGR).filter(k=>horsOf(k).length);
+const hSpan=l=>{const a=OE[l[0]][1].slice(0,4),b=OE[l[l.length-1]][1].slice(0,4);return a===b?a:a+'–'+b};
+$('#hfPhases').innerHTML=hgKeys.map(k=>{const [nom,studio,col]=HGR[k],l=horsOf(k);return `<a class="ph" href="#x-franchise-${k}" style="background:${col}"><b>${esc(nom)}</b>${esc(studio)} · ${hSpan(l)}<br>${l.length} films</a>`}).join('');
+const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:[['Fox',[16,36]],['Sony',[72,92]],['Animation',[128]]],
+ lane:i=>OE[i][2]==='A'?2:HGR[OE[i][3]][1]==='Fox'?0:1,color:i=>HGR[OE[i][3]][2],tag:i=>[HGR[OE[i][3]][3],HGR[OE[i][3]][2]],
+ meta:i=>[`${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}`],first:hfAll[hfAll.length-1],
+ detail:i=>{const m=OE[i],f=FILMS[m[0]],[nom,studio,col]=HGR[m[3]],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${f[6]?bh(f[6]):''} ${fut&&!f[6]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(studio)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'du film')}`},
+ /* Les univers Sony et Fox n'ont pas de chronologie commune : un ordre par univers */
+ story:()=>[...new Set(hfAll.map(fUniv))].map((u,n)=>[`${n?'':`<p class="small">Les films Sony et Fox se passent dans des univers distincts : l'ordre de l'histoire est donné univers par univers ${bh("Cet ordre est approximatif : beaucoup de films ne sont pas datés et suivent alors l'ordre de sortie.")}</p>`}<h3 class="uh">${uHTML(u,wName(u))}</h3>`,inStory(hfAll.filter(i=>fUniv(i)===u)).map(i=>[i,FILMS[OE[i][0]][0]])])});
 
 /* ---------- GLOSSAIRE / SOURCES ---------- */
 $('#glGrid').innerHTML=GLOSS.map(g=>`<div class="card" id="g-${slug(g[0])}" tabindex="-1" style="background:var(--bg)"><h3 style="font-size:20px">${esc(g[0])}</h3><p style="margin:0">${esc(g[1])}</p></div>`).join('');
@@ -1426,6 +1450,10 @@ XF.phase=k=>{const p=PHASES.find(x=>String(x[0])===k);if(!p)return;const all=MCU
  const list=`<ul class="xl">${all.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(MCU[i][0])}</a> <span class="small">${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}${iso(MCU[i][1])>today?' (à venir)':''}</span></li>`).join('')}</ul>`;
  return{title:`Phase ${p[0]}`,sub:`${esc(p[2])} · ${esc(p[1])}`,bg:p[3],html:rich(XD.phase?.[k],'Ce qui s’y joue')+facts([['Œuvres',`${all.length}, dont ${out} déjà sortie${out>1?'s':''}`],...workKinds.map(([c,l])=>[l[0].toUpperCase()+l.slice(1),String(all.filter(i=>MCU[i][2]===c).length)])])+sec('Les œuvres, dans l’ordre de sortie',list)+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(works,12))+barSec('Lieux les plus vus',placeRows(works,10))+around(PHASES,PHASES.indexOf(p),x=>'#x-phase-'+x[0],x=>`Phase ${x[0]}`)}};
 
+XF.franchise=k=>{if(!hgKeys.includes(k))return;const [nom,studio,col]=HGR[k],l=horsOf(k),out=l.filter(i=>iso(OE[i][1])<=today).length,us=[...new Set(l.map(fUniv))];
+ const list=w=>`<ul class="xl">${w.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(OE[i][0])}</a> <span class="small">${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}${iso(OE[i][1])>today?' (à venir)':''}</span></li>`).join('')}</ul>`;
+ return{title:nom,sub:`${esc(studio)} · ${hSpan(l)}`,bg:col,html:rich(XD.franchise?.[k],'Ce qui s’y joue')+sec('La série',facts([['Studio',studio],['Films',out<l.length?`${l.length}, dont ${out} déjà sorti${out>1?'s':''}`:String(l.length)]]))+sec('Univers',links(us.map(u=>[uHref(u),wName(u)])))+sec('Les films, dans l’ordre de sortie',list(l))+(HSTORY[k]?`<h4>Dans l’ordre de l’histoire ${bh(HNOTE[k])}</h4>${list(inStory(l))}`:'')+barSec('Personnages les plus présents (nombre de films)',onScreen(l,12))+barSec('Lieux les plus vus',placeRows(l,10))+around(hgKeys,hgKeys.indexOf(k),x=>'#x-franchise-'+x,x=>HGR[x][0])}};
+
 const STATS={
  decennies:['Les décennies en détail',()=>{const D=decades(),T=Object.keys(TP);let cum=0;
   return barSec('Fiches par décennie',decRows(CH,d=>'#x-dec-'+d))+sec('Croisement décennie et type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),D.map(d=>[`Années ${d}`,'#x-dec-'+d,T.map(t=>[CH.filter(c=>decOf(c)===d&&c.t===t).length,`#x-croise-${d}-${t}`])])))+barSec('Cumul au fil des décennies',D.map(d=>{cum+=CH.filter(c=>decOf(c)===d).length;return[`Fin des années ${d}`,cum,blue,'#x-dec-'+d]}),CH.length)+barSec('Les dix années les plus riches',tally(CH,c=>c.y).slice(0,10).map(([y,v])=>[String(y),v,'var(--red)','#x-annee-'+y]))}],
@@ -1460,6 +1488,7 @@ function searchIndex(){const L=[],add=(group,href,title,sub,keys,text)=>L.push({
  tally(CH,creOf).forEach(([n,v])=>add('Créateurs','#x-createur-'+slug(n),n,`${v} personnage${v>1?'s':''}`));
  ERAS.forEach(e=>add('Époques, années et chiffres','#x-era-'+e[0],e[1],'Époque des comics'));
  PHASES.forEach(p=>add('Époques, années et chiffres','#x-phase-'+p[0],'Phase '+p[0],`MCU · ${p[1]}`,[],p[2]));
+ hgKeys.forEach(k=>add('Époques, années et chiffres','#x-franchise-'+k,HGR[k][0],`Série de films · ${HGR[k][1]}`,[],XD.franchise?.[k]?.txt[0]||''));
  decades().forEach(d=>add('Époques, années et chiffres','#x-dec-'+d,'Années '+d,'Décennie',[String(d)]));
  new Set([...CH.map(c=>c.y),...HIST.map(h=>h[0]),...SAGAS.map(x=>x[0]),...OE.map(m=>+m[1].slice(0,4))]).forEach(y=>add('Époques, années et chiffres','#x-annee-'+y,String(y),'Année'));
  Object.entries(TP).forEach(([k,n])=>add('Époques, années et chiffres','#x-type-'+k,n,'Type de personnage'));
