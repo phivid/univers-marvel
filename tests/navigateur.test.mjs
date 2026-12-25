@@ -542,9 +542,17 @@ describe('hors-ligne', () => {
     await pret(page);
     const portrait = page.locator('#cGrid .pc .pt-img').first();
     await portrait.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => caches.open('um-portraits').then(c => c.keys()).then(k => k.length > 0));
-    /* Une réponse « opaque » compterait plusieurs Mo dans le quota de stockage */
-    assert.equal(await page.evaluate(() => caches.open('um-portraits').then(async c => (await c.match((await c.keys())[0])).type)), 'cors');
+    /* L'attente est faite dans la page : waitForFunction n'attend pas le résultat d'une promesse.
+       Une réponse « opaque » compterait plusieurs Mo dans le quota de stockage */
+    assert.equal(await portrait.locator('img').evaluate(async img => {
+      const cache = await caches.open('um-portraits');
+      for (let i = 0; i < 200; i++) {
+        const copie = await cache.match(img.src);
+        if (copie) return copie.type;
+        await new Promise(ok => setTimeout(ok, 50));
+      }
+      return 'portrait pas gardé';
+    }), 'cors');
     await contexte.unroute(IMAGES);
     await propre.arreter();
     await contexte.setOffline(true);

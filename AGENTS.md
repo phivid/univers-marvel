@@ -87,7 +87,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 
 ## Vérification des faits
 
-- Sources : Wikipédia en anglais (œuvres, sagas, personnages) et Marvel Database sur Fandom (numéros de comics). Les interroger par leur API, par lots et avec des pauses.
+- Sources : marvel.com en premier (voir « Recherches en ligne »), puis Wikipédia en anglais (œuvres, sagas, personnages) et Marvel Database sur Fandom (numéros de comics), interrogées par leur API, par lots et avec des pauses.
 - L'année d'une première apparition est celle de la date de couverture du numéro, pas de la mise en vente.
 - Résumer avec ses propres mots : ne pas recopier ni traduire les paragraphes d'une source.
 - Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
@@ -111,9 +111,16 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Stratégie : réseau d'abord, cache en secours. Si la page ne répond pas en 3 secondes, la copie locale s'ouvre, avec tous ses fichiers (pour rester d'une même version), et le réseau la met à jour pour la fois suivante.
 - Les portraits vus sont gardés dans le cache `um-portraits`, conservé d'une version à l'autre. Ils sont demandés en mode `cors` : une réponse opaque compterait plusieurs Mo dans le quota du navigateur. Ne garder que les hébergeurs qui l'autorisent (les deux actuels le font).
 
-## Requêtes vers marvel.com
+## Recherches en ligne : marvel.com d'abord
 
-Le moins possible et espacées (une toutes les 20 secondes a fonctionné). S'arrêter au premier refus, sans contourner le blocage. Réutiliser d'abord les données déjà dans les fichiers JSON.
+Pour toute recherche (faits, portraits, pages officielles), interroger marvel.com (et `cdn.marvel.com` pour les images) avant toute autre source. Wikipédia et la Marvel Database ne viennent qu'ensuite, pour ce que marvel.com ne donne pas et pour recouper.
+
+Limiter les connexions pour ne pas être bloqué :
+
+- réutiliser d'abord les données déjà dans les fichiers JSON, et ne demander que ce qui manque ;
+- une requête à la fois, espacées d'au moins 20 secondes (ce rythme a fonctionné) ;
+- ne jamais redemander une page déjà obtenue : en garder une copie hors du dépôt le temps du travail ;
+- s'arrêter au premier refus (403, 429, page de contrôle), sans contourner le blocage ; continuer alors avec les autres sources et le signaler.
 
 ## Git et GitHub
 
