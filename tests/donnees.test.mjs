@@ -123,6 +123,36 @@ test('films Sony et Fox : chacun a sa série, sa fiche, ses lieux et une distrib
   assert.deepEqual(erreurs, []);
 });
 
+test('séries Netflix et courts métrages : groupe, fiche, lieux, distribution et place dans la chronologie', () => {
+  const app = lire('app.js');
+  const table = nom => new Function('return ' + (app.match(new RegExp(`\\nconst ${nom}=([\\[{][\\s\\S]*?[\\]}]);\\n`))?.[1] ?? assert.fail(`table ${nom} introuvable`)))();
+  const fiches = table('FILMS'), lieux = table('FPL'), groupes = table('TGR'), tele = table('TELE'), histoire = table('MSTORY'), textes = json('fiches.json');
+  const noms = new Set(persos.map(c => c.n)), erreurs = [];
+  const adresses = new Set([...table('MCU'), ...table('HORS')].map(m => slug(m[0])));
+  for (const [titre, date, format, groupe] of tele) {
+    const faux = m => erreurs.push(`${titre} : ${m}`), f = fiches[titre];
+    if (adresses.has(slug(titre))) faux('adresse déjà prise');
+    adresses.add(slug(titre));
+    if (!groupes[groupe]) faux(`groupe ${groupe}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !['S', 'C'].includes(format)) faux('date ou format');
+    if (!lieux[titre]?.length) faux('pas de lieux');
+    if (!histoire.includes(titre)) faux('absent de la chronologie du MCU');
+    if (!textes.serie[slug(titre)]) faux('pas de récit dans fiches.json');
+    if (!f) { faux('pas de fiche dans FILMS'); continue; }
+    if (f[3].length > 16) faux(`${f[3].length} personnages dans le diagramme`);
+    for (const n of [...f[3], ...(f[7] || [])]) if (!noms.has(n)) faux(`${n} sans fiche`);
+    for (const r of f[4].split(' ').filter(Boolean)) {
+      const m = r.match(/^(\d+)-(\d+)[AEFLM]$/);
+      if (!m || +m[1] >= f[3].length || +m[2] >= f[3].length) faux(`relation ${r}`);
+    }
+  }
+  assert.deepEqual(tele.map(t => t[1]), tele.map(t => t[1]).sort(), 'TELE suit les dates');
+  assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || !tele.some(t => t[3] === k)), []);
+  assert.equal(tele.filter(t => t[2] === 'S').length, 13);
+  assert.equal(tele.filter(t => t[2] === 'C').length, 5);
+  assert.deepEqual(erreurs, []);
+});
+
 test('aucune première apparition n’est laissée « à vérifier »', () => {
   assert.deepEqual(persos.filter(c => /à vérifier/i.test(c.a)).map(c => c.n), []);
 });

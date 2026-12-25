@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Univers Marvel</title>
-<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 504 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, films Sony et Fox compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 546 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, séries Netflix et films Sony et Fox compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e62429">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -111,7 +111,7 @@ nav.menu .drop a{white-space:nowrap}
  <div class="wrap">
   <span class="logo" aria-hidden="true">MARVEL</span>
   <nav class="menu" aria-label="Sections">
-   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#sony-fox">Sony &amp; Fox</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
+   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Netflix</a><a href="#sony-fox">Sony &amp; Fox</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
    <div class="more" hidden><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop" aria-label="Plus de sections">…</button><div class="drop" id="navDrop" hidden></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
@@ -559,8 +559,8 @@ table.xt a{color:inherit;font-weight:700}
 a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:underline}
 .ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
 #mcuTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack .dot{box-shadow:0 0 0 1px var(--mut)}
+#hfTrack,#tvTrack{position:relative;min-width:1100px;margin-top:8px}
+#hfTrack .dot,#tvTrack .dot{box-shadow:0 0 0 1px var(--mut)}
 .uh{font-size:22px;margin:18px 0 4px}
 .yr{position:absolute;bottom:14px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
 .yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
@@ -610,6 +610,19 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
  </div>
 </section>
 
+<section id="series" class="band">
+ <div class="wrap">
+  <h2>Séries Netflix et courts métrages</h2>
+  <p class="lead">Les treize saisons que Marvel a produites pour Netflix, de Daredevil au Punisher, et les cinq « One-Shots » publiés avec les films. marvel.com les place dans la chronologie du MCU. Dates de première diffusion américaines.</p>
+  <div class="phases" id="tvPhases"></div>
+  <div class="row"><button class="chip" id="nOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="nOrdC" aria-pressed="false">Ordre chronologique</button><button class="chip" id="nPlay">▶ Lecture animée</button></div>
+  <div class="scroll" style="margin-top:12px"><div id="tvTrack" aria-label="Frise des séries Netflix et des courts métrages"></div></div>
+  <div class="card mcud" id="tvInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
+  <div class="plie p12" id="tvList" style="margin-top:16px"></div>
+  <button type="button" class="chip deplier" aria-controls="tvList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
+ </div>
+</section>
+
 <section id="sony-fox" class="band">
  <div class="wrap">
   <h2>Sony et Fox, de X-Men à Beyond the Spider-Verse</h2>
@@ -628,7 +641,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <h2>Parcours de visionnage</h2>
   <p class="lead">Films, séries et animation dans l'ordre de votre choix. Cochez ce que vous avez vu : la liste est gardée sur cet appareil.</p>
   <div class="row"><button class="chip" id="pvS" aria-pressed="true">Par sortie</button><button class="chip" id="pvC" aria-pressed="false">Parcours conseillé</button><button class="chip" id="pvL" aria-pressed="false">Par ligne temporelle</button></div>
-  <div class="row" id="pvFiltres" role="group" aria-labelledby="pvAff"><span class="small" id="pvAff">Afficher :</span><button class="chip" data-k="S" aria-pressed="true">Séries et spéciaux</button><button class="chip" data-k="A" aria-pressed="true">Animation</button><button class="chip" data-k="O" aria-pressed="true">Facultatifs</button></div>
+  <div class="row" id="pvFiltres" role="group" aria-labelledby="pvAff"><span class="small" id="pvAff">Afficher :</span><button class="chip" data-k="S" aria-pressed="true">Séries, spéciaux et courts</button><button class="chip" data-k="A" aria-pressed="true">Animation</button><button class="chip" data-k="O" aria-pressed="true">Facultatifs</button></div>
   <p class="small" id="pvCompte" role="status"></p>
   <div class="plie p12" id="pvList"></div>
   <button type="button" class="chip deplier" aria-controls="pvList" aria-expanded="false" data-quoi="œuvres" data-un=".pv"></button>

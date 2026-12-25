@@ -289,7 +289,7 @@ test('un autre nom mène à la fiche, sans confondre deux personnes', async () =
   }
   /* La femme du Caïd n'est pas la Vanessa de Deadpool */
   const caid = await fiche('p-le-caid');
-  assert.equal(await caid.locator('span.chip.nl', {hasText: 'Vanessa Fisk'}).count(), 1);
+  assert.equal(await caid.locator('.xchips a.chip', {hasText: /^Vanessa Fisk/}).first().getAttribute('href'), '#p-vanessa-fisk');
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -319,6 +319,43 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   assert.match(ecran, /<a href="#f-daredevil">Daredevil<\/a> \(Fox, 2003\) ; Daredevil \(Netflix/);
   await fiche('x-annee-2002');
   assert.ok(await page.locator('#xdlg a[href="#f-spider-man"]').count() > 0);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('séries Netflix et courts métrages : section, chronologie, fiches et liens', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 7);
+  assert.equal(await page.locator('#tvTrack .dot').count(), 18);
+  assert.equal(await page.locator('#tvList button.ml').count(), 18);
+  await page.locator('#nOrdC').click();
+  const titres = await page.locator('#tvList button.ml b').allInnerTexts();
+  assert.equal(titres.length, 18);
+  assert.ok(titres.indexOf('Agent Carter (court métrage)') < titres.indexOf('Le Consultant'));
+  assert.ok(titres.indexOf('Daredevil, saison 1') < titres.indexOf('The Defenders'));
+  await page.locator('#tvList button.ml', {hasText: 'Daredevil, saison 1'}).click();
+  await page.waitForSelector('#fdlg[open] h4');
+  assert.match(await page.locator('#fdlg .mh span').innerText(), /Daredevil · Netflix/);
+  const texte = await page.locator('#fdlg').innerText();
+  assert.match(texte, /I Am Groot/);
+  assert.match(texte, /Jessica Jones, saison 1/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'));
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
+  await fiche('p-daredevil');
+  assert.ok(await page.locator('#dlgC a[href="#f-daredevil-saison-3"]').count() > 0);
+  assert.ok(await page.locator('#dlgC a[href="#f-the-defenders"]').count() > 0);
+  await fiche('x-franchise-os');
+  assert.equal(await page.locator('#xdlg a[href="#f-article-47"]').count() > 0, true);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('une série ouverte par son adresse se ferme sur sa section', async () => {
+  const {contexte, page, erreurs} = await ouvrir({url: site.url + '#f-the-punisher-saison-2'});
+  await page.waitForSelector('#fdlg[open] h4');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => location.hash === '#series' && !document.querySelector('dialog[open]'));
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -372,31 +409,46 @@ test('une fiche ouverte par son adresse se ferme sur sa section', async () => {
   await contexte.close();
 });
 
-test('sur petit écran, les diagrammes de relations tiennent en largeur sans chevauchement', {timeout: 300_000}, async () => {
-  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
-  await page.waitForFunction(() => window.__index?.length);
-  const {vus, defauts} = await page.evaluate(async () => {
-    await document.fonts.ready;
-    const touche = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
-    const defauts = [];
-    let vus = 0;
-    for (const {href} of window.__index.filter(e => e.href.startsWith('#f-'))) {
-      location.hash = href;
-      await new Promise(r => addEventListener('hashchange', r, {once: true}));
-      const svg = document.querySelector('#fdlg .fgraph');
-      if (!svg) continue;
-      vus++;
-      if (svg.getBoundingClientRect().width > svg.parentElement.clientWidth + 1) defauts.push(href + ' : trop large');
-      const boites = [...svg.querySelectorAll('g[transform]')].flatMap((g, n) => [...g.querySelectorAll('circle.bg, text.fgl')].map(e => ({n, r: e.getBoundingClientRect()})));
-      if (boites.some((a, i) => boites.some((b, j) => j > i && a.n !== b.n && touche(a.r, b.r)))) defauts.push(href + ' : chevauchement');
-    }
-    return {vus, defauts};
+/* Parcourt toutes les fiches d'œuvre et relève les diagrammes mal lisibles */
+for (const largeur of [360, 1280]) {
+  test(`les diagrammes de relations tiennent en largeur, sans chevauchement ni trait sous le personnage central (${largeur} px)`, {timeout: 300_000}, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    await page.waitForFunction(() => window.__index?.length);
+    const {vus, defauts} = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const touche = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+      const defauts = [];
+      let vus = 0;
+      for (const {href} of window.__index.filter(e => e.href.startsWith('#f-'))) {
+        location.hash = href;
+        await new Promise(r => addEventListener('hashchange', r, {once: true}));
+        const svg = document.querySelector('#fdlg .fgraph');
+        if (!svg) continue;
+        vus++;
+        if (svg.getBoundingClientRect().width > svg.parentElement.clientWidth + 1 && innerWidth < 640) defauts.push(href + ' : trop large');
+        const noeuds = [...svg.querySelectorAll('g[transform]')];
+        const boites = noeuds.flatMap((g, n) => [...g.querySelectorAll('circle.bg, text.fgl')].map(e => ({n, r: e.getBoundingClientRect()})));
+        if (boites.some((a, i) => boites.some((b, j) => j > i && a.n !== b.n && touche(a.r, b.r)))) defauts.push(href + ' : chevauchement');
+        const [hx, hy] = noeuds[0].getAttribute('transform').match(/-?[\d.]+/g).map(Number), rayon = +noeuds[0].querySelector('circle.bg').getAttribute('r');
+        const central = noeuds[0].querySelector('title').textContent.replace(' : ouvrir la fiche', '');
+        for (const trait of svg.querySelectorAll('path')) {
+          const titre = trait.querySelector('title')?.textContent;
+          if (!titre || titre.startsWith(central + ' → ') || titre.includes(' → ' + central + ' : ')) continue;
+          const long = trait.getTotalLength();
+          for (let d = 0; d <= long; d += 4) {
+            const q = trait.getPointAtLength(d);
+            if (Math.hypot(q.x - hx, q.y - hy) < rayon + 2) { defauts.push(`${href} : ${titre} passe sous ${central}`); break; }
+          }
+        }
+      }
+      return {vus, defauts};
+    });
+    assert.ok(vus > 80, `${vus} diagrammes seulement`);
+    assert.deepEqual(defauts, []);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
   });
-  assert.ok(vus > 80, `${vus} diagrammes seulement`);
-  assert.deepEqual(defauts, []);
-  assert.deepEqual(erreurs, []);
-  await contexte.close();
-});
+}
 
 test('les animations s’arrêtent hors de l’écran et derrière une fiche', async () => {
   const {contexte, page, erreurs} = await ouvrir();
@@ -432,7 +484,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -495,7 +547,7 @@ describe('accessibilité', () => {
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
-  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['glGrid', 8], ['bhList', 8]]) {
+  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['glGrid', 8], ['bhList', 8]]) {
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -519,14 +571,14 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
   assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'mcuList', 'hfList', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'glGrid', 'bhList'])
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
   await contexte.close();
 });
 
 test('les points des frises sont assez espacés pour être visés au doigt', async () => {
   const {contexte, page} = await ouvrir({largeur: 360});
-  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
+  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['tvTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
     const proches = await page.locator(`#${id} ${points}`).evaluateAll(l => {
       const c = l.map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
       return c.flatMap((a, i) => c.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(d => d < 24).length;
@@ -558,7 +610,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
   const sortie = await titres();
-  assert.ok(sortie.length >= 102, `${sortie.length} œuvres`);
+  assert.ok(sortie.length >= 120, `${sortie.length} œuvres`);
   assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
   for (const id of ['#pvC', '#pvL']) {
     await page.click(id);
@@ -589,6 +641,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   await page.click('#pvFiltres [data-k="A"]');
   const films = await titres();
   assert.ok(films.length < sortie.length && !films.includes('WandaVision') && !films.includes('Spider-Verse') && !films.includes('What If…?'));
+  assert.ok(!films.includes('Daredevil, saison 1') && !films.includes('Article 47'));
   /* Une case cochée est gardée au rechargement */
   await page.click('#pvS');
   await page.locator('#pvList input[data-s="iron-man"]').check();

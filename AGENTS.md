@@ -17,7 +17,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Structure, styles, politique de sécurité. Aucun script en ligne. |
-| `app.js` | Code principal, tables des œuvres (`MCU`, `HORS`, `HGR`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
+| `app.js` | Code principal, tables des œuvres (`MCU`, `HORS`, `HGR`, `TELE`, `TGR`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
 | `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `sw.js` | Hors-ligne. |
@@ -41,6 +41,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Retour d'Android (même demande « cancel » que la touche Échap) : remonte d'une fiche, puis la ferme. La croix et le fond ferment toute la pile et reviennent à la page, à l'endroit d'où l'on est parti, sans rien laisser que Retour puisse rouvrir.
 - Toute nouvelle fiche passe par `stepBack()` pour « cancel » et `quit()` pour la fermeture ; `stay()` ferme sans revenir en arrière quand on reste sur la page pour y faire autre chose. Sans l'API Navigation, fermer remplace seulement l'adresse.
 - Diagramme des relations sous 640 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
+- À toute largeur, un trait entre deux personnages secondaires ne passe pas sous le personnage central (`fGraph` le courbe) : on le lui attribuerait.
 - Aucune animation sans fin hors de l'écran ou derrière une fiche : les boucles JavaScript testent `inView()` et s'inscrivent dans `wakers` ; les animations CSS s'arrêtent sous la classe `fige`, posée sur les seules sections animées (la poser sur toute la page ralentit l'ouverture des fiches).
 - Sous 640 px, les longues listes n'affichent que leur début : classe `plie` avec `p6`, `p8` ou `p12`, et un bouton `.deplier` juste après. Toute nouvelle longue liste fait de même ; un lien qui vise un de ses éléments passe par `montrer()`. La liste des personnages avance par 20 (60 sur grand écran).
 - Frises : deux points ne sont jamais à moins de 24 px l'un de l'autre (critère WCAG 2.5.8). Celles du MCU et de Sony & Fox ajoutent une hauteur quand il le faut.
@@ -71,9 +72,16 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Chaque série a une fiche `#x-franchise-<clé>`, avec son texte dans la section `franchise` de `fiches.json`.
 - « En chiffres » : la carte « Films Sony & Fox par série » et la fiche `#x-stats-sony-fox` sont calculées sur `HF` (films annoncés compris) ; les graphiques « MCU » ne les mélangent pas.
 - `HORS` : `[titre, date de sortie américaine, format F ou A, série]` ; `HGR` : nom, studio, couleur et nom court de chaque série ; `HSTORY` : ordre de l'histoire quand il diffère de l'ordre de sortie, et `HNOTE` : ce qu'il a d'incertain. La fiche (`FILMS`), les lieux (`FPL`) et le récit (`fiches.json`, section `film`) utilisent le même titre qu'une œuvre du MCU.
-- `OE` réunit `MCU` puis `HORS` : les indices du MCU ne changent pas. Tout ce qui ouvre ou relie une fiche passe par `OE` ; la frise, la liste, les phases et les chiffres « MCU » restent sur `MCU`.
+- `OE` réunit `MCU`, `HORS` puis `TELE` : les indices du MCU ne changent pas. Tout ce qui ouvre ou relie une fiche passe par `OE` ; la frise, la liste, les phases et les chiffres « MCU » restent sur `MCU`.
 - Un titre doit donner une adresse `#f-` unique, MCU compris.
 - Dans le champ `m` d'un personnage, écrire `Titre (Sony, année)` ou `Titre (Fox, année)` : c'est ce qui crée le lien (« Daredevil (Netflix, …) » ne doit pas mener au film de la Fox).
+
+## Séries Netflix et courts métrages
+
+- Section `#series` (menu « Netflix ») : les 13 saisons produites par Marvel pour Netflix et les 5 « One-Shots ». Elle fonctionne comme celles du MCU et de Sony & Fox : elle passe aussi par `oeuvres()`.
+- `TELE` : `[titre, date de première diffusion américaine, format S (série) ou C (court métrage), groupe, précision]`, dans l'ordre des dates ; `TGR` : nom, diffuseur, couleur et nom court de chaque groupe. La fiche est dans `FILMS`, les lieux dans `FPL`, le récit dans la section `serie` de `fiches.json`, et chaque groupe a un texte dans la section `franchise` (fiche `#x-franchise-<clé>`).
+- Une saison est une œuvre : titre « Daredevil, saison 1 ». Le court métrage Agent Carter s'écrit « Agent Carter (court métrage) » : le titre « Agent Carter » est réservé à la série, pas encore ajoutée.
+- Ces œuvres sont du MCU pour marvel.com : elles figurent dans `MSTORY` à la place que sa chronologie leur donne, et dans le parcours comme facultatives. La frise, les phases et les chiffres « MCU » ne les comptent pas.
 
 ## Parcours de visionnage
 
@@ -106,6 +114,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
 - Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
 - Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
+- Vérifié le 25 décembre 2026 pour les séries Netflix et les One-Shots : dates sur les pages de saison de marvel.com (saisons 1 de Daredevil, Jessica Jones et Luke Cage et One-Shots : Wikipédia en anglais, titres français des One-Shots sur Wikipédia en français) ; épisodes, auteurs et distributions sur Wikipédia en anglais ; première apparition et créateurs des 42 personnages ajoutés sur Marvel Database. Leurs biographies et les lieux des œuvres sont en partie rédigés de mémoire.
 - Vérifié de même pour Vulcan, Umar, le Roi d'Ombre, Stryfe et les Sentinelles : première apparition et créateurs (Wikipédia et Marvel Database) ; biographies résumées à partir de ces articles, complétées de mémoire.
 - Le 25 décembre 2026, les biographies de 50 personnages très présents à l'écran (Professeur X, Magneto, Tante May, Deadpool, Venom, Elektra…) ont été réécrites d'après leur page marvel.com et Wikipédia en anglais, complétées par endroits de mémoire. Les champs voisins (`his`, `fam`, `all`, `enn`, `pou`) n'ont pas été relus.
 - Le 25 décembre 2026, 50 autres biographies (Gwen Stacy, Jane Foster, Cable, Namor, Blade, Kitty Pryde…) ont été réécrites de la même façon. Leurs champs voisins n'ont été que survolés (trois contradictions corrigées).
@@ -167,7 +176,7 @@ npm test
 ## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
-- Beaucoup de biographies détaillées sont courtes (347 sur 504 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
-- 8 personnages sur 504 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
-- Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction).
+- Beaucoup de biographies détaillées sont courtes (387 sur 546 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- 8 personnages sur 546 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
+- Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction). Celles des personnages des séries Netflix et des One-Shots prises sur Marvel Database restent à contrôler dans un navigateur.
 - Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).
