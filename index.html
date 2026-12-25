@@ -47,6 +47,12 @@ button{cursor:pointer}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{from{opacity:0;transform:translateY(12px)}}
 .scroll{overflow-x:auto}
+/* Sur téléphone, les longues listes (.plie) n'affichent que leur début : le bouton donne le reste */
+.deplier{display:none}
+@media(max-width:639px){
+ .p6:not(.ouvert)>:nth-child(n+7),.p8:not(.ouvert)>:nth-child(n+9),.p12:not(.ouvert)>:nth-child(n+13){display:none}
+ .deplier:not([hidden]){display:block;margin:12px auto 0}
+}
 .hs{overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -430,7 +436,8 @@ nav.menu .drop a{white-space:nowrap}
   <div class="row" id="gFilt"></div>
   <p class="small" id="gStat">Chargement du graphe…</p>
   <svg id="graph" role="img" aria-label="Réseau des personnages et de leurs équipes. Les mêmes liens figurent dans les fiches d'équipe qui suivent."></svg>
-  <div class="grid" id="tGrid" style="margin-top:24px"></div>
+  <div class="grid plie p6" id="tGrid" style="margin-top:24px"></div>
+  <button type="button" class="chip deplier" aria-controls="tGrid" aria-expanded="false" data-quoi="équipes"></button>
  </div>
 </section>
 
@@ -547,14 +554,14 @@ table.xt a{color:inherit;font-weight:700}
 .ph{border-radius:12px;padding:12px;color:#fff}
 a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:underline}
 .ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
-#mcuTrack{position:relative;height:150px;min-width:1100px;margin-top:8px}
-#hfTrack{position:relative;height:182px;min-width:1100px;margin-top:8px}
+#mcuTrack{position:relative;min-width:1100px;margin-top:8px}
+#hfTrack{position:relative;min-width:1100px;margin-top:8px}
 #hfTrack .dot{box-shadow:0 0 0 1px var(--mut)}
 .uh{font-size:22px;margin:18px 0 4px}
-.yr{position:absolute;top:118px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
-#hfTrack .yr{top:154px}
+.yr{position:absolute;bottom:14px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
 .yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
-.dot{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,0);padding:0;animation:pop .5s both}
+.dot::after{content:"";position:absolute;inset:-4px;border-radius:50%}
+.dot{position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,0);padding:0;animation:pop .5s both}
 .dot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .mcud{margin-top:12px}
 .ml{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -587,7 +594,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="row"><button class="chip" id="mOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="mOrdC" aria-pressed="false">Ordre chronologique (Infinity Saga)</button><button class="chip" id="mPlay">▶ Lecture animée</button></div>
   <div class="scroll" style="margin-top:12px"><div id="mcuTrack" aria-label="Frise des sorties du MCU"></div></div>
   <div class="card mcud" id="mcuInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
-  <div id="mcuList" style="margin-top:16px"></div>
+  <div class="plie p12" id="mcuList" style="margin-top:16px"></div>
+  <button type="button" class="chip deplier" aria-controls="mcuList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
   <dialog id="fdlg" aria-labelledby="fdT"><div id="fdC"></div></dialog>
  </div>
 </section>
@@ -600,7 +608,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="row"><button class="chip" id="hOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="hOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="hPlay">▶ Lecture animée</button></div>
   <div class="scroll" style="margin-top:12px"><div id="hfTrack" aria-label="Frise des sorties des films Sony et Fox"></div></div>
   <div class="card mcud" id="hfInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir le film.</p></div>
-  <div id="hfList" style="margin-top:16px"></div>
+  <div class="plie p12" id="hfList" style="margin-top:16px"></div>
+  <button type="button" class="chip deplier" aria-controls="hfList" aria-expanded="false" data-quoi="films" data-un=".ml"></button>
  </div>
 </section>
 
@@ -608,7 +617,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
  <div class="wrap">
   <h2>Glossaire</h2>
   <p class="lead">Les mots qu'il faut connaître pour suivre les comics et les films.</p>
-  <div class="grid" id="glGrid"></div>
+  <div class="grid plie p8" id="glGrid"></div>
+  <button type="button" class="chip deplier" aria-controls="glGrid" aria-expanded="false" data-quoi="termes"></button>
  </div>
 </section>
 
@@ -621,7 +631,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <svg class="bhbig" aria-hidden="true"><use href="#bh"/></svg>
   <h2>Les trous noirs : ce qui reste inexpliqué</h2>
   <p class="lead">Chaque logo trou noir de la page renvoie ici. Il couvre quatre cas : un mystère que Marvel n'a jamais expliqué, une histoire réécrite après coup (retcon), une information non confirmée officiellement, une œuvre annoncée mais pas encore sortie.</p>
-  <ul class="bhlist" id="bhList"></ul>
+  <ul class="bhlist plie p8" id="bhList"></ul>
+  <button type="button" class="chip deplier" aria-controls="bhList" aria-expanded="false" data-quoi="trous noirs"></button>
  </div>
 </section>
 

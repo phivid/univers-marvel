@@ -25,6 +25,14 @@ function quit(d,fallback){if(!isSheet(location.hash))return stay(d);
  if(j<0||!l[j].sameDocument)return stay(d,fallback);
  if(d.open)d.close();returning=true;history.go(j-i)}
 function stepBack(d,fallback){if(prevSheet())history.back();else quit(d,fallback)}
+/* Sur téléphone, une liste .plie n'affiche que son début : son bouton .deplier donne le reste.
+   montrer() l'ouvre quand on vise un de ses éléments */
+function montrer(el){const l=el.closest('.plie:not(.ouvert)');if(l)$(`.deplier[aria-controls="${l.id}"]`)?.click()}
+$$('.deplier').forEach(b=>{const l=document.getElementById(b.getAttribute('aria-controls')),n=+l.className.match(/\bp(\d+)\b/)[1],
+ maj=()=>{const total=(b.dataset.un?l.querySelectorAll(b.dataset.un):l.children).length;b.hidden=l.children.length<=n;
+  b.textContent=l.classList.contains('ouvert')?'Réduire la liste':`Voir les ${total} ${b.dataset.quoi}`};
+ b.onclick=()=>{const o=l.classList.toggle('ouvert');b.setAttribute('aria-expanded',String(o));maj();if(!o)l.scrollIntoView({block:'start'})};
+ new MutationObserver(maj).observe(l,{childList:true});maj()});
 /* Les animations s'arrêtent hors de l'écran et derrière une fiche, pour ménager la batterie */
 const sighted=new Set(),wakers=[];let covered=false;
 const inView=el=>sighted.has(el)&&!covered;
@@ -645,7 +653,7 @@ function frOpen(i,pin){clearTimeout(frTm);if(i<0||i>=frL.length)return;const pop
  pop.innerHTML=`<div class="y">${h[0]}</div><a class="era" href="#x-era-${h.era[0]}">${esc(h.era[1])}</a><h3>${esc(h[1])} ${h.bh}</h3><p>${esc(h[2])}</p>${more('hist',slug(h[0]+' '+h[1]))}`;
  pop.style.setProperty('--c',ECOL[h.era[0]]);pop.hidden=false;$('#frHint').hidden=true;
  const W=box.clientWidth,pw=pop.offsetWidth,cx=parseFloat(b.style.left),l=Math.max(0,Math.min(W-pw,cx-pw/2));pop.style.left=l+'px';pop.style.setProperty('--cx',(cx-l)+'px');box.style.minHeight=Math.max(400,pop.offsetTop+pop.offsetHeight+16)+'px'}
-function frLayout(){const fr=$('#frTrack');if(!fr)return;const W=fr.clientWidth,pad=14,g=22;if(!W||!frL.length)return;
+function frLayout(){const fr=$('#frTrack');if(!fr)return;const W=fr.clientWidth,pad=14,g=26;if(!W||!frL.length)return;
  const y0=Math.min(...frL.map(h=>h[0])),y1=Math.max(...frL.map(h=>h[0])),span=Math.max(1,y1-y0);
  const X=y=>pad+(y-y0)/span*(W-2*pad);
  [0,1].forEach(lane=>{const idx=frL.map((h,i)=>i).filter(i=>i%2===lane);const xs=idx.map(i=>X(frL[i][0]));
@@ -1064,7 +1072,7 @@ function mkTL(box,pre){let sel=-1,pin=false,tm=null,pts=[],L=[];const T=()=>$('#
  function open(i,p){clearTimeout(tm);if(i<0||i>=L.length)return;const pop=P(),b=pts[i];sel=i;pin=!!p;pts.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-expanded',k===i)});
   pop.innerHTML=L[i].html;pop.style.setProperty('--c',L[i].c);pop.hidden=false;$('#'+pre+'Hint').hidden=true;
   const W=box.clientWidth,pw=pop.offsetWidth,cx=parseFloat(b.style.left),l=Math.max(0,Math.min(W-pw,cx-pw/2));pop.style.left=l+'px';pop.style.setProperty('--cx',(cx-l)+'px');box.style.minHeight=Math.max(400,pop.offsetTop+pop.offsetHeight+16)+'px'}
- function layout(){const fr=T();if(!fr||!L.length)return;const W=fr.clientWidth,pad=14,g=22;if(!W)return;
+ function layout(){const fr=T();if(!fr||!L.length)return;const W=fr.clientWidth,pad=14,g=26;if(!W)return;
   const y0=Math.min(...L.map(h=>h.y)),y1=Math.max(...L.map(h=>h.y)),span=Math.max(1,y1-y0),X=y=>pad+(y-y0)/span*(W-2*pad);
   [0,1].forEach(lane=>{const idx=L.map((h,i)=>i).filter(i=>i%2===lane),xs=idx.map(i=>X(L[i].y));
    for(let k=1;k<xs.length;k++)xs[k]=Math.max(xs[k],xs[k-1]+g);
@@ -1103,11 +1111,15 @@ const fmt=d=>iso(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:
 function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
  const tr=$(`#${box}Track`),list=$(`#${box}List`),X=y=>(y-y0)/(y1-y0)*96+2,open=i=>{if(FILMS[OE[i][0]])location.hash='f-'+slug(OE[i][0])};
  let th='';for(let y=y0;y<=y1;y++)th+=`<div class="yl" style="left:${X(y)}%"></div><div class="yr" style="left:${X(y)}%">${y}</div>`;
- /* Deux sorties rapprochées d'une même ligne sont décalées en hauteur quand la ligne a plusieurs hauteurs */
- const last=lanes.map(l=>l[1].map(()=>-99));
- idx.forEach((i,k)=>{const d=iso(OE[i][1]),x=X(d.getFullYear()+d.getMonth()/12+d.getDate()/365),l=lane(i);let r=last[l].findIndex(v=>x-v>=1.9);if(r<0)r=last[l].indexOf(Math.min(...last[l]));last[l][r]=x;
-  th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="left:${x}%;top:${lanes[l][1][r]}px;background:${color(i)};animation-delay:${k*25}ms"></button>`});
- tr.innerHTML=th+lanes.map(([n,t])=>`<span class="small" style="position:absolute;left:0;top:${t[0]-16}px">${n}</span>`).join('');
+ /* Les points ne se touchent jamais : deux sorties rapprochées d'une ligne sont placées à des hauteurs différentes.
+    ECART est leur distance minimale en % de la frise, soit 26 px à sa largeur minimale de 1100 px */
+ const ECART=26/11,last=lanes.map(()=>[]);
+ const dots=idx.map((i,k)=>{const d=iso(OE[i][1]);return{i,k,x:X(d.getFullYear()+d.getMonth()/12+d.getDate()/365),l:lane(i)}});
+ [...dots].sort((a,b)=>a.x-b.x).forEach(p=>{const l=last[p.l];let r=l.findIndex(v=>p.x-v>=ECART);if(r<0)r=l.length;l[r]=p.x;p.r=r});
+ let y=18;const top=last.map(l=>{const t=y;y+=Math.max(1,l.length)*28+18;return t});
+ dots.forEach(({i,k,x,l,r})=>th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="left:${x}%;top:${top[l]+r*28}px;background:${color(i)};animation-delay:${k*25}ms"></button>`);
+ tr.style.height=y+36+'px';
+ tr.innerHTML=th+lanes.map((n,l)=>`<span class="small" style="position:absolute;left:0;top:${top[l]-18}px">${n}</span>`).join('');
  const info=i=>{$(`#${box}Info`).innerHTML=detail(i);tr.querySelectorAll('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
  const row=(i,n,sub,extra)=>{const [t,c]=tag(i);return `<button type="button" class="ml${FILMS[OE[i][0]]?' fm':''}" data-i="${i}"><span class="n">${n}</span><span><b>${esc(OE[i][0])}</b>${sub?` <span class="small">· ${sub}</span>`:''}${extra?`<br><span class="small">${extra}</span>`:''}</span><span class="tag" style="background:${c};color:#fff">${esc(t)}</span></button>`};
  let ord='r',tm=null;
@@ -1123,7 +1135,7 @@ function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first
  return info}
 const fiche=(m,quoi)=>FILMS[m[0]]?`<p><a href="#f-${slug(m[0])}">Ouvrir la fiche ${quoi} : synopsis, chronologie, relations →</a></p>`:'';
 const sortie=m=>(iso(m[1])>today?'Prévu le ':'Sorti le ')+fmt(m[1]);
-const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),y0:2008,y1:2028,lanes:[['Films',[12]],['Séries',[46]],['Animation',[80]]],lane:i=>'FSA'.indexOf(MCU[i][2]),
+const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),y0:2008,y1:2028,lanes:['Films','Séries','Animation'],lane:i=>'FSA'.indexOf(MCU[i][2]),
  color:i=>PC[MCU[i][3]],tag:i=>['P'+MCU[i][3],PC[MCU[i][3]]],meta:i=>[`${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}`,esc(MCU[i][4]||'')],first:MCU.findIndex(m=>m[0]==='Avengers : Doomsday'),
  detail:i=>{const m=MCU[i],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${sortie(m)}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}${fiche(m,m[2]==='F'?'du film':'détaillée')}`},
  story:()=>[[`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`,CHRONO.map(([t,when])=>[MCU.findIndex(m=>m[0]===t),when])]]});
@@ -1240,7 +1252,7 @@ fdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(fdlg,fHome())});
 const hfAll=[...HF].sort(byDate),hgKeys=Object.keys(HGR).filter(k=>horsOf(k).length);
 const hSpan=l=>{const a=OE[l[0]][1].slice(0,4),b=OE[l[l.length-1]][1].slice(0,4);return a===b?a:a+'–'+b};
 $('#hfPhases').innerHTML=hgKeys.map(k=>{const [nom,studio,col]=HGR[k],l=horsOf(k);return `<a class="ph" href="#x-franchise-${k}" style="background:${col}"><b>${esc(nom)}</b>${esc(studio)} · ${hSpan(l)}<br>${l.length} films</a>`}).join('');
-const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:[['Fox',[16,36]],['Sony',[72,92]],['Animation',[128]]],
+const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:['Fox','Sony','Animation'],
  lane:i=>OE[i][2]==='A'?2:HGR[OE[i][3]][1]==='Fox'?0:1,color:i=>HGR[OE[i][3]][2],tag:i=>[HGR[OE[i][3]][3],HGR[OE[i][3]][2]],
  meta:i=>[`${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}`],first:hfAll[hfAll.length-1],
  detail:i=>{const m=OE[i],f=FILMS[m[0]],[nom,studio,col]=HGR[m[3]],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${f[6]?bh(f[6]):''} ${fut&&!f[6]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(studio)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'du film')}`},
@@ -1257,14 +1269,15 @@ const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|l
 /* Portrait distant (champ "i") posé sur l'icône, qui reste visible si l'image ne charge pas */
 const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span>`:hex(c);
 const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
-let shown=60,FL=[];
+const parPage=()=>matchMedia('(max-width:639px)').matches?20:60;
+let shown=parPage(),FL=[];
 const uName=u=>/^\d/.test(u)?'Terre-'+u:(VERSES.find(v=>v.id===u)?.n||u);
 function filt(){const q=$('#q').value.trim().toLowerCase(),t=$('#fT').value,g=$('#fG').value,u=$('#fU').value,d=$('#fD').value,s=$('#fS').value;
  FL=CH.filter(c=>(!t||c.t===t)&&(!g||c.g.includes(g))&&(!u||c.u===u)&&(!d||Math.floor(c.y/10)*10==d)&&(!q||(c.n+' '+c.r+' '+c.p+' '+c.o+' '+c.c).toLowerCase().includes(q)));
  FL.sort(s==='y'?(a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'):(a,b)=>a.n.localeCompare(b.n,'fr'));drawC()}
 function drawC(){$('#cCount').textContent=`${FL.length} fiche${FL.length>1?'s':''} sur ${CH.length}`;$('#cGrid').innerHTML=FL.slice(0,shown).map(c=>`<button class="pc" data-s="${c.s}">${emb(c)}<span><b>${esc(c.n)}</b><span>${TN[c.t]} · ${c.y} · ${esc(uName(c.u))}</span></span></button>`).join('');$('#more').hidden=FL.length<=shown}
-['q','fT','fG','fU','fD','fS'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;filt()}));
-$('#more').onclick=()=>{shown+=60;drawC()};
+['q','fT','fG','fU','fD','fS'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=parPage();filt()}));
+$('#more').onclick=()=>{shown+=parPage();drawC()};
 $('#cGrid').onclick=e=>{const b=e.target.closest('.pc');if(b)location.hash='p-'+b.dataset.s};
 const dlg=$('#dlg');
 const scrF=t=>{if(!t)return 'Pas encore adapté en live ou non renseigné';t=t.replace('What If...?','What If…?');const k=Object.keys(FILMS).filter(n=>t===n||t.startsWith(n+' (')&&(!HORS.some(x=>x[0]===n)||/^ \((Sony|Fox)/.test(t.slice(n.length)))).sort((a,b)=>b.length-a.length)[0];return k?`<a href="#f-${slug(k)}">${esc(k)}</a>${esc(t.slice(k.length))}`:esc(t)};
@@ -1385,7 +1398,7 @@ function route(e){const h=location.hash.slice(1),wasReturning=returning;returnin
   /* En revenant d'une fiche, la page est laissée là où elle était */
   if(wasReturning)return;
   if(h.startsWith('u-')){selectVerse(h.slice(2),true);const t=$('#vSel');t.tabIndex=-1;t.focus({preventScroll:true})}
-  else if(h.startsWith('g-'))document.getElementById(h)?.focus()}}
+  else if(h.startsWith('g-')){const t=document.getElementById(h);if(t){montrer(t);t.focus()}}}}
 addEventListener('hashchange',route);
 [dlg,fdlg,xdlg,rdlg,$('#ddlg'),$('#sdlg')].forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]'))document.title='Univers Marvel'}));
 
@@ -1415,7 +1428,7 @@ function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
  gsv.call(d3.zoom().scaleExtent([.4,4]).on('zoom',e=>zg.attr('transform',e.transform)));
  const tick=()=>{nodes.forEach(d=>{const m=d.team?70:12;d.x=Math.max(m,Math.min(W-m,d.x));d.y=Math.max(d.team?40:20,Math.min(H-(d.team?30:12),d.y))});lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('transform',d=>`translate(${d.x},${d.y})`)};
  if(RM){sim.stop();for(let i=0;i<300;i++)sim.tick();tick()}else sim.on('tick',tick);
- selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile')document.getElementById('t-'+k)?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})};
+ selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile'){const t=document.getElementById('t-'+k);if(t)montrer(t);t?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}};
  $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
 
 /* ---------- GRAPHIQUES ---------- */

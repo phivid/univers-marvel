@@ -16,7 +16,10 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 /* Petit serveur de fichiers, sur un port libre */
 export async function servir() {
+  let fige = false;
   const serveur = createServer(async (req, res) => {
+    /* Réseau qui ne répond plus : la demande reste en attente */
+    if (fige) return;
     let chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (chemin.endsWith('/')) chemin += 'index.html';
     const fichier = join(RACINE, chemin);
@@ -33,6 +36,7 @@ export async function servir() {
   await new Promise(ok => serveur.listen(0, '127.0.0.1', ok));
   return {
     url: `http://127.0.0.1:${serveur.address().port}/`,
+    figer: () => { fige = true; },
     arreter: () => new Promise(ok => { serveur.close(ok); serveur.closeAllConnections(); })
   };
 }

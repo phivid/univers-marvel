@@ -79,6 +79,10 @@ btn.addEventListener('click',open);
 dlg.querySelector('.xbtn').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close()});
+/* Raccourci « Rechercher » de l'application installée : ./#rechercher ouvre la recherche, puis l'adresse est nettoyée */
+const raccourci=()=>{if(location.hash!=='#rechercher')return;history.replaceState(null,'',location.pathname+location.search);open()};
+addEventListener('hashchange',raccourci);
+raccourci();
 q.addEventListener('input',()=>{full.clear();render();mark(0);list.scrollTop=0});
 q.addEventListener('keydown',e=>{
  if(e.isComposing)return;

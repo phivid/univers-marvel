@@ -13,7 +13,9 @@ let navigateur, site;
 
 before(async () => {
   site = await servir();
-  navigateur = await chromium.launch({executablePath: process.env.CHROMIUM || undefined});
+  /* Marvel et Wikimedia sont rendus introuvables : même une demande qui échapperait à l'interception n'y arrive pas */
+  navigateur = await chromium.launch({executablePath: process.env.CHROMIUM || undefined,
+    args: ['--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND']});
 });
 after(async () => {
   await navigateur?.close();
@@ -22,7 +24,7 @@ after(async () => {
 
 async function ouvrir({largeur = 1280, serviceWorker = false, url = site.url, theme = 'light', reducedMotion = 'no-preference'} = {}) {
   const contexte = await navigateur.newContext({viewport: {width: largeur, height: 800}, colorScheme: theme, reducedMotion, serviceWorkers: serviceWorker ? 'allow' : 'block'});
-  await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', body: PIXEL}));
+  await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PIXEL}));
   const page = await contexte.newPage();
   /* L'index de la recherche globale est gardé pour être contrôlé */
   await page.addInitScript(() => document.addEventListener('um:index', e => { window.__index = e.detail; }));
@@ -54,7 +56,7 @@ for (const largeur of [1280, 360]) {
   test(`la page se charge sans erreur en ${largeur} px`, async () => {
     const {contexte, page, erreurs, tiers} = await ouvrir({largeur});
     const e = await etat(page);
-    assert.equal(e.cartes, 60);
+    assert.equal(e.cartes, largeur < 640 ? 20 : 60);
     assert.equal(e.d3, 'object');
     assert.ok(e.polices > 0, 'aucune police chargée');
     assert.ok(e.deborde <= 0, `la page déborde de ${e.deborde} px`);
@@ -425,7 +427,109 @@ describe('accessibilité', () => {
   });
 });
 
+test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  const visibles = id => page.locator(`#${id}>*:visible`).count();
+  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['glGrid', 8], ['bhList', 8]]) {
+    assert.equal(await visibles(id), debut, id);
+    const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
+    await bouton.click();
+    assert.equal(await bouton.getAttribute('aria-expanded'), 'true');
+    assert.equal(await visibles(id), await page.locator(`#${id}>*`).count(), id);
+    await bouton.click();
+    assert.equal(await visibles(id), debut, id);
+  }
+  assert.equal(await page.locator('.deplier[aria-controls="tGrid"]').innerText(), `Voir les ${await page.locator('#tGrid>*').count()} équipes`);
+  await page.locator('#more').click();
+  assert.equal(await page.locator('#cGrid .pc').count(), 40);
+  /* Un lien vers un terme caché ouvre le glossaire et l'atteint */
+  const cache = await page.locator('#glGrid>*').last().getAttribute('id');
+  await page.evaluate(id => { location.hash = id; }, cache);
+  await page.waitForFunction(id => document.activeElement.id === id, cache);
+  assert.ok(await page.locator('#' + cache).isVisible());
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('sur grand écran, les listes sont entières', async () => {
+  const {contexte, page} = await ouvrir();
+  assert.equal(await page.locator('.deplier:visible').count(), 0);
+  for (const id of ['tGrid', 'mcuList', 'hfList', 'glGrid', 'bhList'])
+    assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
+  await contexte.close();
+});
+
+test('les points des frises sont assez espacés pour être visés au doigt', async () => {
+  const {contexte, page} = await ouvrir({largeur: 360});
+  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
+    const proches = await page.locator(`#${id} ${points}`).evaluateAll(l => {
+      const c = l.map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+      return c.flatMap((a, i) => c.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(d => d < 24).length;
+    });
+    assert.equal(proches, 0, id);
+  }
+  await contexte.close();
+});
+
+test('les raccourcis de l’application installée mènent au bon endroit', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  for (const {url} of json('manifest.webmanifest').shortcuts) {
+    await page.goto('about:blank');
+    await page.goto(new URL(url, site.url).href);
+    await pret(page);
+    if (url.endsWith('#rechercher')) {
+      await page.waitForSelector('#rech[open]');
+      assert.equal(new URL(page.url()).hash, '');
+    } else {
+      const id = url.split('#')[1];
+      await page.waitForFunction(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < 100 && r.bottom > 400; }, id);
+    }
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 describe('hors-ligne', () => {
+  test('quand le réseau ne répond plus, la copie locale s’ouvre sans attendre', async t => {
+    const lent = await servir();
+    /* Fermé même si le test échoue, sinon il bloque la suite */
+    t.after(() => lent.arreter());
+    const {contexte, page} = await ouvrir({serviceWorker: true, url: lent.url});
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await pret(page);
+    lent.figer();
+    const debut = Date.now();
+    await page.reload({timeout: 20_000});
+    await page.waitForFunction(() => document.querySelectorAll('#cGrid .pc').length > 0, null, {timeout: 20_000});
+    const duree = Date.now() - debut;
+    assert.ok(duree < 10_000, `${duree} ms pour ouvrir la copie locale`);
+    await contexte.close();
+  });
+
+  test('les portraits déjà vus restent disponibles sans réseau', async t => {
+    const propre = await servir();
+    /* Fermé même si le test échoue, sinon il bloque la suite */
+    t.after(() => propre.arreter());
+    const {contexte, page} = await ouvrir({serviceWorker: true, url: propre.url});
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await pret(page);
+    const portrait = page.locator('#cGrid .pc .pt-img').first();
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => caches.open('um-portraits').then(c => c.keys()).then(k => k.length > 0));
+    /* Une réponse « opaque » compterait plusieurs Mo dans le quota de stockage */
+    assert.equal(await page.evaluate(() => caches.open('um-portraits').then(async c => (await c.match((await c.keys())[0])).type)), 'cors');
+    await contexte.unroute(IMAGES);
+    await propre.arreter();
+    await contexte.setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelectorAll('#cGrid .pc').length > 0);
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForSelector('#cGrid .pc .pt-img.ok');
+    await contexte.close();
+  });
+
   test('l’application fonctionne sans réseau après une seule visite', async () => {
     const propre = await servir();
     const {contexte, page, erreurs} = await ouvrir({serviceWorker: true, url: propre.url});

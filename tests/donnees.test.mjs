@@ -122,6 +122,21 @@ test('la liste hors-ligne de sw.js contient tout ce que l’application charge',
   assert.deepEqual(liste.filter(f => f !== './' && !existsSync(join(RACINE, f))), [], 'fichiers de FILES introuvables');
 });
 
+test('les raccourcis et les captures du manifeste existent aux tailles annoncées', () => {
+  const manifeste = json('manifest.webmanifest');
+  /* Largeur et hauteur lues dans le fichier : en-tête PNG, ou segment « début d'image » d'un JPEG */
+  const taille = f => {
+    const o = readFileSync(join(RACINE, f));
+    if (o.readUInt32BE(0) === 0x89504e47) return `${o.readUInt32BE(16)}x${o.readUInt32BE(20)}`;
+    for (let i = 2; i < o.length; i += 2 + o.readUInt16BE(i + 2))
+      if (o[i + 1] >= 0xc0 && o[i + 1] <= 0xc2) return `${o.readUInt16BE(i + 7)}x${o.readUInt16BE(i + 5)}`;
+  };
+  assert.equal(manifeste.shortcuts.length, 3);
+  const images = [...manifeste.shortcuts.flatMap(r => r.icons), ...manifeste.screenshots];
+  for (const i of images) assert.equal(taille(i.src), i.sizes, i.src);
+  for (const forme of ['narrow', 'wide']) assert.ok(manifeste.screenshots.some(c => c.form_factor === forme), forme);
+});
+
 test('d3 est la version 7.8.5 non modifiée', () => {
   const empreinte = createHash('sha512').update(readFileSync(join(RACINE, 'vendor/d3.min.js'))).digest('base64');
   assert.equal(empreinte, 'M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==');

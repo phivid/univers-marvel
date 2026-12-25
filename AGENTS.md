@@ -21,6 +21,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `sw.js` | Hors-ligne. |
+| `manifest.webmanifest`, `icons/`, `captures/` | Installation : icônes, raccourcis et captures d'écran. |
 | `chars.json` | Personnages, un par ligne. |
 | `bios.json` | Biographies détaillées, indexées par nom de personnage. |
 | `fiches.json` | Textes des autres fiches, classés par section. |
@@ -41,6 +42,9 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Toute nouvelle fiche passe par `stepBack()` pour « cancel » et `quit()` pour la fermeture ; `stay()` ferme sans revenir en arrière quand on reste sur la page pour y faire autre chose. Sans l'API Navigation, fermer remplace seulement l'adresse.
 - Diagramme des relations sous 640 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
 - Aucune animation sans fin hors de l'écran ou derrière une fiche : les boucles JavaScript testent `inView()` et s'inscrivent dans `wakers` ; les animations CSS s'arrêtent sous la classe `fige`, posée sur les seules sections animées (la poser sur toute la page ralentit l'ouverture des fiches).
+- Sous 640 px, les longues listes n'affichent que leur début : classe `plie` avec `p6`, `p8` ou `p12`, et un bouton `.deplier` juste après. Toute nouvelle longue liste fait de même ; un lien qui vise un de ses éléments passe par `montrer()`. La liste des personnages avance par 20 (60 sur grand écran).
+- Frises : deux points ne sont jamais à moins de 24 px l'un de l'autre (critère WCAG 2.5.8). Celles du MCU et de Sony & Fox ajoutent une hauteur quand il le faut.
+- Raccourcis de l'application installée : `./#rechercher` ouvre la recherche, `./#personnages` et `./#mcu` les sections. Les captures du manifeste sont prises sans les portraits (initiales) : ne pas mettre d'images de Marvel ou de Wikimedia dans le dépôt.
 
 ## Contenu
 
@@ -102,7 +106,8 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 
 - Tout fichier nécessaire à l'application doit figurer dans `FILES` de `sw.js`, sinon l'installation hors-ligne est incomplète.
 - Quand cette liste change, incrémenter le nom du cache (`um-v2`, `um-v3`, …).
-- Stratégie : réseau d'abord, cache en secours. Les portraits distants ne sont pas mis en cache.
+- Stratégie : réseau d'abord, cache en secours. Si la page ne répond pas en 3 secondes, la copie locale s'ouvre, avec tous ses fichiers (pour rester d'une même version), et le réseau la met à jour pour la fois suivante.
+- Les portraits vus sont gardés dans le cache `um-portraits`, conservé d'une version à l'autre. Ils sont demandés en mode `cors` : une réponse opaque compterait plusieurs Mo dans le quota du navigateur. Ne garder que les hébergeurs qui l'autorisent (les deux actuels le font).
 
 ## Requêtes vers marvel.com
 
@@ -128,12 +133,12 @@ npm test
 - `donnees.test.mjs` : données, politique de sécurité, liste hors-ligne, intégrité de d3.
 - `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens (y compris ceux de la recherche), portraits, blocage d'un script injecté, recherche globale, accessibilité (axe-core sur la page et un échantillon de fiches, clavier, 320 pixels), hors-ligne après une seule visite.
 - Ajouter un test pour toute nouvelle règle ou tout défaut corrigé. Ne pas affaiblir un test pour le faire passer.
-- Les tests ne doivent contacter ni Marvel ni Wikimedia : les portraits sont remplacés par un pixel.
+- Les tests ne doivent contacter ni Marvel ni Wikimedia : les portraits sont remplacés par un pixel, et les deux noms sont rendus introuvables dans le navigateur de test.
 - GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Ils ne bloquent pas la publication : un échec signale un site déjà en ligne.
 - Les dépendances de test restent dans `tests/`, en version exacte. Les actions GitHub sont épinglées par commit.
 
 ## Limites connues (au 25 décembre 2026)
 
-- Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il n'a pas été essayé sur un vrai téléphone.
+- Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 24 des personnages ajoutés avec les films Sony et Fox, et 18 des 31 ajoutés ensuite pour les distributions, n'ont pas de portrait (initiales).
