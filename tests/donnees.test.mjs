@@ -42,6 +42,20 @@ test('bios.json ne contient que des personnages connus', () => {
   assert.deepEqual(Object.keys(json('bios.json')).filter(n => !noms.has(n)), []);
 });
 
+test('distributions complémentaires et fiches de film désignent des fiches existantes', () => {
+  const source = lire('app.js').match(/\nconst FILMS=(\{[\s\S]*?\});\n/)[1];
+  const oeuvres = new Function('return ' + source)();
+  const noms = new Set(persos.map(c => c.n));
+  const inconnus = Object.entries(oeuvres).flatMap(([titre, f]) => (f[7] || []).filter(n => !noms.has(n)).map(n => `${titre} : ${n}`));
+  assert.deepEqual(inconnus, []);
+  const titres = new Set(Object.keys(oeuvres).map(slug));
+  assert.deepEqual(Object.keys(json('fiches.json').film).filter(k => !titres.has(k)), []);
+});
+
+test('aucune première apparition n’est laissée « à vérifier »', () => {
+  assert.deepEqual(persos.filter(c => /à vérifier/i.test(c.a)).map(c => c.n), []);
+});
+
 test('la description de la page annonce le bon nombre de personnages', () => {
   const annonce = html.match(/name="claude:search"[^>]*?(\d+) fiches personnages/)?.[1];
   assert.equal(Number(annonce), persos.length);

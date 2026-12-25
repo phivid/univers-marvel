@@ -66,6 +66,7 @@ test('toutes les fiches s’ouvrent et aucun lien ne mène nulle part', {timeout
   const depart = json('chars.json').map(c => 'p-' + slug(c.n));
   for (const [section, entrees] of Object.entries(fiches)) {
     if (section === 'serie') continue;
+    if (section === 'film') { depart.push(...Object.keys(entrees).map(cle => 'f-' + cle)); continue; }
     for (const cle of Object.keys(entrees)) depart.push(`x-${section === 'typ' ? 'type' : section}-${cle}`);
   }
   const bilan = await page.evaluate(async depart => {

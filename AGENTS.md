@@ -37,10 +37,18 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - Tous les textes de l'application sont en français.
 - La description `claude:search` de `index.html` annonce le nombre de fiches personnages : la mettre à jour quand `chars.json` change.
 - Tout élément affiché doit mener à une fiche détaillée : films, séries, spéciaux et animation, personnages (secondaires compris), équipes, lieux, planètes, univers, dimensions, gemmes, espèces, dates et sections « En chiffres ». Les fiches doivent être complètes, pas seulement un résumé.
-- Fiche d'un film : synopsis, chronologie, diagramme des relations entre personnages, puis diagramme des lieux, univers et dimensions. Les diagrammes montrent les portraits.
+- Fiche d'un film : synopsis sans révélations, récit détaillé « avec révélations » (section `film` de `fiches.json`, quand elle existe), chronologie, diagramme des relations entre personnages, puis diagramme des lieux, univers et dimensions. Les diagrammes montrent les portraits.
+- Le diagramme des relations reste lisible jusqu'à 16 personnages environ. Au-delà, placer les autres dans la liste « Aussi à l'écran » (8ᵉ élément de l'entrée `FILMS`), avec des noms qui ont une fiche.
 - Chaque personnage a un portrait (`i`) ; à défaut, ses initiales s'affichent.
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
-- Ne rien inventer. Les textes actuels ont été rédigés de mémoire et n'ont pas été vérifiés : signaler ce qui est incertain.
+- Ne rien inventer : signaler ce qui est incertain.
+
+## Vérification des faits
+
+- Sources : Wikipédia en anglais (œuvres, sagas, personnages) et Marvel Database sur Fandom (numéros de comics). Les interroger par leur API, par lots et avec des pauses.
+- L'année d'une première apparition est celle de la date de couverture du numéro, pas de la mise en vente.
+- Résumer avec ses propres mots : ne pas recopier ni traduire les paragraphes d'une source.
+- Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
 
 ## Sécurité
 
@@ -88,5 +96,5 @@ npm test
 ## Limites connues (au 24 décembre 2026)
 
 - Tests faits avec Chromium seulement.
-- Les fiches de « Spider-Man : Brand New Day » et « Avengers : Doomsday » ne racontent pas l'intrigue et datent d'avant leur sortie.
+- Une trentaine de noms cités dans des distributions de films n'ont pas de fiche (Okoye, M'Baku, Killmonger…).
 - Beaucoup de biographies détaillées sont courtes, et des personnages cités dans les relations n'ont pas de fiche.
