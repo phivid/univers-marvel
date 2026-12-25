@@ -206,10 +206,33 @@ describe('recherche globale', () => {
   });
 });
 
+test('films Sony et Fox : section, fiches de personnage et liens', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  assert.equal(await page.locator('#hfGrid article').count(), 8);
+  assert.ok(await page.locator('#hfGrid a[href^="#f-"]').count() >= 34);
+  await page.locator('#hfGrid a[href="#f-deadpool"]').click();
+  await page.waitForSelector('#fdlg[open] h4');
+  assert.match(await page.locator('#fdlg .mh span').innerText(), /X-Men et Deadpool · Fox/);
+  assert.equal(await page.locator('#fdC a[href^="https://www.marvel.com"]').count(), 0);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => location.hash), '#sony-fox');
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
+  await fiche('p-wolverine');
+  assert.ok(await page.locator('#dlgC a[href="#f-logan"]').count() > 0);
+  /* Une série Netflix ne doit pas renvoyer au film Fox du même titre */
+  await fiche('p-elektra');
+  const ecran = await page.locator('#dlgC h4:text-is("À l\'écran") + p').innerHTML();
+  assert.match(ecran, /<a href="#f-daredevil">Daredevil<\/a> \(Fox, 2003\) ; Daredevil \(Netflix/);
+  await fiche('x-annee-2002');
+  assert.ok(await page.locator('#xdlg a[href="#f-spider-man"]').count() > 0);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {

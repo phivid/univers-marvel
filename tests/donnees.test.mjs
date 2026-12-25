@@ -52,6 +52,33 @@ test('distributions complémentaires et fiches de film désignent des fiches exi
   assert.deepEqual(Object.keys(json('fiches.json').film).filter(k => !titres.has(k)), []);
 });
 
+test('films Sony et Fox : chacun a sa série, sa fiche, ses lieux et une distribution complète', () => {
+  const app = lire('app.js');
+  const table = (re, quoi) => new Function('return ' + (app.match(re)?.[1] ?? assert.fail(`table ${quoi} introuvable`)))();
+  const oeuvres = table(/\nconst FILMS=(\{[\s\S]*?\});\n/, 'FILMS'), lieux = table(/\nconst FPL=(\{[\s\S]*?\});\n/, 'FPL');
+  const hors = table(/\nconst HORS=(\[[\s\S]*?\]);\n/, 'HORS'), series = table(/\nconst HGR=(\{[\s\S]*?\});\n/, 'HGR');
+  const mcu = table(/\nconst MCU=(\[[\s\S]*?\]);\n/, 'MCU'), textes = json('fiches.json').film;
+  const noms = new Set(persos.map(c => c.n)), adresses = new Set(mcu.map(m => slug(m[0]))), erreurs = [];
+  for (const [titre, date, format, serie] of hors) {
+    const faux = m => erreurs.push(`${titre} : ${m}`), f = oeuvres[titre];
+    if (adresses.has(slug(titre))) faux('adresse déjà prise');
+    adresses.add(slug(titre));
+    if (!series[serie]) faux(`série ${serie}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !['F', 'A'].includes(format)) faux('date ou format');
+    if (!lieux[titre]?.length) faux('pas de lieux');
+    if (!f) { faux('pas de fiche dans FILMS'); continue; }
+    if (f[3].length > 16) faux(`${f[3].length} personnages dans le diagramme`);
+    for (const n of [...f[3], ...(f[7] || [])]) if (!noms.has(n)) faux(`${n} sans fiche`);
+    for (const r of f[4].split(' ').filter(Boolean)) {
+      const m = r.match(/^(\d+)-(\d+)[AEFLM]$/);
+      if (!m || +m[1] >= f[3].length || +m[2] >= f[3].length) faux(`relation ${r}`);
+    }
+    if (date < '2026-12-25' && !textes[slug(titre)]) faux('pas de récit dans fiches.json');
+  }
+  assert.ok(hors.length >= 34);
+  assert.deepEqual(erreurs, []);
+});
+
 test('aucune première apparition n’est laissée « à vérifier »', () => {
   assert.deepEqual(persos.filter(c => /à vérifier/i.test(c.a)).map(c => c.n), []);
 });

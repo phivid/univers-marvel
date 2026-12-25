@@ -17,7 +17,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Structure, styles, politique de sécurité. Aucun script en ligne. |
-| `app.js` | Code principal, tables des œuvres (`MCU`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
+| `app.js` | Code principal, tables des œuvres (`MCU`, `HORS`, `HGR`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
 | `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `sw.js` | Hors-ligne. |
@@ -44,6 +44,14 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
 
+## Films hors MCU
+
+- Section « Sony & Fox » (`#sony-fox`) : les longs métrages Marvel de Sony et de la Fox, sans les séries. Non couverts : Blade (New Line), les Punisher et Hulk (2003, Universal).
+- `HORS` : `[titre, date de sortie américaine, format F ou A, série]` ; `HGR` : nom, studio et couleur de chaque série ; `HSTORY` : ordre de l'histoire quand il diffère de l'ordre de sortie. La fiche (`FILMS`), les lieux (`FPL`) et le récit (`fiches.json`, section `film`) utilisent le même titre qu'une œuvre du MCU.
+- `OE` réunit `MCU` puis `HORS` : les indices du MCU ne changent pas. Tout ce qui ouvre ou relie une fiche passe par `OE` ; la frise, la liste, les phases et les chiffres « MCU » restent sur `MCU`.
+- Un titre doit donner une adresse `#f-` unique, MCU compris.
+- Dans le champ `m` d'un personnage, écrire `Titre (Sony, année)` ou `Titre (Fox, année)` : c'est ce qui crée le lien (« Daredevil (Netflix, …) » ne doit pas mener au film de la Fox).
+
 ## Recherche globale
 
 - Bouton « Rechercher » de l'en-tête, ou Ctrl+K (Cmd+K). Pas de raccourci à une seule touche : la règle WCAG 2.1.4 l'interdit sans réglage pour le désactiver.
@@ -65,6 +73,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - L'année d'une première apparition est celle de la date de couverture du numéro, pas de la mise en vente.
 - Résumer avec ses propres mots : ne pas recopier ni traduire les paragraphes d'une source.
 - Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
+- Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
 
 ## Sécurité
 
@@ -109,8 +118,9 @@ npm test
 - GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Ils ne bloquent pas la publication : un échec signale un site déjà en ligne.
 - Les dépendances de test restent dans `tests/`, en version exacte. Les actions GitHub sont épinglées par commit.
 
-## Limites connues (au 24 décembre 2026)
+## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement.
 - Une trentaine de noms cités dans des distributions de films n'ont pas de fiche (Okoye, M'Baku, Killmonger…).
 - Beaucoup de biographies détaillées sont courtes, et des personnages cités dans les relations n'ont pas de fiche.
+- 24 des personnages ajoutés avec les films Sony et Fox n'ont pas de portrait (initiales).
