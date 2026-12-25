@@ -93,6 +93,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
 - Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
 - Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
+- Vérifié de même pour Vulcan, Umar, le Roi d'Ombre, Stryfe et les Sentinelles : première apparition et créateurs (Wikipédia et Marvel Database) ; biographies résumées à partir de ces articles, complétées de mémoire.
 
 ## Sécurité
 
