@@ -312,7 +312,7 @@ const MCU=[
 ["WandaVision","2021-01-15","S",4],["Falcon et le Soldat de l'Hiver","2021-03-19","S",4],["Loki","2021-06-09","S",4],["Black Widow","2021-07-09","F",4],["What If…?","2021-08-11","A",4],["Shang-Chi et la Légende des Dix Anneaux","2021-09-03","F",4],["Les Éternels","2021-11-05","F",4],["Hawkeye","2021-11-24","S",4],["Spider-Man : No Way Home","2021-12-17","F",4],["Moon Knight","2022-03-30","S",4],["Doctor Strange in the Multiverse of Madness","2022-05-06","F",4],["Ms. Marvel","2022-06-08","S",4],["Thor : Love and Thunder","2022-07-08","F",4],["I Am Groot","2022-08-10","A",4],["She-Hulk : Avocate","2022-08-18","S",4],["Werewolf by Night","2022-10-07","S",4,"Spécial Halloween en noir et blanc."],["Black Panther : Wakanda Forever","2022-11-11","F",4],["Les Gardiens de la Galaxie : Joyeuses Fêtes","2022-11-25","S",4,"Spécial de Noël."],
 ["Ant-Man et la Guêpe : Quantumania","2023-02-17","F",5],["Les Gardiens de la Galaxie Vol. 3","2023-05-05","F",5],["Secret Invasion","2023-06-21","S",5],["Loki, saison 2","2023-10-05","S",5],["The Marvels","2023-11-10","F",5],["What If…?, saison 2","2023-12-22","A",5],["Echo","2024-01-09","S",5,"Public averti (TV-MA aux États-Unis)."],["X-Men '97","2024-03-20","A",5,"Marvel Animation, hors continuité du MCU."],["Deadpool & Wolverine","2024-07-26","F",5,"Public averti (classé R aux États-Unis)."],["Agatha All Along","2024-09-18","S",5],["What If…?, saison 3","2024-12-22","A",5],["Your Friendly Neighborhood Spider-Man","2025-01-29","A",5,"Animation hors continuité principale."],["Captain America : Brave New World","2025-02-14","F",5],["Daredevil: Born Again","2025-03-04","S",5,"Public averti (TV-MA aux États-Unis)."],["Thunderbolts*","2025-05-02","F",5],["Ironheart","2025-06-24","S",5],
 ["Les 4 Fantastiques : Premiers pas","2025-07-25","F",6],["Eyes of Wakanda","2025-08-01","A",6,"","Rattachement de phase non confirmé ici."],["Marvel Zombies","2025-09-24","A",6,"Public averti : première série d'animation Marvel classée TV-MA.","Rattachement de phase non confirmé ici."],["Wonder Man","2026-01-27","S",6],["Daredevil: Born Again, saison 2","2026-03-24","S",6,"Public averti (TV-MA aux États-Unis)."],["The Punisher : One Last Kill","2026-05-12","S",6,"Spécial d'environ une heure. Contenu très violent : vérifiez la classification."],["X-Men '97, saison 2","2026-07-01","A",6,"Marvel Animation, hors continuité du MCU."],["Spider-Man : Brand New Day","2026-07-31","F",6,"Démarrage record en Amérique du Nord à sa sortie (360 M$), battu en décembre par Avengers : Doomsday."],["VisionQuest","2026-10-13","S",6,"Diffusée le 14 octobre en France."],["Avengers : Doomsday","2026-12-18","F",6,"Sorti le 18 décembre : la fiche dévoile toute l'intrigue."],["Avengers : Secret Wars","2027-12-17","F",6,"","À venir : clôture prévue de la Multiverse Saga."]];
-const CHRONO=[["Captain America : First Avenger","1942–1945"],["Captain Marvel","1995"],["Iron Man",""],["Iron Man 2",""],["L'Incroyable Hulk",""],["Thor",""],["Avengers","2012"],["Iron Man 3",""],["Thor : Le Monde des ténèbres",""],["Captain America : Le Soldat de l'Hiver",""],["Les Gardiens de la Galaxie",""],["Les Gardiens de la Galaxie Vol. 2",""],["Avengers : L'Ère d'Ultron",""],["Ant-Man",""],["Captain America : Civil War",""],["Black Widow",""],["Black Panther",""],["Spider-Man : Homecoming",""],["Doctor Strange",""],["Thor : Ragnarok",""],["Ant-Man et la Guêpe",""],["Avengers : Infinity War","2018"],["Avengers : Endgame","2023"],["Spider-Man : Far From Home","2024"]];
+const CHRONO=[["Captain America : First Avenger","1942–1945"],["Captain Marvel","1995"],["Iron Man",""],["Iron Man 2",""],["L'Incroyable Hulk",""],["Thor",""],["Avengers","2012"],["Thor : Le Monde des ténèbres",""],["Iron Man 3",""],["Captain America : Le Soldat de l'Hiver",""],["Les Gardiens de la Galaxie",""],["Les Gardiens de la Galaxie Vol. 2",""],["Avengers : L'Ère d'Ultron",""],["Ant-Man",""],["Captain America : Civil War",""],["Black Widow",""],["Black Panther",""],["Spider-Man : Homecoming",""],["Doctor Strange",""],["Thor : Ragnarok",""],["Ant-Man et la Guêpe",""],["Avengers : Infinity War","2018"],["Avengers : Endgame","2023"],["Spider-Man : Far From Home","2024"]];
 /* Lieux par film : [univers, {T Terre, E Espace, R Neuf Royaumes, D dimensions et plans}], lieux séparés par ";" */
 const FPL={
 "Iron Man":[["199999",{T:"Afghanistan;Malibu;Stark Industries"}]],
@@ -1139,6 +1139,67 @@ const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),y0:2008,y1:2028,lan
  color:i=>PC[MCU[i][3]],tag:i=>['P'+MCU[i][3],PC[MCU[i][3]]],meta:i=>[`${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}`,esc(MCU[i][4]||'')],first:MCU.findIndex(m=>m[0]==='Avengers : Doomsday'),
  detail:i=>{const m=MCU[i],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${sortie(m)}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}${fiche(m,m[2]==='F'?'du film':'détaillée')}`},
  story:()=>[[`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`,CHRONO.map(([t,when])=>[MCU.findIndex(m=>m[0]===t),when])]]});
+/* Ordre de l'histoire du MCU publié par marvel.com (« MCU Complete Timeline », article mis à jour le 22 octobre 2026) */
+const MSTORY=["Eyes of Wakanda","Captain America : First Avenger","Captain Marvel","Iron Man","Iron Man 2","L'Incroyable Hulk","Thor","Avengers","Thor : Le Monde des ténèbres","Iron Man 3","Captain America : Le Soldat de l'Hiver","Les Gardiens de la Galaxie","Les Gardiens de la Galaxie Vol. 2","I Am Groot","Avengers : L'Ère d'Ultron","Ant-Man","Captain America : Civil War","Black Widow","Black Panther","Spider-Man : Homecoming","Doctor Strange","Thor : Ragnarok","Ant-Man et la Guêpe","Avengers : Infinity War","Avengers : Endgame","Loki","What If…?","Marvel Zombies","WandaVision","Shang-Chi et la Légende des Dix Anneaux","Falcon et le Soldat de l'Hiver","Spider-Man : Far From Home","Les Éternels","Spider-Man : No Way Home","Doctor Strange in the Multiverse of Madness","Hawkeye","Moon Knight","Black Panther : Wakanda Forever","Echo","She-Hulk : Avocate","Ms. Marvel","Thor : Love and Thunder","Ironheart","Werewolf by Night","Les Gardiens de la Galaxie : Joyeuses Fêtes","Ant-Man et la Guêpe : Quantumania","Les Gardiens de la Galaxie Vol. 3","Secret Invasion","The Marvels","Loki, saison 2","What If…?, saison 2","Deadpool & Wolverine","Agatha All Along","What If…?, saison 3","Daredevil: Born Again","Captain America : Brave New World","Thunderbolts*","Les 4 Fantastiques : Premiers pas","Wonder Man","Daredevil: Born Again, saison 2","The Punisher : One Last Kill","VisionQuest"];
+/* ---------- PARCOURS DE VISIONNAGE ---------- */
+/* Toutes les œuvres dans trois ordres : par sortie, selon un parcours conseillé, ou ligne temporelle par ligne temporelle.
+   PARCOURS : avant une œuvre du MCU qui réunit des univers, ce qu'il vaut mieux connaître [à voir], [facultatif] */
+const PARCOURS={
+"Spider-Man : No Way Home":["Les Spider-Man venus d'ailleurs","No Way Home réunit les héros et les ennemis de ces films.",
+ ["Spider-Man","Spider-Man 2","Spider-Man 3","The Amazing Spider-Man","The Amazing Spider-Man : Le Destin d'un héros"],["Venom","Venom : Let There Be Carnage"]],
+"Deadpool & Wolverine":["L'univers de la Fox","Utile pour Deadpool & Wolverine, puis pour Avengers : Doomsday.",
+ ["X-Men","X-Men 2","Deadpool","Logan","Deadpool 2"],["Daredevil","Elektra","Les 4 Fantastiques (2005)","Les 4 Fantastiques et le Surfer d'Argent","X-Men : L'Affrontement final","X-Men Origins: Wolverine","X-Men : Le Commencement","Wolverine : Le Combat de l'Immortel","X-Men : Days of Future Past","X-Men : Apocalypse","X-Men : Dark Phoenix","Les Nouveaux Mutants"]]};
+/* Séries dont des films dépendent : les autres séries et l'animation du MCU sont facultatives */
+const VOIR=["WandaVision","Falcon et le Soldat de l'Hiver","Loki","Loki, saison 2","Hawkeye","Ms. Marvel"];
+/* Lignes temporelles distinctes : [nom, ce qui la relie aux autres, série de HGR ou liste de titres, filtre éventuel] */
+const LIGNES=[
+["X-Men de la Fox · Terre-10005","Rejoint le MCU dans Deadpool & Wolverine et Avengers : Doomsday.","xm"],
+["Spider-Man de Sam Raimi","Rejoint le MCU dans Spider-Man : No Way Home.","sm"],
+["The Amazing Spider-Man","Rejoint le MCU dans Spider-Man : No Way Home.","asm"],
+["Venom et les autres, chez Sony","","ssu"],
+["Spider-Verse","","sv"],
+["Daredevil et Elektra","","dd"],
+["Les 4 Fantastiques de 2005","","ff",t=>t!=="Les 4 Fantastiques (2015)"],
+["Les 4 Fantastiques de 2015","","ff",t=>t==="Les 4 Fantastiques (2015)"],
+["Ghost Rider","","gr"],
+["Les 4 Fantastiques · Terre-828","Rejoint le MCU dans Avengers : Doomsday.",["Les 4 Fantastiques : Premiers pas"]],
+["X-Men '97","Suite animée, hors continuité du MCU.",["X-Men '97","X-Men '97, saison 2"]],
+["Autres réalités animées","Histoires alternatives ou hors continuité.",["What If…?","What If…?, saison 2","What If…?, saison 3","Marvel Zombies","Your Friendly Neighborhood Spider-Man"]]];
+{
+ const box=$('#pvList'),parTitre=new Map(OE.map(m=>[m[0],m]));
+ const aVoir=new Set(Object.values(PARCOURS).flatMap(p=>p[2]));
+ const facult=new Set([...Object.values(PARCOURS).flatMap(p=>p[3]),...MCU.filter(m=>m[2]!=='F'&&!VOIR.includes(m[0])).map(m=>m[0]),
+  ...HORS.map(m=>m[0]).filter(t=>!aVoir.has(t))]);
+ const montre={S:true,A:true,O:true};let ord='s';
+ let vus=new Set();try{vus=new Set(JSON.parse(localStorage.getItem('um-vu'))||[])}catch(e){}
+ const garder=()=>{try{localStorage.setItem('um-vu',JSON.stringify([...vus]))}catch(e){}};
+ const visible=t=>{const k=parTitre.get(t)[2];return (montre.S||k!=='S')&&(montre.A||k!=='A')&&(montre.O||!facult.has(t))};
+ const dates=(a,b)=>parTitre.get(a)[1].localeCompare(parTitre.get(b)[1]);
+ /* Les blocs de chaque ordre : [titre, précision, titres des œuvres] */
+ const blocs={
+  s:()=>[['','',OE.map(m=>m[0]).sort(dates)]],
+  c:()=>{const out=[],places=new Set();let suite=[];
+   const mcu=()=>[out.length?'Retour au MCU':'Le MCU','',suite];
+   for(const [t] of MCU){const p=PARCOURS[t];
+    if(p){const avant=[...p[2],...p[3]].sort(dates);out.push(mcu(),[p[0],'À voir avant '+t+'. '+p[1],avant]);suite=[];avant.forEach(x=>places.add(x))}
+    suite.push(t)}
+   out.push(mcu(),['Quand vous voulez','Sans lien nécessaire avec le reste.',HORS.map(m=>m[0]).filter(t=>!places.has(t)).sort(dates)]);
+   return out},
+  l:()=>{const autres=new Set(LIGNES.flatMap(([,,q])=>Array.isArray(q)?q:[])),principale=MSTORY.filter(t=>!autres.has(t));
+   return [['MCU · Terre-199999','Ordre de l\'histoire publié par marvel.com (mise à jour d\'octobre 2026). Les œuvres que sa liste ne place pas encore suivent, par date de sortie.',
+     [...principale,...MCU.map(m=>m[0]).filter(t=>!autres.has(t)&&!principale.includes(t))]],
+    ...LIGNES.map(([nom,lien,q,garde])=>{if(Array.isArray(q))return [nom,lien,q];
+     const l=HORS.filter(m=>m[3]===q&&(!garde||garde(m[0]))).map(m=>m[0]).sort(dates),o=HSTORY[q];
+     return [nom,[lien,HNOTE[q]].filter(Boolean).join(' '),o?l.sort((a,b)=>o.indexOf(a)-o.indexOf(b)):l]})]}};
+ const ligne=(t,n)=>{const m=parTitre.get(t),s=slug(t),an=ord==='l'&&/\d{4}/.test((FILMS[t]||[])[0]||'')?FILMS[t][0]:'';
+  return `<div class="pv${vus.has(s)?' vu':''}"><input type="checkbox" data-s="${s}" aria-label="Vu : ${esc(t)}"${vus.has(s)?' checked':''}><span class="n">${n}</span><span>${FILMS[t]?`<a href="#f-${s}">${esc(t)}</a>`:`<b>${esc(t)}</b>`} <span class="small">· ${KL[m[2]]} · ${iso(m[1])>today?'prévu le ':''}${fmt(m[1])}${an?' · se déroule en '+esc(an):''}${facult.has(t)?' · facultatif':''}</span></span></div>`};
+ const compte=()=>{const l=OE.map(m=>m[0]).filter(visible),n=l.filter(t=>vus.has(slug(t))).length;$('#pvCompte').textContent=`${n} vu${n>1?'s':''} sur ${l.length}`};
+ const draw=()=>{let n=0;box.innerHTML=blocs[ord]().map(([titre,note,liste])=>{const l=liste.filter(visible);if(!l.length)return '';if(ord==='l')n=0;
+   return (titre?`<h3>${esc(titre)}</h3>`:'')+(note?`<p class="small">${esc(note)}</p>`:'')+l.map(t=>ligne(t,++n)).join('')}).join('');compte()};
+ ['s','c','l'].forEach(o=>{$('#pv'+o.toUpperCase()).onclick=()=>{ord=o;['s','c','l'].forEach(k=>$('#pv'+k.toUpperCase()).setAttribute('aria-pressed',k===o));draw()}});
+ $$('#pvFiltres button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;montre[k]=!montre[k];b.setAttribute('aria-pressed',montre[k]);draw()});
+ box.onchange=e=>{const c=e.target.closest('input[data-s]');if(!c)return;c.checked?vus.add(c.dataset.s):vus.delete(c.dataset.s);c.closest('.pv').classList.toggle('vu',c.checked);garder();compte()};
+ draw()}
 /* ---------- FICHES FILMS ET SÉRIES ---------- */
 const RT={A:['Allié','#4f86ff'],E:['Affrontement','#e62429'],F:['Famille','#2fc4ae'],L:['Amour','#ff5fa2'],M:['Mentor ou maître','#f29a2e']};
 const FL_=MCU.map((m,i)=>i).filter(i=>MCU[i][2]==='F'),fSlug=i=>slug(OE[i][0]);

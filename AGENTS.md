@@ -75,6 +75,14 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Un titre doit donner une adresse `#f-` unique, MCU compris.
 - Dans le champ `m` d'un personnage, écrire `Titre (Sony, année)` ou `Titre (Fox, année)` : c'est ce qui crée le lien (« Daredevil (Netflix, …) » ne doit pas mener au film de la Fox).
 
+## Parcours de visionnage
+
+- Section `#parcours` : toutes les œuvres, dans trois ordres (par sortie, parcours conseillé, par ligne temporelle), avec des filtres (séries et spéciaux, animation, facultatifs) et des cases « vu » gardées sur l'appareil seulement (`localStorage`, clé `um-vu`).
+- Toute nouvelle œuvre doit apparaître dans les trois ordres. Les univers n'ont pas de chronologie commune : ne pas les mélanger dans une seule frise.
+- `MSTORY` : ordre de l'histoire du MCU, repris de l'article « MCU Complete Timeline » de marvel.com (mis à jour le 22 octobre 2026). Y insérer une nouvelle œuvre à la place que marvel.com lui donne ; sans place officielle, elle suit les autres par date de sortie. `CHRONO` (Infinity Saga) suit le même ordre.
+- `PARCOURS` : avant un film du MCU qui réunit des univers, ce qu'il faut voir et ce qui est facultatif. `VOIR` : les séries dont des films dépendent ; les autres séries et l'animation du MCU sont facultatives. `LIGNES` : les lignes temporelles distinctes.
+- Ce parcours conseillé est un choix éditorial de l'application, pas un ordre officiel : ne pas le présenter comme tel.
+
 ## Recherche globale
 
 - Bouton « Rechercher » de l'en-tête, ou Ctrl+K (Cmd+K). Pas de raccourci à une seule touche : la règle WCAG 2.1.4 l'interdit sans réglage pour le désactiver.
@@ -100,6 +108,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
 - Vérifié de même pour Vulcan, Umar, le Roi d'Ombre, Stryfe et les Sentinelles : première apparition et créateurs (Wikipédia et Marvel Database) ; biographies résumées à partir de ces articles, complétées de mémoire.
 - Le 25 décembre 2026, les biographies de 50 personnages très présents à l'écran (Professeur X, Magneto, Tante May, Deadpool, Venom, Elektra…) ont été réécrites d'après leur page marvel.com et Wikipédia en anglais, complétées par endroits de mémoire. Les champs voisins (`his`, `fam`, `all`, `enn`, `pou`) n'ont pas été relus.
+- Le 25 décembre 2026, 50 autres biographies (Gwen Stacy, Jane Foster, Cable, Namor, Blade, Kitty Pryde…) ont été réécrites de la même façon. Leurs champs voisins n'ont été que survolés (trois contradictions corrigées).
 
 ## Sécurité
 
@@ -158,7 +167,7 @@ npm test
 ## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
-- Beaucoup de biographies détaillées sont courtes (397 sur 504 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- Beaucoup de biographies détaillées sont courtes (347 sur 504 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 8 personnages sur 504 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
 - Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction).
 - Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).

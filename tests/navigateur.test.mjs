@@ -554,6 +554,56 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
   await contexte.close();
 });
 
+test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et cases « vu »', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
+  const sortie = await titres();
+  assert.ok(sortie.length >= 102, `${sortie.length} œuvres`);
+  assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
+  for (const id of ['#pvC', '#pvL']) {
+    await page.click(id);
+    const l = await titres();
+    assert.deepEqual([...l].sort(), [...sortie].sort(), `${id} : chaque œuvre une fois et une seule`);
+  }
+  /* Parcours conseillé : les autres univers précèdent le film qui les réunit */
+  await page.click('#pvC');
+  const c = await titres(), avant = (a, b) => assert.ok(c.indexOf(a) < c.indexOf(b), `${a} avant ${b}`);
+  for (const t of ['Spider-Man', 'Spider-Man 3', "The Amazing Spider-Man : Le Destin d'un héros"]) avant(t, 'Spider-Man : No Way Home');
+  for (const t of ['X-Men', 'Logan', 'Deadpool 2']) avant(t, 'Deadpool & Wolverine');
+  /* Après un détour, un titre annonce le retour au MCU */
+  const titreDe = t => page.$eval(`#pvList input[aria-label="Vu : ${t}"]`, e => {
+    let x = e.closest('.pv');
+    while (x && x.tagName !== 'H3') x = x.previousElementSibling;
+    return x?.textContent;
+  });
+  assert.equal(await titreDe('Iron Man'), 'Le MCU');
+  assert.equal(await titreDe('Spider-Man : No Way Home'), 'Retour au MCU');
+  assert.equal(await titreDe('Deadpool & Wolverine'), 'Retour au MCU');
+  /* Ligne temporelle : l'ordre de l'histoire, pas celui des sorties */
+  await page.click('#pvL');
+  const l = await titres();
+  assert.ok(l.indexOf('Captain America : First Avenger') < l.indexOf('Iron Man'), 'histoire du MCU');
+  assert.ok(l.indexOf('X-Men : Le Commencement') < l.indexOf('X-Men'), 'histoire des X-Men');
+  /* Filtres */
+  await page.click('#pvFiltres [data-k="S"]');
+  await page.click('#pvFiltres [data-k="A"]');
+  const films = await titres();
+  assert.ok(films.length < sortie.length && !films.includes('WandaVision') && !films.includes('Spider-Verse') && !films.includes('What If…?'));
+  /* Une case cochée est gardée au rechargement */
+  await page.click('#pvS');
+  await page.locator('#pvList input[data-s="iron-man"]').check();
+  await page.reload();
+  await pret(page);
+  assert.ok(await page.locator('#pvList input[data-s="iron-man"]').isChecked());
+  assert.match(await page.textContent('#pvCompte'), /^1 vu sur \d+$/);
+  /* La liste est repliée sur téléphone, et chaque titre mène à sa fiche */
+  assert.ok(await page.locator('#pvList + .deplier').isVisible());
+  await page.locator('#pvList a[href="#f-iron-man"]').click();
+  await page.waitForSelector('#fdlg[open]');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('une section demandée par son adresse reste atteinte quand les fiches arrivent tard', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   await contexte.route('**/chars.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue(); });
