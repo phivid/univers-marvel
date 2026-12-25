@@ -60,6 +60,18 @@ test('tous les personnages des distributions de films et de séries ont une fich
   assert.deepEqual(manquants, []);
 });
 
+test('les autres noms mènent à des fiches, et aucun personnage qui a une fiche n’est laissé sans lien', () => {
+  const app = lire('app.js');
+  const table = nom => new Function('return ' + app.match(new RegExp(`\\nconst ${nom}=([\\[{][\\s\\S]*?[\\]}]);\\n`))[1])();
+  const noms = new Set(persos.map(c => c.n)), alias = table('ALIAS');
+  assert.deepEqual(Object.values(alias).filter(n => !noms.has(n)), []);
+  assert.deepEqual(Object.keys(alias).filter(n => noms.has(n)), [], 'autre nom identique à une fiche');
+  const especes = Object.values(table('SPECIES_ALIAS'));
+  assert.deepEqual(especes.filter(k => !json('fiches.json').species[k]), []);
+  /* « Autres membres connus » s'affiche sans lien */
+  assert.deepEqual(table('SPCH').flatMap(e => e.x).filter(n => noms.has(n) || alias[n]), []);
+});
+
 test('films Sony et Fox : chacun a sa série, sa fiche, ses lieux et une distribution complète', () => {
   const app = lire('app.js');
   const table = (re, quoi) => new Function('return ' + (app.match(re)?.[1] ?? assert.fail(`table ${quoi} introuvable`)))();

@@ -998,7 +998,7 @@ const SPCH=[
 {f:["Lilandra","Gladiator","Deathbird"],x:[]},
 {f:["Thor","Valkyrie","Heimdall","Sif","Odin","Frigga","Les Trois Guerriers","Hela","L'Exécuteur","Loki","L'Enchanteresse"],x:["Balder","Lorelei"]},
 {f:["Laufey","Loki"],x:["Thrym","Ymir"]},
-{f:["Venom","Carnage","Knull","Flash Thompson / Agent Venom"],x:["Agony","Lasher","Phage","Riot","Scream","Toxin"]},
+{f:["Venom","Carnage","Knull","Flash Thompson / Agent Venom","Riot","Toxine (Patrick Mulligan)"],x:["Agony","Lasher","Phage","Scream"]},
 {f:["Le Gardien"],x:["Aron"]},
 {f:["Le Grand Maître","Le Collectionneur","L'Étranger"],x:["Le Champion","Le Contemplateur","Le Jardinier"]},
 {f:["Namor"],x:["Attuma","Krang","Lady Dorma","Namora"]},
@@ -1283,11 +1283,44 @@ const dlg=$('#dlg');
 const scrF=t=>{if(!t)return 'Pas encore adapté en live ou non renseigné';t=t.replace('What If...?','What If…?');const k=Object.keys(FILMS).filter(n=>t===n||t.startsWith(n+' (')&&(!HORS.some(x=>x[0]===n)||/^ \((Sony|Fox)/.test(t.slice(n.length)))).sort((a,b)=>b.length-a.length)[0];return k?`<a href="#f-${slug(k)}">${esc(k)}</a>${esc(t.slice(k.length))}`:esc(t)};
 /* ----- Briques communes à toutes les fiches ----- */
 const charBy=n=>CH.find(c=>c.n===n);
+/* Autre nom d'un personnage qui a une fiche : le libellé reste tel qu'il est écrit et y mène.
+   N'ajouter que des noms qui désignent la même personne (pas Vanessa Fisk pour la Vanessa de Deadpool) */
+const ALIAS={
+'Alexeï Chostakov, le Gardien rouge':'Red Guardian',
+'« Battling » Jack Murdock':'Jack Murdock',
+'Ben Parker':'Oncle Ben',
+'Black Bolt':'Flèche noire',
+'Crâne Rouge':'Crâne rouge',
+'Doctor Octopus':'Docteur Octopus',
+'Ego':'Ego, la planète vivante',
+'Femme invisible':'La Femme invisible',
+'Ghost':'Le Fantôme (Ghost)',
+'Gorr':'Gorr, le Massacreur de dieux',
+'Hank Pym':'Ant-Man (Hank Pym)',
+'High Evolutionary':'Le Maître de l\'Évolution',
+'Homme-taupe':'L\'Homme-taupe',
+'Iron Monger':'Obadiah Stane',
+'Janet van Dyne':'La Guêpe',
+'Klaw':'Ulysses Klaue',
+'Lézard':'Le Lézard',
+'Liz':'Liz Toomes',
+'Mister Fantastique':'Mr Fantastique',
+'Mordo':'Baron Mordo',
+'Pepper Potts':'Pepper Potts / Rescue',
+'Ronan':'Ronan l\'Accusateur',
+'Yellowjacket':'Yellowjacket (Darren Cross)'};
+const sansNote=label=>{const m=label.match(/^(.*?)\s*\(([^()]*)\)$/);return m?[m[1],m[2]]:[label,'']};
 /* « Nom (précision) » : on cherche d'abord le nom complet, puis sans la précision */
-function resolve(label){let c=charBy(label),note='';if(!c){const m=label.match(/^(.*?)\s*\(([^()]*)\)$/);if(m&&(c=charBy(m[1])))note=m[2]}return{c,note}}
-const TEAM_ALIAS={'Les Avengers':'AV','Avengers':'AV','Les X-Men':'XM','Les 4 Fantastiques':'FF','Les Défenseurs':'DF','Les Éternels':'ET'};
-function ref(label){const {c,note}=resolve(label);if(c)return `<span><a class="chip" href="#p-${c.s}">${esc(c.n)}</a>${note?` <span class="small">(${esc(note)})</span>`:''}</span>`;
- const k=TEAM_ALIAS[label]||Object.keys(TEAMS).find(k=>TEAMS[k][0]===label);return k?`<a class="chip" href="#x-team-${k}">${esc(label)}</a>`:`<span class="chip nl">${esc(label)}</span>`}
+function resolve(label){for(const [nom,note] of [[label,''],sansNote(label)]){const c=charBy(nom)||charBy(ALIAS[nom]);if(c)return{c,note,nom:ALIAS[nom]?nom:c.n}}
+ return{c:undefined,note:'',nom:label}}
+const TEAM_ALIAS={'Les Avengers':'AV','Avengers':'AV','Les X-Men':'XM','Les 4 Fantastiques':'FF','Les Défenseurs':'DF','Les Éternels':'ET','Le Club des Damnés':'HC','Les Thunderbolts':'TB'};
+/* Peuples cités au pluriel : ils mènent à leur fiche d'espèce */
+const SPECIES_ALIAS={'Les Badoon':'badoon','Les Célestes':'celestes','Les Déviants':'deviants','Les Shi\'ar':'shi-ar','Les Skrulls':'skrulls'};
+const pastille=(href,nom,note)=>`<span><a class="chip" href="${href}">${esc(nom)}</a>${note?` <span class="small">(${esc(note)})</span>`:''}</span>`;
+function ref(label){const {c,note,nom}=resolve(label);if(c)return pastille('#p-'+c.s,nom,note);
+ const [n,p]=sansNote(label),t=TEAM_ALIAS[n]||Object.keys(TEAMS).find(k=>TEAMS[k][0]===n);
+ if(t)return pastille('#x-team-'+t,n,p);
+ return SPECIES_ALIAS[n]?pastille('#x-species-'+SPECIES_ALIAS[n],n,p):`<span class="chip nl">${esc(label)}</span>`}
 const chips=l=>l&&l.length?`<div class="xchips">${l.map(ref).join('')}</div>`:'';
 const links=l=>l.length?`<div class="xchips">${l.map(([h,n,sub])=>`<a class="chip" href="${h}">${esc(n)}${sub?` <span class="small">${esc(sub)}</span>`:''}</a>`).join('')}</div>`:'';
 const sec=(t,h)=>h?`<h4>${t}</h4>${h}`:'';

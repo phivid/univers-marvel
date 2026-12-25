@@ -229,6 +229,31 @@ test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur s
   await contexte.close();
 });
 
+test('un autre nom mène à la fiche, sans confondre deux personnes', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async adresse => {
+    await page.evaluate(h => { location.hash = h; }, adresse);
+    const d = page.locator('dialog[open]');
+    await d.locator('h4').first().waitFor();
+    return d;
+  };
+  for (const [adresse, texte, cible] of [
+    ['p-la-guepe', 'Hank Pym', '#p-ant-man-hank-pym'],
+    ['p-havok', 'Cyclope', '#p-cyclope'],
+    ['x-lieu-etoile-a-neutrons', 'Femme invisible', '#p-la-femme-invisible'],
+    ['x-team-GG', 'Les Badoon', '#x-species-badoon'],
+    ['x-team-NM', 'Le Club des Damnés', '#x-team-HC']
+  ]) {
+    const d = await fiche(adresse);
+    assert.equal(await d.locator('.xchips a.chip', {hasText: new RegExp(`^${texte}$`)}).first().getAttribute('href'), cible, `${adresse} : ${texte}`);
+  }
+  /* La femme du Caïd n'est pas la Vanessa de Deadpool */
+  const caid = await fiche('p-le-caid');
+  assert.equal(await caid.locator('span.chip.nl', {hasText: 'Vanessa Fisk'}).count(), 1);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
   assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 8);
