@@ -33,8 +33,23 @@ test('chars.json : noms uniques et champs valides', () => {
     if (!Number.isInteger(c.y) || c.y < 1900 || c.y > 2100) faux(`année ${c.y}`);
     if (c.w && !c.w.startsWith('https://www.marvel.com/')) faux(`page officielle ${c.w}`);
     if (c.i && !images.some(h => c.i.startsWith(h + '/'))) faux(`portrait sur un hôte non autorisé ${c.i}`);
+    /* Plusieurs représentations : "il" nomme le portrait, "v" liste les autres, les comics en dernier */
+    if (!c.v !== !c.il) faux('"il" et "v" vont ensemble');
+    if ('ix' in c && !(Number.isInteger(c.ix) && c.ix >= 0 && c.ix <= 100 && c.i)) faux(`cadrage ${c.ix}`);
+    if (c.v) {
+      const rangs = [c.il, ...c.v.map(([l]) => l)].map(l => ['Film · ', 'Série · ', 'Animation · ', 'Comics'].findIndex(d => l.startsWith(d)));
+      if (rangs.some((r, k) => r < 0 || r < rangs[k - 1])) faux(`ordre film, série, animation, comics : ${[c.il, ...c.v.map(([l]) => l)].join(', ')}`);
+      const adresses = [c.i, ...c.v.map(([, u]) => u)];
+      if (new Set(adresses).size !== adresses.length) faux('représentation en double');
+      for (const u of adresses) if (!images.some(h => u?.startsWith(h + '/'))) faux(`image sur un hôte non autorisé ${u}`);
+    }
   }
   assert.deepEqual(erreurs, []);
+});
+
+test('le hors-ligne garde les images de tous les hébergeurs autorisés', () => {
+  const hotes = lire('sw.js').match(/HOTES=\[(.*?)\]/)[1];
+  for (const h of directive('img-src').filter(s => s.startsWith('https://'))) assert.ok(hotes.includes(`'${h.slice(8)}'`), `${h} absent de HOTES`);
 });
 
 test('bios.json ne contient que des personnages connus', () => {

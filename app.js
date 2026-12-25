@@ -1164,8 +1164,8 @@ function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const 
   /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
   bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
   ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0]}</title></path>`});
- const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',two=p.length>(nar?18:22)&&p.match(/^(.+?) (\(.+\)|\/ .+)$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(p),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(c?ini(c.n):ini(p))}</text>${c&&c.i?`<image href="${esc(c.i)}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)" data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(p)} : fiche">${g}</a>`:g}).join('');
- return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages"><defs><clipPath id="fclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${ed}${nd}</svg></div>
+ const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',two=p.length>(nar?18:22)&&p.match(/^(.+?) (\(.+\)|\/ .+)$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(p),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(c?ini(c.n):ini(p))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fclip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(p)} : fiche">${g}</a>`:g}).join('');
+ return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages"><defs><clipPath id="fclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="fclip24"><circle r="24"/></clipPath><clipPath id="fclip34"><circle r="34"/></clipPath></defs>${ed}${nd}</svg></div>
  <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
  <p class="small">Images © Marvel, affichées depuis Marvel.com ou Wikipédia.</p>
  <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}
@@ -1266,8 +1266,12 @@ $('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a><
 /* ---------- PERSONNAGES ---------- */
 const TN={H:'Héros',V:'Vilain',A:'Ambigu',C:'Entité cosmique'},TC={H:'#1d5bd0',V:'#e62429',A:'#0b8a7c',C:'#6a3fc9'};
 const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|les|l'|de|du|des)$/i.test(w)).slice(0,2).map(w=>w.replace(/^l'/i,'')[0]).join('').toUpperCase();
-/* Portrait distant (champ "i") posé sur l'icône, qui reste visible si l'image ne charge pas */
-const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span>`:hex(c);
+/* Portrait distant (champ "i") posé sur l'icône, qui reste visible si l'image ne charge pas.
+   "ix" : position horizontale du cadrage, en %, quand le sujet d'une image large n'est pas au centre */
+const cadre=x=>x==null?'':` style="object-position:${+x}% 15%"`;
+/* Représentations d'un personnage qui en a plusieurs : le portrait (libellé "il"), puis les autres ("v") */
+const reps=c=>c.v?`<h4>Ses représentations</h4><ul class="reps">${[[c.il||'Comics',c.i],...c.v].map(([l,u])=>`<li><figure><span class="pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(u)}" alt="${esc(c.n)} : ${esc(l)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span><figcaption>${esc(l)}</figcaption></figure></li>`).join('')}</ul>`:'';
+const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}></span>`:hex(c);
 const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
 const parPage=()=>matchMedia('(max-width:639px)').matches?20:60;
 let shown=parPage(),FL=[];
@@ -1351,6 +1355,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  const inS=SAGAS.filter(x=>XD.saga?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c)),inH=HIST.filter(x=>XD.hist?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c));
  $('#dlgC').innerHTML=headHTML('dlgT',c.n,esc(c.r),'#e62429',emb(c))+`<div class="mb">
  <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
+ ${reps(c)}
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
  ${sec('Alliés',chips(r.all))}${sec('Ennemis',chips(r.enn))}${sec('Famille et proches',chips(r.fam))}
@@ -1362,7 +1367,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  ${sec('Relations dans les films et séries',fr.length?`<ul class="xl">${fr.map(([p,t])=>{const o=charBy(p);return `<li>${o?`<a href="#p-${o.s}">${esc(p)}</a>`:esc(p)} : ${[...t].map(x=>RT[x][0].toLowerCase()).join(', ')}</li>`}).join('')}</ul>`:'')}
  ${sec('Sagas des comics',inS.length?sagaLinks(inS):'')}${sec("Dans l'histoire de Marvel",inH.length?histLinks(inH):'')}
  ${sec('Le saviez-vous ?',text(b.fait))}
- ${c.i?`<p class="small" style="margin-top:22px">Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':'Marvel.com'}.</p>`:''}
+ ${c.i?`<p class="small" style="margin-top:22px">${c.v?'Images © Marvel et les studios concernés, affichées depuis Marvel.com ou Wikipédia.':`Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':'Marvel.com'}.`}</p>`:''}
  <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="${/^https:\/\/www\.marvel\.com\/(characters|teams-and-groups)\/[\w-]+(\/[\w-]+)?$/.test(c.w||'')?c.w:'https://www.marvel.com/characters'}">Marvel.com (officiel)</a></p></div>`;
  $('#dlgC .xbtn').onclick=closeC;showSheet(dlg)}
 
@@ -1586,11 +1591,15 @@ const publishIndex=()=>{if(CH.length)document.dispatchEvent(new CustomEvent('um:
 const kp=$$('#kpis b');kp[2].textContent=SAGAS.length;
 const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([getJSON('bios.json'),getJSON('fiches.json')]).then(([b,x])=>{BIO=b;XD=x}).catch(err=>{xErr="Les détails n'ont pas pu être chargés ("+err.message+"). Rechargez la page."}).finally(()=>{publishIndex();if(CH.length&&/^#[pxf]-/.test(location.hash))route()});kp[3].textContent=MCU.filter(m=>iso(m[1])<=today).length;
+/* Le visiteur a-t-il déjà pris la main sur la page ? */
+let touche=false;['pointerdown','wheel','touchstart','keydown'].forEach(t=>addEventListener(t,()=>{touche=true},{once:true,passive:true}));
 fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#loadMsg').textContent=`Chargement des fiches… ${Math.round(got/1024)} Ko reçus`}const txt=new TextDecoder().decode(new Uint8Array(await new Blob(ch).arrayBuffer()));return JSON.parse(txt)}).then(data=>{
  CH=data.map(c=>({...c,s:slug(c.n)}));$('#loadMsg').remove();kp[1].textContent=CH.length;
  const us=[...new Set(CH.map(c=>c.u))].sort((a,b)=>a==='616'?-1:b==='616'?1:a.localeCompare(b));$('#fU').insertAdjacentHTML('beforeend',us.map(u=>`<option value="${esc(u)}">${esc(uName(u))}</option>`).join(''));
  const ds=[...new Set(CH.map(c=>Math.floor(c.y/10)*10))].sort();$('#fD').insertAdjacentHTML('beforeend',ds.map(d=>`<option value="${d}">Années ${d}</option>`).join(''));
  teamsUI();charts();filt();bhList();showVerse('616');drawPyr();cos(cosI);selectVerse(curV);route();publishIndex();
+ /* La page vient de s'allonger : le navigateur, qui défilait vers la section demandée, s'est arrêté trop tôt */
+ const cible=document.getElementById(location.hash.slice(1));if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'});
  addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:c.n,'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
 }

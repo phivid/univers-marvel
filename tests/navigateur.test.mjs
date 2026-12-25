@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {chromium} from 'playwright-core';
 import {servir, json, slug} from './outils.mjs';
 
-const IMAGES = /^https:\/\/(cdn\.marvel\.com|upload\.wikimedia\.org)\//;
+const IMAGES = /^https:\/\/(cdn\.marvel\.com|upload\.wikimedia\.org|static\.wikia\.nocookie\.net)\//;
 /* Les portraits sont remplacés par un pixel : les tests ne dépendent ni de Marvel ni de Wikimedia */
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 let navigateur, site;
@@ -15,7 +15,7 @@ before(async () => {
   site = await servir();
   /* Marvel et Wikimedia sont rendus introuvables : même une demande qui échapperait à l'interception n'y arrive pas */
   navigateur = await chromium.launch({executablePath: process.env.CHROMIUM || undefined,
-    args: ['--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND']});
+    args: ['--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND, MAP static.wikia.nocookie.net ~NOTFOUND']});
 });
 after(async () => {
   await navigateur?.close();
@@ -128,6 +128,26 @@ test('les portraits s’affichent, y compris dans le diagramme d’un film', asy
     const portraits = [...document.querySelectorAll('#fdC image[data-pt]')];
     return portraits.length > 0 && portraits.every(i => i.parentNode.classList.contains('ok'));
   });
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('la fiche montre les représentations à l’écran, film d’abord et comics en dernier', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { location.hash = 'p-wolverine'; });
+  await page.waitForSelector('#dlg[open] .reps figure');
+  const legendes = await page.locator('#dlg .reps figcaption').allInnerTexts();
+  assert.ok(legendes.length >= 3, legendes.join(', '));
+  assert.match(legendes[0], /^Film · /);
+  assert.equal(legendes.at(-1), 'Comics');
+  /* La première est l'icône de la fiche */
+  const premiere = await page.locator('#dlg .reps img').first().getAttribute('src');
+  assert.equal(await page.locator('#dlg .mh img[data-pt]').getAttribute('src'), premiere);
+  for (const image of await page.locator('#dlg .reps .pt-img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.and(page.locator('.ok')).waitFor();
+  }
+  assert.equal(await page.locator('#dlg').evaluate(d => d.scrollWidth - d.clientWidth), 0);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -529,6 +549,21 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
       const id = url.split('#')[1];
       await page.waitForFunction(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < 100 && r.bottom > 400; }, id);
     }
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('une section demandée par son adresse reste atteinte quand les fiches arrivent tard', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await contexte.route('**/chars.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue(); });
+  for (const id of ['personnages', 'mcu']) {
+    await page.goto('about:blank');
+    await page.goto(`${site.url}#${id}`);
+    await pret(page);
+    await page.waitForTimeout(2500);
+    const haut = await page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
+    assert.ok(haut >= 0 && haut < 100, `${id} à ${haut} px du haut`);
   }
   assert.deepEqual(erreurs, []);
   await contexte.close();

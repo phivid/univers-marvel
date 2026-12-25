@@ -31,7 +31,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 
 - Le code de `app.js` est dans un bloc `{ }` : ses noms ne sont pas globaux.
 - Les fiches ont une adresse : `#p-` (personnage), `#f-` (film ou série), `#x-<type>-<clé>` (autres fiches), `#u-` (univers).
-- Champs de `chars.json` : `n` nom, `r` identité, `t` type (H, V, A, C), `g` codes d'équipes, `a` première apparition, `y` année, `c` créateurs, `u` univers, `o` origine, `p` pouvoirs, `m` première apparition à l'écran, `b` note « trou noir », `l` niveau cosmique, `w` page officielle, `i` URL du portrait.
+- Champs de `chars.json` : `n` nom, `r` identité, `t` type (H, V, A, C), `g` codes d'équipes, `a` première apparition, `y` année, `c` créateurs, `u` univers, `o` origine, `p` pouvoirs, `m` première apparition à l'écran, `b` note « trou noir », `l` niveau cosmique, `w` page officielle, `i` URL du portrait (l’image à l’écran quand il y en a une), `il` son libellé, `v` les autres représentations, `ix` cadrage horizontal en %.
 - `c` ne contient que des noms de créateurs, avec une seule orthographe par personne (« Dennis O'Neil », « Christopher Yost »).
 
 ## Mobile
@@ -56,6 +56,9 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Les autres listes (relations, lieux, équipes, espèces) lient un libellé quand il porte le nom d'une fiche, avec ou sans précision entre parenthèses, ou figure dans `ALIAS`, `TEAM_ALIAS` ou `SPECIES_ALIAS` (`app.js`). `ALIAS` ne réunit que des noms d'une même personne (pas la Vanessa du Caïd et celle de Deadpool). Un libellé par personne : « Wiccan (fils) », « Speed (fils) ». Dans `SPCH`, `x` ne contient que des personnages sans fiche.
 - Le diagramme des relations reste lisible jusqu'à 16 personnages environ. Au-delà, placer les autres dans la liste « Aussi à l'écran » (8ᵉ élément de l'entrée `FILMS`), avec des noms qui ont une fiche.
 - Chaque personnage a un portrait (`i`) ; à défaut, ses initiales s'affichent.
+- Portrait : la représentation à l'écran, film d'abord, puis série, puis animation ; l'image des comics ne sert de portrait que sans adaptation. La fiche montre toutes les représentations dans « Ses représentations » : `il` nomme le portrait, `v` liste les autres en `[libellé, URL]`, les comics en dernier. Libellés : `Film · …`, `Série · …`, `Animation · …`, `Comics`. Deux animations au plus.
+- Images à l'écran : marvel.com d'abord (pages `/characters/<nom>/on-screen`, MCU seulement), la Marvel Database pour le reste (image de la fiche du personnage dans chaque univers adapté : Terre-199999 pour le MCU, 41578 et 10005 pour les X-Men, 96283, 120703, 688B, 1610B pour le Spider-Verse, etc.). Une variante propre aux comics ne reçoit pas les images du personnage principal, et deux fiches qui partagent une image sont à vérifier.
+- `ix` sert aux images larges dont le visage n'est pas au centre (position CSS `object-position`, reprise par les diagrammes).
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
 
@@ -100,7 +103,8 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 
 - Aucun script, police ou feuille de style tiers : copier dans `vendor/` ou `fonts/`, vérifier l'intégrité, garder la licence.
 - La politique de sécurité (balise CSP de `index.html`) interdit les scripts en ligne, les attributs `onclick`, `onload`, `onerror`, etc., et `eval`. Attacher les événements depuis les fichiers `.js`. Ne pas l'assouplir pour contourner un blocage.
-- Images distantes autorisées : `cdn.marvel.com` et `upload.wikimedia.org`. Un autre hôte impose de modifier la politique de sécurité.
+- Images distantes autorisées : `cdn.marvel.com`, `upload.wikimedia.org` et `static.wikia.nocookie.net` (Fandom, autorisé le 25 décembre 2026 pour combler les manques seulement). Un autre hôte impose de modifier la politique de sécurité.
+- Fandom refuse (403) les téléchargements automatisés de ses images, mais les sert aux navigateurs (vérifié sur un PC le 25 décembre 2026). Ne pas contourner ce refus : interroger son API, et faire contrôler les images dans un vrai navigateur.
 - Échapper avec `esc()` tout texte inséré en HTML.
 - Sur les images SVG ajoutées par `innerHTML`, attacher `load` et `error` à l'élément lui-même : Chrome ne les transmet pas à un écouteur en capture sur `document`.
 - Le dépôt est public : aucun secret, aucune donnée personnelle, aucun chemin propre à une machine.
@@ -110,7 +114,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Tout fichier nécessaire à l'application doit figurer dans `FILES` de `sw.js`, sinon l'installation hors-ligne est incomplète.
 - Quand cette liste change, incrémenter le nom du cache (`um-v2`, `um-v3`, …).
 - Stratégie : réseau d'abord, cache en secours. Si la page ne répond pas en 3 secondes, la copie locale s'ouvre, avec tous ses fichiers (pour rester d'une même version), et le réseau la met à jour pour la fois suivante.
-- Les portraits vus sont gardés dans le cache `um-portraits`, conservé d'une version à l'autre. Ils sont demandés en mode `cors` : une réponse opaque compterait plusieurs Mo dans le quota du navigateur. Ne garder que les hébergeurs qui l'autorisent (les deux actuels le font).
+- Les portraits vus sont gardés dans le cache `um-portraits`, conservé d'une version à l'autre. Ils sont demandés en mode `cors` : une réponse opaque compterait plusieurs Mo dans le quota du navigateur. Ne garder que les hébergeurs qui l'autorisent (les trois actuels le font).
 
 ## Recherches en ligne : marvel.com d'abord
 
@@ -145,7 +149,7 @@ npm test
 - `donnees.test.mjs` : données, politique de sécurité, liste hors-ligne, intégrité de d3.
 - `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens (y compris ceux de la recherche), portraits, blocage d'un script injecté, recherche globale, accessibilité (axe-core sur la page et un échantillon de fiches, clavier, 320 pixels), hors-ligne après une seule visite.
 - Ajouter un test pour toute nouvelle règle ou tout défaut corrigé. Ne pas affaiblir un test pour le faire passer.
-- Les tests ne doivent contacter ni Marvel ni Wikimedia : les portraits sont remplacés par un pixel, et les deux noms sont rendus introuvables dans le navigateur de test.
+- Les tests ne doivent contacter ni Marvel, ni Wikimedia, ni Fandom : les portraits sont remplacés par un pixel, et leurs trois noms sont rendus introuvables dans le navigateur de test.
 - GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Ils ne bloquent pas la publication : un échec signale un site déjà en ligne.
 - Les dépendances de test restent dans `tests/`, en version exacte. Les actions GitHub sont épinglées par commit.
 
@@ -153,4 +157,6 @@ npm test
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
-- 32 personnages sur 504 n'ont pas de portrait (initiales). Cherchés le 25 décembre 2026 sur marvel.com puis Wikipédia, sans image sûre : ne pas les redemander sans raison nouvelle. Noms : Laufey, Captain Carter, Aldrich Killian, L'Être suprême, Colonel America (zombie), Karli Morgenthau, Layla El-Faouly, Verussa Bloodstone, G'iah, O.B., Alice Wu-Gulliver, Heather Glenn, Natalie Washington, Joe McGillicuddy, Von Kovak, Bill Metzger, Riot, Shingen Yashida, Vanessa, Ajax, Zander Rice, Vuk, Franklin Storm, Jack Murdock, Roxanne Simpson, Rex Strickland, Ho Yinsen, Général Dreykov, Harley Keener, Whiplash (Ivan Vanko), M. Paradox, Kevin Bacon.
+- 8 personnages sur 504 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
+- Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction).
+- Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).
