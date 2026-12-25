@@ -52,6 +52,14 @@ test('distributions complémentaires et fiches de film désignent des fiches exi
   assert.deepEqual(Object.keys(json('fiches.json').film).filter(k => !titres.has(k)), []);
 });
 
+test('tous les personnages des distributions de films et de séries ont une fiche', () => {
+  const source = lire('app.js').match(/\nconst FILMS=(\{[\s\S]*?\});\n/)[1];
+  const noms = new Set(persos.map(c => c.n));
+  const manquants = Object.entries(new Function('return ' + source)())
+    .flatMap(([titre, f]) => [...f[3], ...(f[7] || [])].filter(n => !noms.has(n)).map(n => `${titre} : ${n}`));
+  assert.deepEqual(manquants, []);
+});
+
 test('films Sony et Fox : chacun a sa série, sa fiche, ses lieux et une distribution complète', () => {
   const app = lire('app.js');
   const table = (re, quoi) => new Function('return ' + (app.match(re)?.[1] ?? assert.fail(`table ${quoi} introuvable`)))();

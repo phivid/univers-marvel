@@ -39,6 +39,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - La description `claude:search` de `index.html` annonce le nombre de fiches personnages : la mettre à jour quand `chars.json` change.
 - Tout élément affiché doit mener à une fiche détaillée : films, séries, spéciaux et animation, personnages (secondaires compris), équipes, lieux, planètes, univers, dimensions, gemmes, espèces, dates et sections « En chiffres ». Les fiches doivent être complètes, pas seulement un résumé.
 - Fiche d'un film : synopsis sans révélations, récit détaillé « avec révélations » (section `film` de `fiches.json`, quand elle existe), chronologie, diagramme des relations entre personnages, puis diagramme des lieux, univers et dimensions. Les diagrammes montrent les portraits.
+- Tout nom d'une distribution (`FILMS`, 4ᵉ et 8ᵉ éléments) a une fiche dans `chars.json`, sous exactement le même nom.
 - Le diagramme des relations reste lisible jusqu'à 16 personnages environ. Au-delà, placer les autres dans la liste « Aussi à l'écran » (8ᵉ élément de l'entrée `FILMS`), avec des noms qui ont une fiche.
 - Chaque personnage a un portrait (`i`) ; à défaut, ses initiales s'affichent.
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
@@ -74,6 +75,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - Résumer avec ses propres mots : ne pas recopier ni traduire les paragraphes d'une source.
 - Vérifié le 24 décembre 2026 : dates et auteurs des œuvres, présence des personnages dans les distributions, numéros cités et leur année, premières apparitions et créateurs des personnages qui ont un article, sagas récentes. Les biographies et les autres textes rédigés de mémoire n'ont pas été relus en entier.
 - Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
+- Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
 
 ## Sécurité
 
@@ -121,6 +123,5 @@ npm test
 ## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement.
-- Une trentaine de noms cités dans des distributions de films n'ont pas de fiche (Okoye, M'Baku, Killmonger…).
-- Beaucoup de biographies détaillées sont courtes, et des personnages cités dans les relations n'ont pas de fiche.
-- 24 des personnages ajoutés avec les films Sony et Fox n'ont pas de portrait (initiales).
+- Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- 24 des personnages ajoutés avec les films Sony et Fox, et 18 des 31 ajoutés ensuite pour les distributions, n'ont pas de portrait (initiales).
