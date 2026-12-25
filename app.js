@@ -13,6 +13,27 @@ const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&
 /* Fiche : à l'ouverture le navigateur place le focus ; quand son contenu est remplacé, on le remet sur le titre */
 function showSheet(d){const t=d.querySelector('h3');if(!d.open)d.showModal();else if(t){t.tabIndex=-1;t.focus({preventScroll:true})}
  if(t)document.title=t.textContent+' — Univers Marvel';d.scrollTop=0}
+/* Retour et fermeture des fiches. Sur Android, le bouton Retour envoie à la fiche la même demande « cancel » que la touche Échap.
+   Retour remonte d'une fiche ; la croix et le fond ferment toute la pile et reviennent à la page d'en dessous.
+   L'API Navigation donne l'historique ; sans elle, fermer remplace seulement l'adresse. */
+const isSheet=url=>/#[pfx]-/.test(url);
+const prevSheet=()=>{const n=window.navigation,i=n?.currentEntry?.index;return i>0&&isSheet(n.entries()[i-1].url)};
+let returning=false;
+function stay(d,fallback=''){if(d.open)d.close();if(isSheet(location.hash))history.replaceState(null,'',location.pathname+location.search+fallback)}
+function quit(d,fallback){if(!isSheet(location.hash))return stay(d);
+ const n=window.navigation,l=n?.entries()||[],i=n?.currentEntry?.index??0;let j=i-1;while(j>=0&&isSheet(l[j].url))j--;
+ if(j<0||!l[j].sameDocument)return stay(d,fallback);
+ if(d.open)d.close();returning=true;history.go(j-i)}
+function stepBack(d,fallback){if(prevSheet())history.back();else quit(d,fallback)}
+/* Les animations s'arrêtent hors de l'écran et derrière une fiche, pour ménager la batterie */
+const sighted=new Set(),wakers=[];let covered=false;
+const inView=el=>sighted.has(el)&&!covered;
+/* Sections aux animations sans fin : seules elles sont marquées, pour ne pas recalculer toute la page */
+const animated=['mondes','gemmes'].map(id=>document.getElementById(id));
+const wake=()=>{animated.forEach(el=>el.classList.toggle('fige',!inView(el)));wakers.forEach(f=>f())};
+const sight=new IntersectionObserver(es=>{es.forEach(({target,isIntersecting})=>isIntersecting?sighted.add(target):sighted.delete(target));wake()});
+animated.forEach(el=>sight.observe(el));
+new MutationObserver(()=>{const c=!!document.querySelector('dialog[open]');if(c!==covered){covered=c;wake()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /* Détails des fiches, chargés à part : bios.json (personnages) et fiches.json (tout le reste) */
@@ -596,11 +617,13 @@ const ND=[];
 ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>{const a0=i/arr.length*Math.PI*2+ri*.6;ND.push({v,r:RR[ri+1],a0,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)});orb+=`<g class="nd" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc((/^\d+$/.test(v.num)?v.num:SH[v.id])+' : '+v.n)}"><circle r="${v.k==='c'?13:15}" fill="${COL[v.k]}" stroke="#0c0b10" stroke-width="3"/><circle r="5" cx="-4" cy="-4" fill="#fff" opacity=".35"/><text y="27" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:SH[v.id])}</text></g>`}));
 svg.innerHTML=orb;
 const gEls=[...svg.querySelectorAll('.nd')].slice(1);
-let t0=performance.now(),paused=RM,tAcc=0,last=t0;
+let paused=RM,tAcc=0,last=0,raf0=0;
 function place(t){gEls.forEach((g,i)=>{const n=ND[i],a=n.a0+t*n.sp;g.setAttribute('transform',`translate(${(CX+Math.cos(a)*n.r).toFixed(1)},${(CY+Math.sin(a)*n.r).toFixed(1)})`)})}
-function loop(now){if(!paused)tAcc+=(now-last)/1000;last=now;place(tAcc);if(!RM)requestAnimationFrame(loop)}
-place(0);if(!RM)requestAnimationFrame(loop);
-$('#orbPause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Reprendre':'Pause'};
+function loop(now){raf0=0;tAcc+=Math.min(now-last,100)/1000;last=now;place(tAcc);spin()}
+/* Une image à la fois, et seulement si le système est à l'écran et en mouvement */
+function spin(){if(!raf0&&!paused&&inView(svg))raf0=requestAnimationFrame(loop)}
+place(0);sight.observe(svg);wakers.push(spin);
+$('#orbPause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Reprendre':'Pause';spin()};
 if(RM){$('#orbPause').textContent='Animation désactivée';$('#orbPause').disabled=true}
 let CH=[];
 function showVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;const ppl=CH.filter(c=>String(c.u).split(/[ →]+/).includes(v.num)||c.u===v.id);
@@ -735,7 +758,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('.vsw'))$('#vRes').hi
  $('#vDia').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
   if(a.dataset.u)selectVerse(a.dataset.u);
   else location.hash=a.getAttribute('href').slice(1)});
- document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#u-"]');if(a&&!a.closest('#vDia')){e.preventDefault();if(a.closest('dialog')){closeSheets();if(/^#[px]-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}selectVerse(a.getAttribute('href').slice(3),true)}});
+ /* Depuis une fiche, le lien vers un univers navigue normalement : Retour ramène à la fiche */
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#u-"]');if(a&&!a.closest('#vDia')&&!a.closest('dialog')){e.preventDefault();selectVerse(a.getAttribute('href').slice(3),true)}});
 }
 selectVerse('616');
 
@@ -864,7 +888,7 @@ function draw(){layout();const R=W/2*.88*k,t=performance.now();ctx.clearRect(0,0
   if(act||k>=2.4){ctx.font='700 13px "Source Sans 3",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(8,10,20,.9)';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.strokeText(o.p[0],o.mx+13,o.my+4);ctx.fillText(o.p[0],o.mx+13,o.my+4)}
   ctx.globalAlpha=1});
  mars.classList.toggle('hit',hits.includes(it.findIndex(o=>!o.g)));mars.classList.toggle('dim',dim&&!hits.includes(it.findIndex(o=>!o.g)))}
-function loop(){raf=0;if(anim)step();draw();if(anim||(hits.length&&!RM))raf=requestAnimationFrame(loop)}
+function loop(){raf=0;if(anim)step();draw();if(anim||(hits.length&&!RM&&inView(wrap)))raf=requestAnimationFrame(loop)}
 function dirty(){if(!raf)raf=requestAnimationFrame(loop)}
 function step(){const a=anim,u=Math.min(1,(performance.now()-a.t0)/a.d),e=d3.easeCubicInOut(u);proj.rotate([a.r0[0]+(a.r1[0]-a.r0[0])*e,a.r0[1]+(a.r1[1]-a.r0[1])*e,a.r0[2]+(a.r1[2]-a.r0[2])*e]);k=a.k0+(a.k1-a.k0)*e;if(u>=1){const f=a.done;anim=null;f&&f()}}
 function rotateTo(r1,k1,done){const r0=proj.rotate();r1=[r0[0]+((r1[0]-r0[0]+540)%360-180),r1[1],0];if(RM){proj.rotate(r1);k=k1;dirty();done&&done();return}anim={t0:performance.now(),d:900,r0,r1,k0:k,k1,done};dirty()}
@@ -887,7 +911,7 @@ const fb=finderBar($('#erBar'),'er','Lieu de la Terre',EARTH.map(p=>p[0]),i=>{co
  q=>{popr.close();const m=q?EARTH.map((p,i)=>nrm(p[0]+' '+p[1]+' '+(EG[p[0]]?EG[p[0]][2]:'mars')).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);if(!q){selI=-1}return m});
 mars.onclick=()=>{const i=it.findIndex(o=>!o.g);if(popr.sel===i&&popr.pin)popr.close();else{popr.open(i,true);hl([i]);fb.setCur(EARTH[i][0])}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){popr.close();selI=-1;dirty()}});
-new ResizeObserver(size).observe(wrap);size();
+new ResizeObserver(size).observe(wrap);size();sight.observe(wrap);wakers.push(()=>{if(hits.length)dirty()});
 }
 }
 
@@ -1119,11 +1143,17 @@ const fdlg=$('#fdlg');
 const inStory=l=>{const o=HSTORY[OE[l[0]]?.[3]];return o?[...l].sort((a,b)=>o.indexOf(OE[a][0])-o.indexOf(OE[b][0])):l};
 function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
  if(!P.length)return '<p class="small">Pas encore de distribution connue.</p>';
- const W=720,H=460,cx=W/2,cy=H/2-6,R=Math.min(240,90+P.length*14),ry=170,pos=P.map((p,k)=>k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry]);
- const pair={};let ed='';E.forEach(([a,b,t])=>{const k=[a,b].sort().join('-'),n=pair[k]=(pair[k]||0)+1,[x1,y1]=pos[a],[x2,y2]=pos[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=(n-1)*(n%2?-1:1)*18,mx=(x1+x2)/2-dy/l*o,my=(y1+y2)/2+dx/l*o;
+ /* Grand écran : ellipse autour du personnage central. Petit écran : deux colonnes et le personnage central au milieu, sans défilement */
+ const nar=matchMedia('(max-width:640px)').matches,rows=Math.ceil((P.length-1)/2),mid=Math.floor(rows/2),yr=r=>36+r*100;
+ const W=nar?340:720,H=nar?yr(rows)+72:460,cx=W/2,cy=H/2-6,R=Math.min(240,90+P.length*14),ry=170,
+  pos=P.map((p,k)=>{if(!nar)return k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry];
+   const r=Math.floor((k-1)/2);return k===0?[cx,yr(mid)]:[k%2?72:W-72,yr(r<mid?r:r+1)]});
+ const pair={};let ed='';E.forEach(([a,b,t])=>{const k=[a,b].sort().join('-'),n=pair[k]=(pair[k]||0)+1,[x1,y1]=pos[a],[x2,y2]=pos[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=(n-1)*(n%2?-1:1)*18,
+  /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
+  bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
   ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0]}</title></path>`});
- const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',two=p.length>22&&p.match(/^(.+?) (\(.+\))$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(p),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(c?ini(c.n):ini(p))}</text>${c&&c.i?`<image href="${esc(c.i)}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)" data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(p)} : fiche">${g}</a>`:g}).join('');
- return `<div class="scroll"><svg class="fgraph" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages"><defs><clipPath id="fclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${ed}${nd}</svg></div>
+ const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',two=p.length>(nar?18:22)&&p.match(/^(.+?) (\(.+\)|\/ .+)$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(p),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(c?ini(c.n):ini(p))}</text>${c&&c.i?`<image href="${esc(c.i)}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)" data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(p)} : fiche">${g}</a>`:g}).join('');
+ return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages"><defs><clipPath id="fclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${ed}${nd}</svg></div>
  <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
  <p class="small">Images © Marvel, affichées depuis Marvel.com ou Wikipédia.</p>
  <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}
@@ -1159,7 +1189,7 @@ function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=W_.filter(
  $$('#fdC .fpl').forEach(x=>x.setAttribute('aria-pressed',x===g));box.hidden=false;
  box.innerHTML=`<b>${esc(p.n)}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
  box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
-$('#fdC').addEventListener('click',e=>{if(e.target.closest('a[href^="#u-"]'))return closeF();const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>OE[j][0]===$('#fdT').textContent),g)});
+$('#fdC').addEventListener('click',e=>{const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>OE[j][0]===$('#fdT').textContent),g)});
 $('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const m=OE[i],f=FILMS[m[0]],h=isH(i),g=h?HGR[m[3]]:null,ph=h?null:PHASES.find(p=>p[0]===m[3]),fut=iso(m[1])>today,u=fUniv(i),film=h||m[2]==='F';
  const d=(film?XD.film:XD.serie)?.[slug(m[0])],kind=h&&m[2]==='A'?'Animation':film?'Film':m[2]==='A'?'Animation':d?.inf?.[0]?.[1].startsWith('spécial')?'Spécial':'Série';
@@ -1182,7 +1212,7 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
   chrono=`<p class="small">N° ${rn+1} sur ${SR_.length} parmi les séries, spéciaux et animations, dans l'ordre de diffusion. ${u!=='199999'?'L\'histoire se passe hors de la chronologie principale.':f[0]!=='?'?`Époque de l'histoire : <b>${esc(f[0])}</b>. ${bh("Année approximative, d'après l'ordre Disney+ ; certaines places restent débattues.")}`:'Sa place dans la chronologie n\'est pas établie ici.'}</p>
   <p class="small" style="margin:8px 0 4px">Juste avant et juste après à l'écran, films compris :</p>${nav(MW_,MW_.indexOf(i))}
   ${near.length?`<p class="small" style="margin:12px 0 4px">Films situés à la même époque :</p><div class="scroll fstrip">${near.map(chip).join('')}</div>`:''}`}
- $('#fdC').innerHTML=`<div class="mh" style="background:${h?g[2]:ph[3]}"><div><h3 id="fdT">${esc(m[0])}</h3><span>${h?`${kind} · ${esc(g[0])} · ${esc(g[1])}`:`${kind} · Phase ${m[3]} · ${ph[2]}`}</span></div><button class="xbtn" id="fdX" aria-label="Fermer">×</button></div><div class="mb">
+ $('#fdC').innerHTML=`<div class="mh" style="background:${h?g[2]:ph[3]}">${canBack?'<button class="bkb" type="button" aria-label="Fiche précédente">←</button>':''}<div><h3 id="fdT">${esc(m[0])}</h3><span>${h?`${kind} · ${esc(g[0])} · ${esc(g[1])}`:`${kind} · Phase ${m[3]} · ${ph[2]}`}</span></div><button class="xbtn" id="fdX" aria-label="Fermer">×</button></div><div class="mb">
  <dl><dt>${film?(fut?'Sortie prévue':'Sortie'):(fut?'Diffusion prévue':'Première diffusion')}</dt><dd>${fmt(m[1])} (États-Unis)</dd><dt>${film?'Réalisation':'Création'}</dt><dd>${esc(f[1]||'Non renseigné')}</dd><dt>Univers</dt><dd>${uHTML(u,h?wName(u):uName(u))}${u==='199999'?' (MCU)':''}</dd>${(d?.inf||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${m[4]?`<dt>À noter</dt><dd>${esc(m[4])}</dd>`:''}</dl>
  ${film||XD.serie?'':pending()}
  <h4>Synopsis ${f[6]?bh(f[6]):''}</h4><p>${esc(f[2])}</p>
@@ -1201,9 +1231,10 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  /* Images SVG : Chrome ne signale leur chargement qu'à un écouteur posé sur l'image elle-même */
  $$('#fdC image[data-pt]').forEach(i=>{i.addEventListener('load',()=>i.parentNode.classList.add('ok'));i.addEventListener('error',()=>i.remove())});if(dlg.open)dlg.close();showSheet(fdlg);
  const on=$('#fdC .fchip.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});const gs=$('#fdC .fgraph');if(gs){const sc=gs.parentElement;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2}fdlg.scrollTop=0;(h?hInfo:mInfo)(i)}
-function closeF(){if(fdlg.open)fdlg.close();if(location.hash.startsWith('#f-')){const s=location.hash.slice(3);history.replaceState(null,'',location.pathname+location.search+(HF.some(i=>fSlug(i)===s)?'#sony-fox':'#mcu'))}}
+const fHome=()=>HF.some(i=>fSlug(i)===location.hash.slice(3))?'#sony-fox':'#mcu';
+function closeF(){quit(fdlg,fHome())}
 fdlg.addEventListener('click',e=>{if(e.target===fdlg)closeF()});
-fdlg.addEventListener('cancel',e=>{e.preventDefault();closeF()});
+fdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(fdlg,fHome())});
 
 /* ---------- HORS MCU : SONY ET FOX ---------- */
 const hfAll=[...HF].sort(byDate),hgKeys=Object.keys(HGR).filter(k=>horsOf(k).length);
@@ -1336,21 +1367,23 @@ const xdlg=$('#xdlg');
 function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])&&XF[m[1]](m[2]);if(!d){if(xdlg.open)xdlg.close();return}
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
  $('#xdC .xbtn').onclick=closeX;showSheet(xdlg)}
-function closeX(){if(xdlg.open)xdlg.close();if(location.hash.startsWith('#x-'))history.replaceState(null,'',location.pathname+location.search)}
-xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){closeX();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
- const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);closeX();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
-xdlg.addEventListener('cancel',e=>{e.preventDefault();closeX()});
+function closeX(){quit(xdlg,'')}
+xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
+ const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
+xdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(xdlg,'')});
 /* Retour à la fiche précédente */
 document.addEventListener('click',e=>{if(e.target.closest('.bkb'))history.back()});
-function closeC(){if(dlg.open)dlg.close();if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search+'#personnages')}
+function closeC(){quit(dlg,'#personnages')}
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeC()});
-dlg.addEventListener('cancel',e=>{e.preventDefault();closeC()});
+dlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(dlg,'#personnages')});
 function closeSheets(keep){[dlg,fdlg,xdlg,rdlg,$('#ddlg'),$('#sdlg')].forEach(d=>{if(d!==keep&&d.open)d.close()})}
-function route(e){const h=location.hash.slice(1);canBack=!!e?.oldURL&&/#[pfx]-/.test(e.oldURL);
+function route(e){const h=location.hash.slice(1),wasReturning=returning;returning=false;canBack=window.navigation?prevSheet():!!e?.oldURL&&isSheet(e.oldURL);
  if(h.startsWith('p-')){closeSheets(dlg);openC(h.slice(2))}
  else if(h.startsWith('f-')){closeSheets(fdlg);openF(h.slice(2))}
  else if(h.startsWith('x-')){closeSheets(xdlg);openX(h.slice(2))}
  else{closeSheets();
+  /* En revenant d'une fiche, la page est laissée là où elle était */
+  if(wasReturning)return;
   if(h.startsWith('u-')){selectVerse(h.slice(2),true);const t=$('#vSel');t.tabIndex=-1;t.focus({preventScroll:true})}
   else if(h.startsWith('g-'))document.getElementById(h)?.focus()}}
 addEventListener('hashchange',route);

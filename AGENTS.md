@@ -33,6 +33,15 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 - Champs de `chars.json` : `n` nom, `r` identité, `t` type (H, V, A, C), `g` codes d'équipes, `a` première apparition, `y` année, `c` créateurs, `u` univers, `o` origine, `p` pouvoirs, `m` première apparition à l'écran, `b` note « trou noir », `l` niveau cosmique, `w` page officielle, `i` URL du portrait.
 - `c` ne contient que des noms de créateurs, avec une seule orthographe par personne (« Dennis O'Neil », « Christopher Yost »).
 
+## Mobile
+
+La plupart des consultations se font sur téléphone Android : vérifier tout changement en petit écran et au toucher.
+
+- Retour d'Android (même demande « cancel » que la touche Échap) : remonte d'une fiche, puis la ferme. La croix et le fond ferment toute la pile et reviennent à la page, à l'endroit d'où l'on est parti, sans rien laisser que Retour puisse rouvrir.
+- Toute nouvelle fiche passe par `stepBack()` pour « cancel » et `quit()` pour la fermeture ; `stay()` ferme sans revenir en arrière quand on reste sur la page pour y faire autre chose. Sans l'API Navigation, fermer remplace seulement l'adresse.
+- Diagramme des relations sous 640 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
+- Aucune animation sans fin hors de l'écran ou derrière une fiche : les boucles JavaScript testent `inView()` et s'inscrivent dans `wakers` ; les animations CSS s'arrêtent sous la classe `fige`, posée sur les seules sections animées (la poser sur toute la page ralentit l'ouverture des fiches).
+
 ## Contenu
 
 - Tous les textes de l'application sont en français.
@@ -125,6 +134,6 @@ npm test
 
 ## Limites connues (au 25 décembre 2026)
 
-- Tests faits avec Chromium seulement.
+- Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il n'a pas été essayé sur un vrai téléphone.
 - Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 24 des personnages ajoutés avec les films Sony et Fox, et 18 des 31 ajoutés ensuite pour les distributions, n'ont pas de portrait (initiales).

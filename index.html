@@ -368,6 +368,7 @@ nav.menu .drop a{white-space:nowrap}
 #gauntlet .gm:hover,#gauntlet .gm[aria-pressed=true]{transform:scale(1.12)}
 #gauntlet text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
 .pulse{animation:pls 2.6s ease-in-out infinite}
+.fige :is(#spSvg,#dmSvg) *,.fige .pulse{animation-play-state:paused!important}
 #lxList details{margin:8px 0}
 #lxList summary{cursor:pointer;font-weight:700}
 .lxg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
@@ -568,6 +569,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 /* Hors des frises, un long titre passe à la ligne au lieu de faire déborder la fiche */
 #fdlg .row a.chip{white-space:normal;flex:0 1 auto;max-width:100%}
 .fgraph{width:100%;min-width:600px;height:auto;display:block}
+.fgraph.nar{min-width:0;max-width:440px;margin:0 auto}
 .fgraph image{opacity:0}.fgraph .ok image{opacity:1}.fgraph .ok .ini{display:none}.fgraph .ok .bg{fill:#fff}
 .fgl{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .fmap{width:100%;min-width:600px;height:auto;display:block}

@@ -241,7 +241,8 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   assert.match(await page.locator('#fdlg .mh span').innerText(), /X-Men et Deadpool · Fox/);
   assert.equal(await page.locator('#fdC a[href^="https://www.marvel.com"]').count(), 0);
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => location.hash), '#sony-fox');
+  /* Fermer revient à l'adresse d'où la fiche a été ouverte */
+  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'));
   const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
   await fiche('p-wolverine');
   assert.ok(await page.locator('#dlgC a[href="#f-logan"]').count() > 0);
@@ -251,6 +252,112 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   assert.match(ecran, /<a href="#f-daredevil">Daredevil<\/a> \(Fox, 2003\) ; Daredevil \(Netflix/);
   await fiche('x-annee-2002');
   assert.ok(await page.locator('#xdlg a[href="#f-spider-man"]').count() > 0);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+/* Sur Android, le bouton Retour envoie à la fiche la même demande de fermeture que la touche Échap */
+test('Retour remonte d’une fiche à la fois ; la croix revient à la page', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  const attendre = (hash, fiche) => page.waitForFunction(([h, f]) => (h.endsWith('-') ? location.hash.startsWith(h) : location.hash === h)
+    && [...document.querySelectorAll('dialog[open]')].map(d => d.id).join() === f, [hash, fiche]);
+  const ici = () => page.evaluate(() => ({hash: location.hash, y: Math.round(scrollY), rang: navigation.currentEntry.index}));
+  const film = page.locator('#mcuList button.ml').nth(5);
+  await film.scrollIntoViewIfNeeded();
+  const depart = await ici();
+  const ouvrirPile = async () => {
+    await film.click(); await attendre('#f-', 'fdlg');
+    const hFilm = (await ici()).hash;
+    await page.locator('#fdC a[href^="#p-"]').first().click(); await attendre('#p-', 'dlg');
+    const hPerso = (await ici()).hash;
+    await page.locator('#dlgC a[href^="#f-"]').first().click(); await attendre('#f-', 'fdlg');
+    return [hFilm, hPerso];
+  };
+
+  const [hFilm, hPerso] = await ouvrirPile();
+  /* La fiche d'une œuvre ouverte depuis une autre fiche a aussi son bouton de retour */
+  assert.equal(await page.locator('#fdlg .bkb').count(), 1);
+  await page.keyboard.press('Escape'); await attendre(hPerso, 'dlg');
+  await page.keyboard.press('Escape'); await attendre(hFilm, 'fdlg');
+  assert.equal(await page.locator('#fdlg .bkb').count(), 0);
+  await page.keyboard.press('Escape'); await attendre(depart.hash, '');
+  assert.deepEqual(await ici(), depart);
+
+  /* La croix ferme toute la pile : Retour ne rouvrira rien */
+  await ouvrirPile();
+  await page.locator('#fdlg .xbtn').click(); await attendre(depart.hash, '');
+  assert.deepEqual(await ici(), depart);
+
+  /* Un lien vers un univers quitte la fiche, et l'historique y ramène */
+  await film.click(); await attendre('#f-', 'fdlg');
+  await page.locator('#fdC .fmap a[href^="#u-"]').first().click(); await attendre('#u-', '');
+  await page.goBack(); await attendre(hFilm, 'fdlg');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('une fiche ouverte par son adresse se ferme sur sa section', async () => {
+  const {contexte, page, erreurs} = await ouvrir({url: site.url + '#f-deadpool'});
+  await page.waitForSelector('#fdlg[open] h4');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => location.hash === '#sony-fox' && !document.querySelector('dialog[open]'));
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('sur petit écran, les diagrammes de relations tiennent en largeur sans chevauchement', {timeout: 300_000}, async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.waitForFunction(() => window.__index?.length);
+  const {vus, defauts} = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const touche = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const defauts = [];
+    let vus = 0;
+    for (const {href} of window.__index.filter(e => e.href.startsWith('#f-'))) {
+      location.hash = href;
+      await new Promise(r => addEventListener('hashchange', r, {once: true}));
+      const svg = document.querySelector('#fdlg .fgraph');
+      if (!svg) continue;
+      vus++;
+      if (svg.getBoundingClientRect().width > svg.parentElement.clientWidth + 1) defauts.push(href + ' : trop large');
+      const boites = [...svg.querySelectorAll('g[transform]')].flatMap((g, n) => [...g.querySelectorAll('circle.bg, text.fgl')].map(e => ({n, r: e.getBoundingClientRect()})));
+      if (boites.some((a, i) => boites.some((b, j) => j > i && a.n !== b.n && touche(a.r, b.r)))) defauts.push(href + ' : chevauchement');
+    }
+    return {vus, defauts};
+  });
+  assert.ok(vus > 80, `${vus} diagrammes seulement`);
+  assert.deepEqual(defauts, []);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('les animations s’arrêtent hors de l’écran et derrière une fiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const tourne = () => page.evaluate(async () => {
+    const g = document.querySelectorAll('#orrery .nd')[1], avant = g.getAttribute('transform');
+    await new Promise(r => setTimeout(r, 400));
+    return g.getAttribute('transform') !== avant;
+  });
+  const infinies = () => page.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 300));
+    return document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length;
+  });
+  const aller = id => page.evaluate(id => document.getElementById(id).scrollIntoView({behavior: 'instant'}), id);
+
+  await aller('multivers');
+  await page.locator('#orrery').scrollIntoViewIfNeeded();
+  assert.equal(await tourne(), true, 'le système des univers tourne quand il est visible');
+  await aller('glossaire');
+  assert.equal(await infinies(), 0, 'aucune animation sans fin devant le glossaire');
+  assert.equal(await tourne(), false, 'le système des univers est arrêté hors de l’écran');
+  await aller('mondes');
+  assert.ok(await infinies() > 0, 'les mondes s’animent quand ils sont visibles');
+  await page.evaluate(() => { location.hash = 'p-thor'; });
+  await page.waitForSelector('#dlg[open] h4');
+  assert.equal(await infinies(), 0, 'rien ne s’anime derrière une fiche');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.ok(await infinies() > 0, 'les animations reprennent à la fermeture');
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
