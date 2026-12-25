@@ -569,6 +569,25 @@ test('une section demandée par son adresse reste atteinte quand les fiches arri
   await contexte.close();
 });
 
+test('rien ne s’allonge au-dessus d’une section après le défilement qui y mène', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  /* Hauteur de ce qui précède la section, relevée à l’instant du défilement */
+  await page.addInitScript(() => {
+    const avant = s => [...document.querySelectorAll('main > section')].filter(x => x.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING).map(x => `${x.id}:${x.offsetHeight}`);
+    const defiler = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (o) { if (this.matches('section')) window.__avant = avant(this); defiler.call(this, o); };
+    window.__precede = avant;
+  });
+  await page.goto('about:blank');
+  await page.goto(`${site.url}#personnages`);
+  await pret(page);
+  const {avant, apres} = await page.evaluate(() => ({avant: window.__avant, apres: window.__precede(document.getElementById('personnages'))}));
+  assert.ok(avant.some(h => h.startsWith('equipes:')), 'les équipes précèdent les personnages');
+  assert.deepEqual(apres, avant);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 describe('hors-ligne', () => {
   test('quand le réseau ne répond plus, la copie locale s’ouvre sans attendre', async t => {
     const lent = await servir();

@@ -1599,7 +1599,8 @@ fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r
  const ds=[...new Set(CH.map(c=>Math.floor(c.y/10)*10))].sort();$('#fD').insertAdjacentHTML('beforeend',ds.map(d=>`<option value="${d}">Années ${d}</option>`).join(''));
  teamsUI();charts();filt();bhList();showVerse('616');drawPyr();cos(cosI);selectVerse(curV);route();publishIndex();
  /* La page vient de s'allonger : le navigateur, qui défilait vers la section demandée, s'est arrêté trop tôt */
- const cible=document.getElementById(location.hash.slice(1));if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'});
+ /* Différé d'une micro-tâche : les boutons des listes repliées, qui allongent aussi la page, sont alors affichés */
+ const cible=document.getElementById(location.hash.slice(1));queueMicrotask(()=>{if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'})});
  addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:c.n,'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
 }
