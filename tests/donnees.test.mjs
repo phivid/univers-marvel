@@ -57,6 +57,15 @@ test('bios.json ne contient que des personnages connus', () => {
   assert.deepEqual(Object.keys(json('bios.json')).filter(n => !noms.has(n)), []);
 });
 
+test('la filiation de Diablo concorde entre les fiches', () => {
+  /* Comics, 2023 : Destinée l’a mis au monde, Mystique est son second parent, Azazel n’est pas son père */
+  const bios = json('bios.json');
+  assert.deepEqual(bios['Diablo (Kurt Wagner)'].fam, ['Destinée (mère)', 'Mystique (second parent)']);
+  for (const n of ['Destinée', 'Mystique']) assert.ok(bios[n].fam.includes('Diablo (Kurt Wagner) (fils)'), n);
+  const textes = [bios.Azazel.bio.join(' '), persos.find(c => c.n === 'Azazel').o, persos.find(c => c.n === 'Mystique').o];
+  for (const t of textes) assert.doesNotMatch(t, /(est présenté comme le|, )père de Diablo|mère de Diablo/);
+});
+
 test('distributions complémentaires et fiches de film désignent des fiches existantes', () => {
   const source = lire('app.js').match(/\nconst FILMS=(\{[\s\S]*?\});\n/)[1];
   const oeuvres = new Function('return ' + source)();

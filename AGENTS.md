@@ -61,6 +61,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - `ix` sert aux images larges dont le visage n'est pas au centre (position CSS `object-position`, reprise par les diagrammes).
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
+- Biographies (`bio` de `bios.json`) : deux ou trois courts paragraphes rédigés avec ses propres mots, centrés sur les comics (l'écran va dans `ecr`). Quand une histoire a été réécrite, dire la version actuelle et corriger aussi les fiches liées (`fam`, `o` de `chars.json`).
 
 ## Films hors MCU
 
@@ -98,6 +99,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
 - Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
 - Vérifié de même pour Vulcan, Umar, le Roi d'Ombre, Stryfe et les Sentinelles : première apparition et créateurs (Wikipédia et Marvel Database) ; biographies résumées à partir de ces articles, complétées de mémoire.
+- Le 25 décembre 2026, les biographies de 50 personnages très présents à l'écran (Professeur X, Magneto, Tante May, Deadpool, Venom, Elektra…) ont été réécrites d'après leur page marvel.com et Wikipédia en anglais, complétées par endroits de mémoire. Les champs voisins (`his`, `fam`, `all`, `enn`, `pou`) n'ont pas été relus.
 
 ## Sécurité
 
@@ -156,7 +158,7 @@ npm test
 ## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
-- Beaucoup de biographies détaillées sont courtes, et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- Beaucoup de biographies détaillées sont courtes (397 sur 504 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 8 personnages sur 504 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
 - Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction).
 - Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).
