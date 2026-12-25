@@ -43,7 +43,7 @@ button{cursor:pointer}
 .skip:focus{top:8px}
 #contenu:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.bar{height:22px;background:var(--red);border-radius:4px;transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+.bar{height:22px;background:var(--red);border-radius:4px;transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both;box-shadow:inset 0 0 0 1px light-dark(transparent,#ffffff4d)}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{from{opacity:0;transform:translateY(12px)}}
 .scroll{overflow-x:auto}
@@ -530,6 +530,7 @@ table.xt a{color:inherit;font-weight:700}
    <div class="card"><h3>Héros, vilains, ambigus, entités</h3><div id="chType"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-types">Analyse par type →</a></p></div>
    <div class="card"><h3>Créateurs les plus présents</h3><div id="chCre"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-createurs">Tous les créateurs →</a></p></div>
    <div class="card"><h3>Œuvres du MCU par phase</h3><div id="chMcu"></div><p class="small"><span style="color:var(--red)">■</span> films &nbsp;<span style="color:var(--blu)">■</span> séries et spéciaux &nbsp;<span style="color:var(--tea)">■</span> animation</p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-mcu">Le MCU en détail →</a></p></div>
+   <div class="card"><h3>Films Sony &amp; Fox par série</h3><div id="chHors"></div><p class="small" id="chHorsN"></p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-sony-fox">Sony &amp; Fox en détail →</a></p></div>
    <div class="card"><h3>Équipes les plus représentées</h3><div id="chTeam"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-equipes">Toutes les équipes →</a></p></div>
   </div>
  </div>

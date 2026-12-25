@@ -65,6 +65,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - La section fonctionne comme celle du MCU : cartes (une par série), frise, carte de détail, liste, ordre de sortie ou chronologique, lecture animée. Les deux sections passent par `oeuvres()` : un changement de l'une vaut pour l'autre.
 - Les univers Sony et Fox n'ont pas de chronologie commune : l'ordre de l'histoire est donné univers par univers.
 - Chaque série a une fiche `#x-franchise-<clé>`, avec son texte dans la section `franchise` de `fiches.json`.
+- « En chiffres » : la carte « Films Sony & Fox par série » et la fiche `#x-stats-sony-fox` sont calculées sur `HF` (films annoncés compris) ; les graphiques « MCU » ne les mélangent pas.
 - `HORS` : `[titre, date de sortie américaine, format F ou A, série]` ; `HGR` : nom, studio, couleur et nom court de chaque série ; `HSTORY` : ordre de l'histoire quand il diffère de l'ordre de sortie, et `HNOTE` : ce qu'il a d'incertain. La fiche (`FILMS`), les lieux (`FPL`) et le récit (`fiches.json`, section `film`) utilisent le même titre qu'une œuvre du MCU.
 - `OE` réunit `MCU` puis `HORS` : les indices du MCU ne changent pas. Tout ce qui ouvre ou relie une fiche passe par `OE` ; la frise, la liste, les phases et les chiffres « MCU » restent sur `MCU`.
 - Un titre doit donner une adresse `#f-` unique, MCU compris.

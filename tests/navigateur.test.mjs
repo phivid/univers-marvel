@@ -229,6 +229,26 @@ test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur s
   await contexte.close();
 });
 
+test('« En chiffres » : les films Sony et Fox par série, avec leur fiche détaillée', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  const barres = await page.locator('#chHors a.br').evaluateAll(l => l.map(a => [a.getAttribute('href'), +a.querySelector('.v').textContent]));
+  assert.equal(barres.length, 8);
+  assert.ok(barres.every(([h]) => h.startsWith('#x-franchise-')));
+  /* Les barres comptent tous les films de la section, ni plus ni moins */
+  assert.equal(barres.reduce((n, [, v]) => n + v, 0), await page.locator('#hfList button.ml').count());
+  await page.locator('#chiffres a[href="#x-stats-sony-fox"]').click();
+  await page.waitForSelector('dialog[open] h4');
+  const titres = await page.locator('dialog[open] h4').allInnerTexts();
+  for (const t of ['Films par série', 'Séries et décennies de sortie', 'Studios et formats', 'Sorties par année', 'Films par univers', 'Lieux les plus vus']) {
+    assert.ok(titres.some(x => x.toLowerCase() === t.toLowerCase()), `section absente : ${t}`);
+  }
+  assert.ok(await page.locator('dialog[open] a.br[href^="#p-"]').count() > 0);
+  /* Aucune barre ni valeur ne sort de la fiche */
+  assert.equal(await page.locator('dialog[open]').evaluate(d => { const f = d.getBoundingClientRect(); return [...d.querySelectorAll('.br, .br .v')].filter(e => { const r = e.getBoundingClientRect(); return r.left < f.left || r.right > f.right; }).length; }), 0);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('un autre nom mène à la fiche, sans confondre deux personnes', async () => {
   const {contexte, page, erreurs} = await ouvrir();
   const fiche = async adresse => {

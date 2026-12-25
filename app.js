@@ -1482,11 +1482,15 @@ const typeRows=(L,href)=>Object.keys(TP).map(t=>{const v=L.filter(c=>c.t===t).le
 const decRows=(L,href)=>decades().map(d=>{const v=L.filter(c=>decOf(c)===d).length;return[`Années ${d}`,v,GREY,v&&href?href(d):'']});
 const workKinds=[['F','films','var(--red)'],['S','séries et spéciaux','var(--blu)'],['A','animation','var(--tea)']];
 const phaseRows=()=>{const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);return `<a class="br" href="#x-phase-${p[0]}" title="Phase ${p[0]} : voir le détail"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%">${workKinds.map(([k,,c])=>`<i style="flex:${f.filter(m=>m[2]===k).length};background:${c}"></i>`).join('')}</div><span class="v">${f.length}</span></a>`}).join('')};
+/* Films Sony et Fox par série, de la plus fournie à la moins fournie */
+const horsRows=()=>hgKeys.map(k=>[HGR[k][0],horsOf(k).length,HGR[k][2],'#x-franchise-'+k]).sort((a,b)=>b[1]-a[1]);
 function charts(){const dr=decRows(CH,d=>'#x-dec-'+d),mx=Math.max(...dr.map(r=>r[1]));bars('#chDec',dr.map(r=>[r[0],r[1],r[1]===mx?'var(--red)':GREY,r[3]]),mx);
  const top=dr.reduce((a,b)=>b[1]>a[1]?b:a);$('#chTitle').textContent=`Les ${top[0].toLowerCase()} ont créé le plus de personnages de ces fiches`;
  bars('#chType',typeRows(CH,t=>'#x-type-'+t));
  bars('#chCre',creRows(CH,12));
  $('#chMcu').innerHTML=phaseRows();
+ bars('#chHors',horsRows());
+ $('#chHorsN').textContent=`${HF.length} films, dont ${HF.filter(i=>iso(OE[i][1])<=today).length} déjà sortis`;
  bars('#chTeam',Object.entries(TEAMS).map(([k,t])=>[t[0],teamN(k),t[3],'#x-team-'+k]).sort((a,b)=>b[1]-a[1]).slice(0,12))}
 
 /* ---------- FICHES « EN CHIFFRES » ---------- */
@@ -1542,6 +1546,8 @@ const STATS={
   return `<p>${all.length} noms sont crédités dans les fiches ; un personnage compte pour chacun de ses créateurs. Touchez un nom pour sa fiche.</p>`+barSec('Les duos les plus fréquents',duos.map(([d,v])=>[d,v,purple,'#x-createur-'+slug(d.split(' et ')[0])]))+barSec('Classement complet',all.map(([n,v],i)=>[n,v,i<2?'var(--red)':GREY,'#x-createur-'+slug(n)]))}],
  mcu:['Le MCU en chiffres',()=>{const years=tally(MCU,m=>m[1].slice(0,4)).sort((a,b)=>a[0].localeCompare(b[0]));
   return `<div class="bsec">${phaseRows()}</div>`+sec('Phases et formats',xtable(workKinds.map(([,l])=>[l,'']),PHASES.map(p=>[`Phase ${p[0]}`,'#x-phase-'+p[0],workKinds.map(([k])=>[MCU.filter(m=>m[3]===p[0]&&m[2]===k).length,''])])))+barSec('Sorties par année',years.map(([y,v])=>[y,v,blue,'#x-annee-'+y]))+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(MW_,20))+barSec('Lieux les plus vus',placeRows(MW_,15))}],
+ 'sony-fox':['Sony et Fox en chiffres',()=>{const year=i=>+OE[i][1].slice(0,4),dec=i=>Math.floor(year(i)/10)*10,D=[...new Set(HF.map(dec))].sort((a,b)=>a-b),studio=i=>HGR[OE[i][3]][1].split(',')[0];
+  return `<p>Les longs métrages Marvel de Sony et de la Fox, hors MCU, films annoncés compris. Touchez une barre ou le nom d’une série pour sa fiche.</p>`+barSec('Films par série',horsRows())+sec('Séries et décennies de sortie',xtable(D.map(d=>[`Années ${d}`,'']),hgKeys.map(k=>[HGR[k][0],'#x-franchise-'+k,D.map(d=>[horsOf(k).filter(i=>dec(i)===d).length,''])])))+sec('Studios et formats',xtable([['Prises de vues réelles',''],['Animation','']],tally(HF,studio).map(([s])=>[s,'',['F','A'].map(f=>[HF.filter(i=>studio(i)===s&&OE[i][2]===f).length,''])])))+barSec('Sorties par année',tally(HF,year).sort((a,b)=>a[0]-b[0]).map(([y,v])=>[String(y),v,blue,'#x-annee-'+y]))+barSec('Films par univers',tally(HF,fUniv).map(([u,v])=>[wName(u),v,purple,uHref(u)]))+barSec('Personnages les plus présents (nombre de films)',onScreen(HF,20))+barSec('Lieux les plus vus',placeRows(HF,15))}],
  equipes:['Toutes les équipes',()=>{const all=Object.keys(TEAMS).map(g=>[g,teamN(g)]).sort((a,b)=>b[1]-a[1]),T=Object.keys(TP);
   return barSec('Classement complet',all.map(([g,v])=>[TEAMS[g][0],v,TEAMS[g][3],'#x-team-'+g]))+sec('Composition par type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),all.map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))+barSec('Personnages passés par le plus d’équipes',[...CH].sort((a,b)=>b.g.length-a.g.length||a.n.localeCompare(b.n,'fr')).slice(0,12).map(c=>[c.n,c.g.length,TC[c.t],'#p-'+c.s]))}]};
 XF.stats=k=>{if(!Object.hasOwn(STATS,k))return;const [title,f]=STATS[k];return{title,sub:'En chiffres · calculé à partir des fiches de cette page',bg:'#3b2a6e',html:f()}};
