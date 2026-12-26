@@ -243,7 +243,7 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
     if (adresses.has(slug(titre))) faux('adresse déjà prise');
     adresses.add(slug(titre));
     if (!groupes[groupe]) faux(`groupe ${groupe}`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || format !== 'A') faux('date ou format');
+    if (!/^\d{4}-\d{2}(-\d{2})?$/.test(date) || !['A', 'C', 'W', 'X'].includes(format)) faux('date ou format');
     if (!textes.serie[slug(titre)]) faux('pas de récit dans fiches.json');
     if (!f) { faux('pas de fiche dans FILMS'); continue; }
     /* Chaque série animée est dans un univers d'animation, qui a sa fiche détaillée */
@@ -258,7 +258,10 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
     }
   }
   assert.deepEqual(anim.map(t => t[1]), anim.map(t => t[1]).sort(), 'ANIM suit les dates');
-  assert.equal(anim.length, 87);
+  assert.equal(anim.length, 125);
+  /* Deux productions LEGO dont le jour de sortie n'est pas établi */
+  assert.deepEqual(anim.filter(t => t[1].length === 7).map(t => t[0]),
+    ['LEGO Marvel Super Heroes: Guardians of the Galaxy – The Thanos Threat', 'LEGO Marvel Spider-Man: Vexed by Venom']);
   /* La date d'une série japonaise n'est pas celle des États-Unis : la fiche dit « Japon » */
   const pays = table('PAYS'), japonaises = anim.filter(([, , , g]) => /^(Animax|TV Tokyo|Dlife)$/.test(groupes[g][1]));
   assert.equal(japonaises.length, 7);

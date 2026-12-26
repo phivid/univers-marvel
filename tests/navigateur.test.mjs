@@ -461,8 +461,8 @@ test('films d’animation : fiches, pays de sortie, images créditées et lignes
 
 test('séries animées : section, univers, fiches, liens et parcours', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#animPhases a[href^="#x-franchise-"]').count(), 44);
-  assert.equal(await page.locator('#animTrack .dot').count(), 87);
+  assert.equal(await page.locator('#animPhases a[href^="#x-franchise-"]').count(), 56);
+  assert.equal(await page.locator('#animTrack .dot').count(), 125);
   /* La frise a une ligne pour Disney et une pour les séries japonaises */
   const lignesFrise = await page.$eval('#animTrack', t => {
     const noms = [...t.querySelectorAll('.lane')].map(l => [parseFloat(l.style.top), l.textContent]);
@@ -474,12 +474,16 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
   assert.equal(ligne['Ultimate Spider-Man, saison 1'], 'Disney');
   assert.equal(ligne['M.O.D.O.K.'], 'Autres chaînes');
   assert.equal(ligne['X-Men (1992), saison 1'], 'Fox Kids');
-  assert.equal(await page.locator('#animList button.ml').count(), 87);
+  /* Ce qui n'est pas une série a sa ligne */
+  assert.equal(ligne['Baymax!'], 'Disney');
+  for (const t of ['What The--?!', 'Spider-Ham: Caught in a Ham', 'LEGO Marvel Avengers: Code Red'])
+    assert.equal(ligne[t], 'Courts, spéciaux et webséries', t);
+  assert.equal(await page.locator('#animList button.ml').count(), 125);
   await page.locator('#aOrdC').click();
-  assert.equal(await page.locator('#animList button.ml').count(), 87);
+  assert.equal(await page.locator('#animList button.ml').count(), 125);
   /* Un bloc par univers : ils n'ont pas de chronologie commune */
   const univers = await page.locator('#animList h3').allInnerTexts();
-  assert.equal(univers.length, 30);
+  assert.equal(univers.length, 39);
   assert.ok(univers.includes('Terre-92131 · X-Men et Spider-Man des années 1990'), univers.join(', '));
   await page.locator('#animList button.ml', {hasText: 'X-Men (1992), saison 1'}).click();
   await page.waitForSelector('#fdlg[open] h4');
@@ -491,12 +495,14 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
   for (const [perso, cible] of [['morph', 'x-men-1992-saison-1'], ['century', 'iron-man-1994-saison-1'], ['lady-dorma', 'the-marvel-super-heroes'],
       ['robbie-robertson', 'spider-man-telefilm-1977'], ['swarm', 'spider-man-and-his-amazing-friends-saison-1'],
       ['spyke', 'x-men-evolution-saison-1'], ['lucia-von-bardas', 'les-4-fantastiques-2006'], ['armor', 'marvel-anime-x-men'],
-      ['obake', 'les-nouveaux-heros-la-serie-saison-1'], ['hit-monkey', 'hit-monkey-saison-1']]) {
+      ['obake', 'les-nouveaux-heros-la-serie-saison-1'], ['hit-monkey', 'hit-monkey-saison-1'],
+      ['songbird', 'marvel-rising-battle-of-the-bands'], ['demolition-man', 'lego-marvel-avengers-mission-demolition'],
+      ['docteur-crawdaddy', 'spider-ham-caught-in-a-ham']]) {
     await page.evaluate(p => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = 'p-' + p; }, perso);
     await page.waitForSelector('#dlg[open] h4');
     assert.equal(await page.locator('#dlgC h4:text-is("À l\'écran") + p a').getAttribute('href'), '#f-' + cible, perso);
   }
-  assert.match(await page.locator('#dlgC').innerText(), /Séries animées avec sa fiche/);
+  assert.match(await page.locator('#dlgC').innerText(), /Séries et courts animés avec sa fiche/);
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
   const lire = () => page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
     if (e.tagName === 'H3') b.push([e.textContent]);
@@ -511,7 +517,43 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
   /* Chaque série animée est dans une ligne temporelle, et une seule */
   for (const t of titres) assert.equal(lignes.flatMap(b => b.slice(1)).filter(x => x === t).length, 1, t);
   await page.click('#pvC');
-  assert.equal((await lire()).find(b => b[0] === 'Séries animées').length - 1, 87);
+  assert.equal((await lire()).find(b => b[0] === 'Séries et courts métrages animés').length - 1, 125);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('courts, spéciaux et webséries animés : fiches, filtres du parcours et Spider-Verse', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async s => {
+    await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = 'f-' + h; }, s);
+    await page.waitForSelector('#fdlg[open] h4');
+    return page.locator('#fdC').innerText();
+  };
+  const special = await fiche('lego-marvel-avengers-code-red');
+  assert.match(await page.locator('#fdlg .mh span').innerText(), /^Épisode spécial/);
+  assert.match(special, /Œuvre n° \d+ sur 11 de « LEGO Marvel »/);
+  assert.match(special, /Auteurs/i);
+  assert.match(await fiche('spider-ham-caught-in-a-ham'), /Studio|Auteurs/i);
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
+  const trois = ['LEGO Marvel Avengers: Code Red', 'What The--?!', 'X-Men (1992), saison 1'];
+  const presents = async () => { const t = await titres(); return trois.map(x => t.includes(x)); };
+  assert.deepEqual(await presents(), [true, true, true]);
+  /* Un court animé suit les deux filtres, une série animée le seul filtre « Animation » */
+  await page.click('#pvFiltres [data-k="S"]');
+  assert.deepEqual(await presents(), [false, false, true]);
+  await page.click('#pvFiltres [data-k="S"]');
+  await page.click('#pvFiltres [data-k="A"]');
+  assert.deepEqual(await presents(), [false, false, false]);
+  await page.click('#pvFiltres [data-k="A"]');
+  await page.click('#pvL');
+  const bloc = await page.$eval('#pvList', l => {
+    const t = [...l.children], i = t.findIndex(e => e.tagName === 'H3' && e.textContent === 'Spider-Verse'), b = [];
+    for (const e of t.slice(i + 1)) { if (e.tagName === 'H3') break; if (e.classList.contains('pv')) b.push(e.querySelector('a, b').textContent); }
+    return b;
+  });
+  assert.deepEqual(bloc, ['Spider-Ham: Caught in a Ham', 'Spider-Man : New Generation', 'The Spider Within: A Spider-Verse Story',
+    'Spider-Man : Across the Spider-Verse', 'Spider-Man : Beyond the Spider-Verse']);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -658,7 +700,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
