@@ -252,7 +252,7 @@ test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur s
 test('« En chiffres » : les films hors MCU par série, avec leur fiche détaillée', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const barres = await page.locator('#chHors a.br').evaluateAll(l => l.map(a => [a.getAttribute('href'), +a.querySelector('.v').textContent]));
-  assert.equal(barres.length, 14);
+  assert.equal(barres.length, 20);
   assert.ok(barres.every(([h]) => h.startsWith('#x-franchise-')));
   /* Les barres comptent tous les films de la section, ni plus ni moins */
   assert.equal(barres.reduce((n, [, v]) => n + v, 0), await page.locator('#hfList button.ml').count());
@@ -296,7 +296,7 @@ test('un autre nom mène à la fiche, sans confondre deux personnes', async () =
 
 test('films hors MCU : section, fiches de personnage et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 14);
+  assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 20);
   const films = await page.locator('#hfList button.ml').count();
   assert.ok(films >= 34);
   assert.equal(await page.locator('#hfTrack .dot').count(), films);
@@ -423,6 +423,38 @@ test('courts métrages récents : fiches, liens et place dans les parcours', asy
   assert.ok(bloc('Courts métrages hors de la chronologie de marvel.com').includes("Peter's To-Do List"));
   assert.ok(!bloc("Séries d'ABC, Hulu et Freeform").includes("Peter's To-Do List"));
   assert.deepEqual(bloc('Team Thor · Terre-16828'), ['Team Thor', 'Team Thor : Partie 2', 'Team Darryl']);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('films d’animation : fiches, pays de sortie, images créditées et lignes temporelles', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
+  /* Une œuvre japonaise n'est pas datée des États-Unis */
+  const sortie = () => page.locator('#fdC dl dd').first().innerText();
+  for (const s of ['dracula-sovereign-of-the-damned', 'frankenstein-legend-of-terror', 'spider-man-serie-japonaise', 'spider-man-film-japonais-1978']) {
+    await fiche('f-' + s);
+    assert.match(await sortie(), /\(Japon\)$/, s);
+  }
+  await fiche('f-les-vengeurs-ultimate');
+  assert.match(await sortie(), /\(États-Unis\)$/);
+  /* Les portraits des diagrammes viennent aussi de la Marvel Database : la mention le dit */
+  assert.match(await page.locator('#fdC').innerText(), /Images © Marvel[^\n]*Marvel Database\./);
+  await fiche('p-domini');
+  assert.match(await page.locator('#dlgC').innerText(), /Image © Marvel, affichée depuis la Marvel Database\./);
+  /* La fiche d'un personnage mène au film cité dans « À l'écran » */
+  await fiche('p-hiro-hamada');
+  assert.equal(await page.locator('#dlgC h4:text-is("À l\'écran") + p a').getAttribute('href'), '#f-les-nouveaux-heros');
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.click('#pvL');
+  const blocs = await page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
+    if (e.tagName === 'H3') b.push([e.textContent]);
+    else if (e.classList.contains('pv')) b.at(-1).push(e.querySelector('a, b').textContent);
+    return b;
+  }, []));
+  const bloc = titre => blocs.find(b => b[0] === titre)?.slice(1);
+  assert.deepEqual(bloc('Téléfilms Toei · Terre-800801'), ['Frankenstein : Legend of Terror', 'Dracula : Sovereign of the Damned']);
+  assert.deepEqual(bloc('Thor et Hulk animés · Terre-8096'), ['Thor : Légendes d’Asgard', 'Hulk vs. Thor et Wolverine']);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

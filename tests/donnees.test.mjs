@@ -223,3 +223,11 @@ test('d3 est la version 7.8.5 non modifiée', () => {
   const empreinte = createHash('sha512').update(readFileSync(join(RACINE, 'vendor/d3.min.js'))).digest('base64');
   assert.equal(empreinte, 'M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==');
 });
+
+test('« À l’écran » : le studio d’un film d’animation est reconnu, sinon le lien n’est pas créé', () => {
+  const app = lire('app.js');
+  const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\]);\n/)[1])();
+  const studios = new RegExp(app.match(/\/\^ \\\((\(Sony[^)]*\))\//)[1]);
+  const oublies = persos.filter(c => hors.some(([t, , format]) => format === 'A' && c.m.startsWith(t + ' (') && !studios.test(c.m.slice(t.length + 2).split(',')[0])));
+  assert.deepEqual(oublies.map(c => `${c.n} : ${c.m}`), []);
+});
