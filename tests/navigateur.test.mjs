@@ -84,7 +84,7 @@ test('toutes les fiches s’ouvrent et aucun lien ne mène nulle part', {timeout
     let ouvertes = 0;
     const signaler = m => { if (echecs.length < 25) echecs.push(m); };
     const controler = (dialogue, h) => {
-      const texte = dialogue.innerText.match(/.{0,30}(undefined|NaN|\[object|Chargement).{0,10}/);
+      const texte = dialogue.innerText.match(/.{0,30}(undefined|NaN|\[object|Chargement|déroule en \?).{0,10}/);
       if (texte) signaler(`${h} : texte suspect « ${texte[0]} »`);
       if (dialogue.scrollWidth > dialogue.clientWidth + 1) signaler(`${h} : la fiche déborde`);
     };
@@ -323,14 +323,17 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
   await contexte.close();
 });
 
-test('séries Netflix et courts métrages : section, chronologie, fiches et liens', async () => {
+test('autres séries et courts métrages : section, chronologie, fiches et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 7);
-  assert.equal(await page.locator('#tvTrack .dot').count(), 18);
-  assert.equal(await page.locator('#tvList button.ml').count(), 18);
+  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 15);
+  assert.equal(await page.locator('#tvTrack .dot').count(), 39);
+  assert.equal(await page.locator('#tvList button.ml').count(), 39);
   await page.locator('#nOrdC').click();
   const titres = await page.locator('#tvList button.ml b').allInnerTexts();
-  assert.equal(titres.length, 18);
+  assert.equal(titres.length, 39);
+  /* marvel.com ne place pas ces séries : elles suivent, et chaque univers a son titre */
+  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-17040 · Legion', 'Terre-17372 · The Gifted', 'Helstrom']);
+  assert.doesNotMatch(await page.locator('#tvList').innerText(), /déroule en \?/);
   assert.ok(titres.indexOf('Agent Carter (court métrage)') < titres.indexOf('Le Consultant'));
   assert.ok(titres.indexOf('Daredevil, saison 1') < titres.indexOf('The Defenders'));
   await page.locator('#tvList button.ml', {hasText: 'Daredevil, saison 1'}).click();
@@ -345,6 +348,14 @@ test('séries Netflix et courts métrages : section, chronologie, fiches et lien
   await fiche('p-daredevil');
   assert.ok(await page.locator('#dlgC a[href="#f-daredevil-saison-3"]').count() > 0);
   assert.ok(await page.locator('#dlgC a[href="#f-the-defenders"]').count() > 0);
+  /* Une série d’un autre univers le dit, et la première apparition à l’écran mène à la série */
+  await fiche('f-legion-saison-1');
+  assert.match(await page.locator('#fdlg').innerText(), /un autre univers, hors de la chronologie du MCU/);
+  assert.ok(await page.locator('#fdlg a[href="#u-17040"]').count() > 0);
+  await fiche('f-runaways-saison-1');
+  assert.match(await page.locator('#fdlg').innerText(), /marvel\.com ne place pas cette saison/);
+  await fiche('p-quake');
+  assert.ok(await page.locator('#dlgC a[href="#f-les-agents-du-s-h-i-e-l-d-saison-1"]').count() > 0);
   await fiche('x-franchise-os');
   assert.equal(await page.locator('#xdlg a[href="#f-article-47"]').count() > 0, true);
   assert.deepEqual(erreurs, []);
@@ -484,7 +495,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -547,7 +558,7 @@ describe('accessibilité', () => {
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
-  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['glGrid', 8], ['bhList', 8]]) {
+  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -571,7 +582,7 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
   assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'glGrid', 'bhList'])
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
   await contexte.close();
 });
@@ -610,7 +621,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
   const sortie = await titres();
-  assert.ok(sortie.length >= 120, `${sortie.length} œuvres`);
+  assert.ok(sortie.length >= 141, `${sortie.length} œuvres`);
   assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
   for (const id of ['#pvC', '#pvL']) {
     await page.click(id);

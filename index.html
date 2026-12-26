@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Univers Marvel</title>
-<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 546 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, séries Netflix et films Sony et Fox compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 649 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les séries d'ABC, Netflix, Hulu et FX et les films Sony et Fox compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e62429">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -111,7 +111,7 @@ nav.menu .drop a{white-space:nowrap}
  <div class="wrap">
   <span class="logo" aria-hidden="true">MARVEL</span>
   <nav class="menu" aria-label="Sections">
-   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Netflix</a><a href="#sony-fox">Sony &amp; Fox</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
+   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#sony-fox">Sony &amp; Fox</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
    <div class="more" hidden><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop" aria-label="Plus de sections">…</button><div class="drop" id="navDrop" hidden></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
@@ -612,11 +612,12 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <section id="series" class="band">
  <div class="wrap">
-  <h2>Séries Netflix et courts métrages</h2>
-  <p class="lead">Les treize saisons que Marvel a produites pour Netflix, de Daredevil au Punisher, et les cinq « One-Shots » publiés avec les films. marvel.com les place dans la chronologie du MCU. Dates de première diffusion américaines.</p>
-  <div class="phases" id="tvPhases"></div>
+  <h2>Autres séries et courts métrages</h2>
+  <p class="lead">Les séries en prises de vues réelles diffusées de 2013 à 2020 par ABC, Netflix, Hulu, Freeform, FX et Fox, et les cinq « One-Shots » publiés avec les films. marvel.com place les séries Netflix et les courts métrages dans la chronologie du MCU, mais pas les autres. Dates de première diffusion américaines.</p>
+  <div class="phases plie p6" id="tvPhases"></div>
+  <button type="button" class="chip deplier" aria-controls="tvPhases" aria-expanded="false" data-quoi="séries"></button>
   <div class="row"><button class="chip" id="nOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="nOrdC" aria-pressed="false">Ordre chronologique</button><button class="chip" id="nPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="tvTrack" aria-label="Frise des séries Netflix et des courts métrages"></div></div>
+  <div class="scroll" style="margin-top:12px"><div id="tvTrack" aria-label="Frise des autres séries et des courts métrages"></div></div>
   <div class="card mcud" id="tvInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
   <div class="plie p12" id="tvList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="tvList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>

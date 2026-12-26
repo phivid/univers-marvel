@@ -76,12 +76,16 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Un titre doit donner une adresse `#f-` unique, MCU compris.
 - Dans le champ `m` d'un personnage, écrire `Titre (Sony, année)` ou `Titre (Fox, année)` : c'est ce qui crée le lien (« Daredevil (Netflix, …) » ne doit pas mener au film de la Fox).
 
-## Séries Netflix et courts métrages
+## Autres séries et courts métrages
 
-- Section `#series` (menu « Netflix ») : les 13 saisons produites par Marvel pour Netflix et les 5 « One-Shots ». Elle fonctionne comme celles du MCU et de Sony & Fox : elle passe aussi par `oeuvres()`.
+- Section `#series` (menu « Séries ») : les séries Marvel en prises de vues réelles hors Disney+ diffusées de 2013 à 2020 (ABC, Netflix, Hulu, Freeform, FX, Fox : 34 saisons) et les 5 « One-Shots ». Elle fonctionne comme celles du MCU et de Sony & Fox : elle passe aussi par `oeuvres()`. Pas encore couverts : les séries et téléfilms plus anciens (à traiter avec les films anciens) et la websérie « Slingshot ».
 - `TELE` : `[titre, date de première diffusion américaine, format S (série) ou C (court métrage), groupe, précision]`, dans l'ordre des dates ; `TGR` : nom, diffuseur, couleur et nom court de chaque groupe. La fiche est dans `FILMS`, les lieux dans `FPL`, le récit dans la section `serie` de `fiches.json`, et chaque groupe a un texte dans la section `franchise` (fiche `#x-franchise-<clé>`).
-- Une saison est une œuvre : titre « Daredevil, saison 1 ». Le court métrage Agent Carter s'écrit « Agent Carter (court métrage) » : le titre « Agent Carter » est réservé à la série, pas encore ajoutée.
-- Ces œuvres sont du MCU pour marvel.com : elles figurent dans `MSTORY` à la place que sa chronologie leur donne, et dans le parcours comme facultatives. La frise, les phases et les chiffres « MCU » ne les comptent pas.
+- Une saison est une œuvre : titre « Daredevil, saison 1 » ; une série d'une seule saison garde son nom (« Inhumans », « Helstrom »). Le court métrage s'écrit « Agent Carter (court métrage) » : le titre « Agent Carter » est le groupe de la série.
+- Les séries Netflix et les One-Shots figurent dans `MSTORY`, à la place que la chronologie de marvel.com leur donne. marvel.com ne place pas les autres : ne pas les y ajouter. Elles suivent à part (« Hors de la chronologie de marvel.com »), leur lien avec les films étant débattu. La frise, les phases et les chiffres « MCU » ne comptent aucune de ces œuvres.
+- Un autre univers (Legion : Terre-17040 ; The Gifted : Terre-17372 ; Helstrom, désigné provisoirement TRN836) : le 6ᵉ élément de `FILMS`, les lieux dans `FPL` et le champ `u` des personnages reprennent l'identifiant d'une entrée de `VERSES`, et la série a son bloc dans `LIGNES`.
+- Dans le champ `m` d'un personnage, écrire `Nom de la série (diffuseur, année)` avec le nom et le diffuseur de `TGR` : c'est ce qui crée le lien.
+- Une année d'histoire inconnue s'écrit `''` ou `?` dans `FILMS` : ne pas l'afficher.
+- Un personnage vu seulement en série n'a pas de libellé « Film · … ».
 
 ## Parcours de visionnage
 
@@ -115,6 +119,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Vérifié le 25 décembre 2026 sur Wikipédia en anglais : dates, réalisation, scénario, durée, recettes, distribution et récit des films Sony et Fox sortis ; sur Marvel Database : première apparition et créateurs des 53 personnages ajoutés avec eux. La partie « comics » de leurs biographies est rédigée de mémoire.
 - Vérifié de même pour les 31 personnages des distributions : première apparition et créateurs des personnages issus des comics ; leurs biographies sont en partie rédigées de mémoire.
 - Vérifié le 25 décembre 2026 pour les séries Netflix et les One-Shots : dates sur les pages de saison de marvel.com (saisons 1 de Daredevil, Jessica Jones et Luke Cage et One-Shots : Wikipédia en anglais, titres français des One-Shots sur Wikipédia en français) ; épisodes, auteurs et distributions sur Wikipédia en anglais ; première apparition et créateurs des 42 personnages ajoutés sur Marvel Database. Leurs biographies et les lieux des œuvres sont en partie rédigés de mémoire.
+- Vérifié le 26 décembre 2026 pour les séries d'ABC, Hulu, Freeform, FX et Fox : dates, épisodes, auteurs, distributions et récits sur Wikipédia en anglais ; univers, première apparition et créateurs des personnages issus des comics sur Marvel Database. Leurs biographies et les lieux des œuvres sont en partie rédigés de mémoire.
 - Vérifié de même pour Vulcan, Umar, le Roi d'Ombre, Stryfe et les Sentinelles : première apparition et créateurs (Wikipédia et Marvel Database) ; biographies résumées à partir de ces articles, complétées de mémoire.
 - Le 25 décembre 2026, les biographies de 50 personnages très présents à l'écran (Professeur X, Magneto, Tante May, Deadpool, Venom, Elektra…) ont été réécrites d'après leur page marvel.com et Wikipédia en anglais, complétées par endroits de mémoire. Les champs voisins (`his`, `fam`, `all`, `enn`, `pou`) n'ont pas été relus.
 - Le 25 décembre 2026, 50 autres biographies (Gwen Stacy, Jane Foster, Cable, Namor, Blade, Kitty Pryde…) ont été réécrites de la même façon. Leurs champs voisins n'ont été que survolés (trois contradictions corrigées).
@@ -176,7 +181,7 @@ npm test
 ## Limites connues (au 25 décembre 2026)
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
-- Beaucoup de biographies détaillées sont courtes (387 sur 546 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
-- 8 personnages sur 546 n'ont pas de portrait (initiales) : Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
-- Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction). Celles des séries Netflix et des One-Shots prises sur Marvel Database ont été contrôlées de même le 26 décembre 2026 (une correction : Amy Bendix, puis nouvelle image contrôlée).
+- Beaucoup de biographies détaillées sont courtes (489 sur 649 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- 9 personnages sur 649 n'ont pas de portrait (initiales) : Kasius (aucune image dans sa fiche Marvel Database, 26 décembre 2026), Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle.
+- Images à l'écran (25 décembre 2026) : 441 personnages. Celles de marvel.com ont été vérifiées à l'œil ; celles de la Marvel Database ont été choisies d'après la fiche du wiki et le nom du fichier, puis contrôlées par l'utilisateur sur une planche (aucune correction). Celles des séries Netflix et des One-Shots prises sur Marvel Database ont été contrôlées de même le 26 décembre 2026 (une correction : Amy Bendix, puis nouvelle image contrôlée). Celles des séries d’ABC, Hulu, Freeform, FX et Fox, prises sur Marvel Database, ont été contrôlées de même le 26 décembre 2026 (aucune correction).
 - Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).
