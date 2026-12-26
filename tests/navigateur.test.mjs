@@ -325,14 +325,14 @@ test('films hors MCU : section, fiches de personnage et liens', async () => {
 
 test('autres séries et courts métrages : section, chronologie, fiches et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 22);
-  assert.equal(await page.locator('#tvTrack .dot').count(), 63);
-  assert.equal(await page.locator('#tvList button.ml').count(), 63);
+  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 24);
+  assert.equal(await page.locator('#tvTrack .dot').count(), 70);
+  assert.equal(await page.locator('#tvList button.ml').count(), 70);
   await page.locator('#nOrdC').click();
   const titres = await page.locator('#tvList button.ml b').allInnerTexts();
-  assert.equal(titres.length, 63);
+  assert.equal(titres.length, 70);
   /* marvel.com ne place pas ces séries : elles suivent, et chaque univers a son titre */
-  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-57780 · Spidey Super Stories', 'Terre-730911 · The Amazing Spider-Man (télévision)', "Terre-400005 · L'Incroyable Hulk (télévision)", 'Terre-51778 · Spider-Man japonais', 'Terre-96173 · Téléfilm Docteur Strange', 'Terre-600043 · Téléfilms Captain America', 'Terre-635972 · Pilote Power Pack', 'Terre-700029 · Téléfilm Generation X', 'Terre-5724 · Téléfilm Nick Fury', 'Terre-26320 · Univers des films Blade', 'Terre-17040 · Legion', 'Terre-17372 · The Gifted', 'Helstrom']);
+  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-57780 · Spidey Super Stories', 'Terre-730911 · The Amazing Spider-Man (télévision)', "Terre-400005 · L'Incroyable Hulk (télévision)", 'Terre-51778 · Spider-Man japonais', 'Terre-96173 · Téléfilm Docteur Strange', 'Terre-600043 · Téléfilms Captain America', 'Terre-635972 · Pilote Power Pack', 'Terre-700029 · Téléfilm Generation X', 'Terre-5724 · Téléfilm Nick Fury', 'Terre-26320 · Univers des films Blade', 'Terre-16828 · Team Thor', 'Terre-17040 · Legion', 'Terre-10005 · Univers X-Men de la Fox', 'Terre-17372 · The Gifted', 'Helstrom']);
   assert.doesNotMatch(await page.locator('#tvList').innerText(), /déroule en \?/);
   assert.ok(titres.indexOf('Agent Carter (court métrage)') < titres.indexOf('Le Consultant'));
   assert.ok(titres.indexOf('Daredevil, saison 1') < titres.indexOf('The Defenders'));
@@ -393,6 +393,36 @@ test('films et séries anciens : liens sans confusion de titres, formats et univ
   const titres = await page.locator('#pvList h3').allInnerTexts();
   for (const t of ['Blade · Terre-26320', "L'Incroyable Hulk à la télévision · Terre-400005", 'Man-Thing · Terre-58460'])
     assert.ok(titres.some(x => x.toLowerCase() === t.toLowerCase()), t);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('courts métrages récents : fiches, liens et place dans les parcours', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
+  /* Un court métrage que marvel.com ne place pas le dit, sans parler de série */
+  await fiche('f-peter-s-to-do-list');
+  const texte = await page.locator('#fdlg').innerText();
+  assert.match(texte, /ne place pas ce court métrage/);
+  assert.doesNotMatch(texte, /cette série/);
+  await fiche('p-darryl-jacobson');
+  assert.ok(await page.locator('#dlgC a[href="#f-team-thor"]').count() > 0);
+  await fiche('p-betty-brant');
+  assert.ok(await page.locator('#dlgC a[href="#f-teachers-travel-tips"]').count() > 0);
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.click('#pvL');
+  /* Les titres de chaque bloc de la ligne temporelle */
+  const blocs = await page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
+    if (e.tagName === 'H3') b.push([e.textContent]);
+    else if (e.classList.contains('pv')) b.at(-1).push(e.querySelector('a, b').textContent);
+    return b;
+  }, []));
+  const bloc = titre => blocs.find(b => b[0] === titre)?.slice(1) || [];
+  const xm = bloc('X-Men de la Fox · Terre-10005');
+  assert.equal(xm.indexOf('No Good Deed'), xm.indexOf('Deadpool') + 1, 'No Good Deed suit Deadpool');
+  assert.ok(bloc('Courts métrages hors de la chronologie de marvel.com').includes("Peter's To-Do List"));
+  assert.ok(!bloc("Séries d'ABC, Hulu et Freeform").includes("Peter's To-Do List"));
+  assert.deepEqual(bloc('Team Thor · Terre-16828'), ['Team Thor', 'Team Thor : Partie 2', 'Team Darryl']);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -670,7 +700,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
   const sortie = await titres();
-  assert.ok(sortie.length >= 176, `${sortie.length} œuvres`);
+  assert.ok(sortie.length >= 183, `${sortie.length} œuvres`);
   assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
   for (const id of ['#pvC', '#pvL']) {
     await page.click(id);

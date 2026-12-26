@@ -137,8 +137,8 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
     if (!groupes[groupe]) faux(`groupe ${groupe}`);
     if (!/^\d{4}-\d{2}(-\d{2})?$/.test(date) || !['S', 'C', 'T', 'W'].includes(format)) faux('date ou format');
     if (!lieux[titre]?.length) faux('pas de lieux');
-    /* marvel.com place les séries Netflix et les courts métrages ; il ne place pas les autres */
-    if (['Netflix', 'Marvel Studios'].includes(groupes[groupe]?.[1]) && !histoire.includes(titre)) faux('absent de la chronologie du MCU');
+    /* marvel.com place les séries Netflix et les cinq « One-Shots » ; il ne place pas les autres */
+    if ((groupes[groupe]?.[1] === 'Netflix' || groupe === 'os') && !histoire.includes(titre)) faux('absent de la chronologie du MCU');
     const univers = f?.[5] || '199999';
     if (!verses.has(univers)) faux(`univers ${univers} sans fiche`);
     if (lieux[titre]?.some(([u]) => u !== univers)) faux('lieux dans un autre univers que l’œuvre');
@@ -154,7 +154,7 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
   assert.deepEqual(tele.map(t => t[1]), tele.map(t => t[1]).sort(), 'TELE suit les dates');
   assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || !tele.some(t => t[3] === k)), []);
   const parFormat = f => tele.filter(t => t[2] === f).length;
-  assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [44, 6, 12, 1]);
+  assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [44, 13, 12, 1]);
   /* Le jour n'est omis que lorsqu'il n'est pas établi */
   assert.deepEqual(tele.filter(t => t[1].length === 7).map(t => t[0]), ['Spidey Super Stories']);
   assert.deepEqual(erreurs, []);
