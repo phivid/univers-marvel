@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Univers Marvel</title>
-<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 813 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les films d’animation, les séries et les téléfilms depuis 1944 compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 857 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les films d’animation, les séries (séries animées de 1966 à 1999 comprises) et les téléfilms depuis 1944. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e62429">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -111,7 +111,7 @@ nav.menu .drop a{white-space:nowrap}
  <div class="wrap">
   <span class="logo" aria-hidden="true">MARVEL</span>
   <nav class="menu" aria-label="Sections">
-   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
+   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
    <div class="more" hidden><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop" aria-label="Plus de sections">…</button><div class="drop" id="navDrop" hidden></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
@@ -559,8 +559,8 @@ table.xt a{color:inherit;font-weight:700}
 a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:underline}
 .ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
 #mcuTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack,#tvTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack .dot,#tvTrack .dot{box-shadow:0 0 0 1px var(--mut)}
+#hfTrack,#tvTrack,#animTrack{position:relative;min-width:1100px;margin-top:8px}
+#hfTrack .dot,#tvTrack .dot,#animTrack .dot{box-shadow:0 0 0 1px var(--mut)}
 .lane{position:absolute;left:0;right:0;pointer-events:none;font-size:13px;line-height:16px}.lane span{position:sticky;left:0}
 .uh{font-size:22px;margin:18px 0 4px}
 .yr{position:absolute;bottom:14px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
@@ -622,6 +622,20 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="card mcud" id="tvInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
   <div class="plie p12" id="tvList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="tvList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
+ </div>
+</section>
+
+<section id="series-animees" class="band">
+ <div class="wrap">
+  <h2>Séries animées, de 1966 à 1999</h2>
+  <p class="lead">Les séries animées Marvel diffusées à la télévision américaine des années 1960 à 1990, et le pilote « Pryde of the X-Men ». Elles se passent dans leurs propres univers, hors du MCU, et marvel.com ne les place pas dans sa chronologie. Les séries lancées depuis 2000 n’y sont pas encore. Dates de première diffusion américaines.</p>
+  <div class="phases plie p6" id="animPhases"></div>
+  <button type="button" class="chip deplier" aria-controls="animPhases" aria-expanded="false" data-quoi="séries"></button>
+  <div class="row"><button class="chip" id="aOrdR" aria-pressed="true">Ordre de diffusion</button><button class="chip" id="aOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="aPlay">▶ Lecture animée</button></div>
+  <div class="scroll" style="margin-top:12px"><div id="animTrack" aria-label="Frise des séries animées"></div></div>
+  <div class="card mcud" id="animInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir la série.</p></div>
+  <div class="plie p12" id="animList" style="margin-top:16px"></div>
+  <button type="button" class="chip deplier" aria-controls="animList" aria-expanded="false" data-quoi="saisons" data-un=".ml"></button>
  </div>
 </section>
 

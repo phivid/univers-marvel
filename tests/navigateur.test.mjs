@@ -459,6 +459,59 @@ test('films d’animation : fiches, pays de sortie, images créditées et lignes
   await contexte.close();
 });
 
+test('séries animées : section, univers, fiches, liens et parcours', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  assert.equal(await page.locator('#animPhases a[href^="#x-franchise-"]').count(), 18);
+  assert.equal(await page.locator('#animTrack .dot').count(), 33);
+  assert.equal(await page.locator('#animList button.ml').count(), 33);
+  await page.locator('#aOrdC').click();
+  assert.equal(await page.locator('#animList button.ml').count(), 33);
+  /* Un bloc par univers : ils n'ont pas de chronologie commune */
+  const univers = await page.locator('#animList h3').allInnerTexts();
+  assert.equal(univers.length, 13);
+  assert.ok(univers.includes('Terre-92131 · X-Men et Spider-Man des années 1990'), univers.join(', '));
+  await page.locator('#animList button.ml', {hasText: 'X-Men (1992), saison 1'}).click();
+  await page.waitForSelector('#fdlg[open] h4');
+  assert.equal(await page.locator('#fdlg .mh span').innerText(), 'Animation · X-Men (1992) · Fox Kids');
+  assert.match(await page.locator('#fdC').innerText(), /Saison n° 1 sur 5/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  /* « À l'écran » mène à la série citée */
+  for (const [perso, cible] of [['morph', 'x-men-1992-saison-1'], ['century', 'iron-man-1994-saison-1'], ['lady-dorma', 'the-marvel-super-heroes'],
+      ['robbie-robertson', 'spider-man-telefilm-1977'], ['swarm', 'spider-man-and-his-amazing-friends-saison-1']]) {
+    await page.evaluate(p => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = 'p-' + p; }, perso);
+    await page.waitForSelector('#dlg[open] h4');
+    assert.equal(await page.locator('#dlgC h4:text-is("À l\'écran") + p a').getAttribute('href'), '#f-' + cible, perso);
+  }
+  assert.match(await page.locator('#dlgC').innerText(), /Séries animées avec sa fiche/);
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  const lire = () => page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
+    if (e.tagName === 'H3') b.push([e.textContent]);
+    else if (e.classList.contains('pv')) b.at(-1).push(e.querySelector('a, b').textContent);
+    return b;
+  }, []));
+  await page.click('#pvL');
+  const lignes = await lire(), bloc = lignes.find(b => b[0] === 'X-Men et Spider-Man animés · Terre-92131');
+  assert.equal(bloc.length - 1, 12);
+  assert.ok(bloc.includes('X-Men (1992), saison 1') && bloc.includes("X-Men '97, saison 2"));
+  const titres = await page.locator('#animList button.ml b').allInnerTexts();
+  /* Chaque série animée est dans une ligne temporelle, et une seule */
+  for (const t of titres) assert.equal(lignes.flatMap(b => b.slice(1)).filter(x => x === t).length, 1, t);
+  await page.click('#pvC');
+  assert.equal((await lire()).find(b => b[0] === 'Séries animées').length - 1, 33);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('une série animée ouverte par son adresse se ferme sur sa section', async () => {
+  const {contexte, page, erreurs} = await ouvrir({url: site.url + '#f-spider-woman-1979'});
+  await page.waitForSelector('#fdlg[open] h4');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => location.hash === '#series-animees' && !document.querySelector('dialog[open]'));
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('une série ouverte par son adresse se ferme sur sa section', async () => {
   const {contexte, page, erreurs} = await ouvrir({url: site.url + '#f-the-punisher-saison-2'});
   await page.waitForSelector('#fdlg[open] h4');
@@ -592,7 +645,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -655,7 +708,7 @@ describe('accessibilité', () => {
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
-  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
+  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['animList', 12], ['animPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -679,14 +732,14 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
   assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'animList', 'animPhases', 'glGrid', 'bhList'])
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
   await contexte.close();
 });
 
 test('les points des frises sont assez espacés pour être visés au doigt', async () => {
   const {contexte, page} = await ouvrir({largeur: 360});
-  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['tvTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
+  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['tvTrack', '.dot'], ['animTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
     const proches = await page.locator(`#${id} ${points}`).evaluateAll(l => {
       const c = l.map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
       return c.flatMap((a, i) => c.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(d => d < 24).length;
@@ -716,7 +769,7 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
 
 test('les longues frises s’ouvrent sur les années récentes et gardent les noms de leurs lignes', async () => {
   const {contexte, page} = await ouvrir({largeur: 360});
-  for (const id of ['hfTrack', 'tvTrack']) {
+  for (const id of ['hfTrack', 'tvTrack', 'animTrack']) {
     const etat = await page.locator('#' + id).evaluate(tr => {
       const cadre = tr.parentElement.getBoundingClientRect(), dedans = e => { const r = e.getBoundingClientRect(); return r.left >= cadre.left - 1 && r.right <= cadre.right + 1; };
       return {choisie: dedans(tr.querySelector('.dot[aria-pressed=true]')), points: [...tr.querySelectorAll('.dot')].filter(dedans).length, lignes: [...tr.querySelectorAll('.lane span')].map(dedans)};

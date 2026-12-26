@@ -126,7 +126,7 @@ test('films Sony et Fox : chacun a sa série, sa fiche, ses lieux et une distrib
 test('autres séries et courts métrages : groupe, fiche, univers, lieux, distribution et chronologie', () => {
   const app = lire('app.js');
   const table = nom => new Function('return ' + (app.match(new RegExp(`\\nconst ${nom}=([\\[{][\\s\\S]*?[\\]}]);\\n`))?.[1] ?? assert.fail(`table ${nom} introuvable`)))();
-  const fiches = table('FILMS'), lieux = table('FPL'), groupes = table('TGR'), tele = table('TELE'), histoire = table('MSTORY'), textes = json('fiches.json');
+  const fiches = table('FILMS'), lieux = table('FPL'), groupes = table('TGR'), tele = table('TELE'), anim = table('ANIM'), histoire = table('MSTORY'), textes = json('fiches.json');
   const verses = new Set(table('VERSES').map(v => v.id));
   const noms = new Set(persos.map(c => c.n)), erreurs = [];
   const adresses = new Set([...table('MCU'), ...table('HORS')].map(m => slug(m[0])));
@@ -152,7 +152,7 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
     }
   }
   assert.deepEqual(tele.map(t => t[1]), tele.map(t => t[1]).sort(), 'TELE suit les dates');
-  assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || !tele.some(t => t[3] === k)), []);
+  assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || ![...tele, ...anim].some(t => t[3] === k)), []);
   const parFormat = f => tele.filter(t => t[2] === f).length;
   assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [44, 13, 12, 1]);
   /* Le jour n'est omis que lorsqu'il n'est pas établi */
@@ -230,4 +230,34 @@ test('« À l’écran » : le studio d’un film d’animation est reconnu, sin
   const studios = new RegExp(app.match(/\/\^ \\\((\(Sony[^)]*\))\//)[1]);
   const oublies = persos.filter(c => hors.some(([t, , format]) => format === 'A' && c.m.startsWith(t + ' (') && !studios.test(c.m.slice(t.length + 2).split(',')[0])));
   assert.deepEqual(oublies.map(c => `${c.n} : ${c.m}`), []);
+});
+
+test('séries animées : groupe, fiche, univers animé, lieux, distribution et récit', () => {
+  const app = lire('app.js');
+  const table = nom => new Function('return ' + (app.match(new RegExp(`\\nconst ${nom}=([\\[{][\\s\\S]*?[\\]}]);\\n`))?.[1] ?? assert.fail(`table ${nom} introuvable`)))();
+  const fiches = table('FILMS'), lieux = table('FPL'), groupes = table('TGR'), anim = table('ANIM'), textes = json('fiches.json');
+  const verses = new Map(table('VERSES').map(v => [v.id, v])), noms = new Set(persos.map(c => c.n)), erreurs = [];
+  const adresses = new Set([...table('MCU'), ...table('HORS'), ...table('TELE')].map(m => slug(m[0])));
+  for (const [titre, date, format, groupe] of anim) {
+    const faux = m => erreurs.push(`${titre} : ${m}`), f = fiches[titre];
+    if (adresses.has(slug(titre))) faux('adresse déjà prise');
+    adresses.add(slug(titre));
+    if (!groupes[groupe]) faux(`groupe ${groupe}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || format !== 'A') faux('date ou format');
+    if (!textes.serie[slug(titre)]) faux('pas de récit dans fiches.json');
+    if (!f) { faux('pas de fiche dans FILMS'); continue; }
+    /* Chaque série animée est dans un univers d'animation, qui a sa fiche détaillée */
+    if (verses.get(f[5])?.k !== 'a') faux(`univers ${f[5]}`);
+    if (!textes.verse[f[5]]) faux('univers sans texte');
+    if (!lieux[titre]?.length || lieux[titre].some(([u]) => u !== f[5])) faux('lieux');
+    if (f[3].length > 16) faux(`${f[3].length} personnages dans le diagramme`);
+    for (const n of [...f[3], ...(f[7] || [])]) if (!noms.has(n)) faux(`${n} sans fiche`);
+    for (const r of f[4].split(' ').filter(Boolean)) {
+      const m = r.match(/^(\d+)-(\d+)[AEFLM]$/);
+      if (!m || +m[1] >= f[3].length || +m[2] >= f[3].length) faux(`relation ${r}`);
+    }
+  }
+  assert.deepEqual(anim.map(t => t[1]), anim.map(t => t[1]).sort(), 'ANIM suit les dates');
+  assert.equal(anim.length, 33);
+  assert.deepEqual(erreurs, []);
 });
