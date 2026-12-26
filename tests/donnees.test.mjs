@@ -258,6 +258,10 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
     }
   }
   assert.deepEqual(anim.map(t => t[1]), anim.map(t => t[1]).sort(), 'ANIM suit les dates');
-  assert.equal(anim.length, 33);
+  assert.equal(anim.length, 87);
+  /* La date d'une série japonaise n'est pas celle des États-Unis : la fiche dit « Japon » */
+  const pays = table('PAYS'), japonaises = anim.filter(([, , , g]) => /^(Animax|TV Tokyo|Dlife)$/.test(groupes[g][1]));
+  assert.equal(japonaises.length, 7);
+  assert.deepEqual(japonaises.filter(([t]) => pays[t] !== 'Japon').map(([t]) => t), []);
   assert.deepEqual(erreurs, []);
 });
