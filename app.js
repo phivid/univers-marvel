@@ -2122,7 +2122,7 @@ const KL={F:'Film',S:'Série / spécial',A:'Animation',C:'Court métrage',T:'Té
 $('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<a class="ph" href="#x-phase-${p[0]}" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</a>`}).join('');
 const today=new Date();const iso=d=>{const [y,m=1,dd=1]=d.split('-').map(Number);return new Date(y,m-1,dd)};
 /* Une date sans jour (« 1974-10 ») ne s'affiche qu'avec son mois */
-const fmt=d=>d.length<5?d:iso(d).toLocaleDateString('fr-FR',{day:d.length>7?'numeric':undefined,month:'long',year:'numeric'});
+const fmt=d=>d.length<5?d:iso(d).toLocaleDateString('fr-FR',{day:d.length>7?'numeric':undefined,month:'long',year:'numeric'}).replace(/^1 /,'1er ');
 /* Frise, carte de détail et liste d'œuvres (indices de OE) : le MCU et les films Sony et Fox fonctionnent pareil.
    box : préfixe des blocs ; btn : préfixe des boutons ; lanes : [libellé, hauteurs] ; story : [[titre de groupe, [[indice, époque]]]] */
 function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
