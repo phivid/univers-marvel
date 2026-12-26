@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Univers Marvel</title>
-<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 649 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les séries d'ABC, Netflix, Hulu et FX et les films Sony et Fox compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 750 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les séries et les téléfilms depuis 1944 compris. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e62429">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -111,7 +111,7 @@ nav.menu .drop a{white-space:nowrap}
  <div class="wrap">
   <span class="logo" aria-hidden="true">MARVEL</span>
   <nav class="menu" aria-label="Sections">
-   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#sony-fox">Sony &amp; Fox</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
+   <div class="links"><a href="#accueil">Accueil</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
    <div class="more" hidden><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop" aria-label="Plus de sections">…</button><div class="drop" id="navDrop" hidden></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
@@ -533,7 +533,7 @@ table.xt a{color:inherit;font-weight:700}
    <div class="card"><h3>Héros, vilains, ambigus, entités</h3><div id="chType"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-types">Analyse par type →</a></p></div>
    <div class="card"><h3>Créateurs les plus présents</h3><div id="chCre"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-createurs">Tous les créateurs →</a></p></div>
    <div class="card"><h3>Œuvres du MCU par phase</h3><div id="chMcu"></div><p class="small"><span style="color:var(--red)">■</span> films &nbsp;<span style="color:var(--blu)">■</span> séries et spéciaux &nbsp;<span style="color:var(--tea)">■</span> animation</p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-mcu">Le MCU en détail →</a></p></div>
-   <div class="card"><h3>Films Sony &amp; Fox par série</h3><div id="chHors"></div><p class="small" id="chHorsN"></p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-sony-fox">Sony &amp; Fox en détail →</a></p></div>
+   <div class="card"><h3>Films hors MCU par série</h3><div id="chHors"></div><p class="small" id="chHorsN"></p><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-sony-fox">Films hors MCU en détail →</a></p></div>
    <div class="card"><h3>Équipes les plus représentées</h3><div id="chTeam"></div><p style="margin:12px 0 0"><a class="chip xmore" style="margin:0" href="#x-stats-equipes">Toutes les équipes →</a></p></div>
   </div>
  </div>
@@ -561,6 +561,7 @@ a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:
 #mcuTrack{position:relative;min-width:1100px;margin-top:8px}
 #hfTrack,#tvTrack{position:relative;min-width:1100px;margin-top:8px}
 #hfTrack .dot,#tvTrack .dot{box-shadow:0 0 0 1px var(--mut)}
+.lane{position:absolute;left:0;right:0;pointer-events:none;font-size:13px;line-height:16px}.lane span{position:sticky;left:0}
 .uh{font-size:22px;margin:18px 0 4px}
 .yr{position:absolute;bottom:14px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
 .yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
@@ -612,8 +613,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <section id="series" class="band">
  <div class="wrap">
-  <h2>Autres séries et courts métrages</h2>
-  <p class="lead">Les séries en prises de vues réelles diffusées de 2013 à 2020 par ABC, Netflix, Hulu, Freeform, FX et Fox, et les cinq « One-Shots » publiés avec les films. marvel.com place les séries Netflix et les courts métrages dans la chronologie du MCU, mais pas les autres. Dates de première diffusion américaines.</p>
+  <h2>Autres séries, téléfilms et courts métrages</h2>
+  <p class="lead">Les séries, téléfilms et pilotes en prises de vues réelles diffusés de 1974 à 2021 hors Disney+, et les cinq « One-Shots » publiés avec les films. marvel.com place les séries Netflix et les courts métrages dans la chronologie du MCU, mais pas les autres. Dates de première diffusion américaines.</p>
   <div class="phases plie p6" id="tvPhases"></div>
   <button type="button" class="chip deplier" aria-controls="tvPhases" aria-expanded="false" data-quoi="séries"></button>
   <div class="row"><button class="chip" id="nOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="nOrdC" aria-pressed="false">Ordre chronologique</button><button class="chip" id="nPlay">▶ Lecture animée</button></div>
@@ -626,11 +627,12 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <section id="sony-fox" class="band">
  <div class="wrap">
-  <h2>Sony et Fox, de X-Men à Beyond the Spider-Verse</h2>
-  <p class="lead">Avant et à côté du MCU, Sony (Columbia) et 20th Century Fox ont porté leurs personnages Marvel au cinéma, chacun dans ses propres univers. Dates de sortie américaines.</p>
-  <div class="phases" id="hfPhases"></div>
+  <h2>Films hors MCU, de 1944 à Beyond the Spider-Verse</h2>
+  <p class="lead">Avant et à côté du MCU, Sony (Columbia), 20th Century Fox, New Line, Universal, Lionsgate et d’autres studios ont porté des personnages Marvel à l’écran, chacun dans ses propres univers. Dates de sortie américaines.</p>
+  <div class="phases plie p6" id="hfPhases"></div>
+  <button type="button" class="chip deplier" aria-controls="hfPhases" aria-expanded="false" data-quoi="séries de films"></button>
   <div class="row"><button class="chip" id="hOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="hOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="hPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="hfTrack" aria-label="Frise des sorties des films Sony et Fox"></div></div>
+  <div class="scroll" style="margin-top:12px"><div id="hfTrack" aria-label="Frise des sorties des films hors MCU"></div></div>
   <div class="card mcud" id="hfInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir le film.</p></div>
   <div class="plie p12" id="hfList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="hfList" aria-expanded="false" data-quoi="films" data-un=".ml"></button>

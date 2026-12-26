@@ -176,7 +176,25 @@ const VERSES=[
 {id:"wi",n:"What If…?",num:"multiples",k:"a",r:4,y:"2021",d:"Série d'animation du MCU qui explore des variantes, racontée par le Gardien (Captain Carter, zombies…)."},
 {id:"x97",n:"X-Men '97",num:"?",k:"a",r:4,y:"2024",d:"Suite du dessin animé de 1992, hors continuité du MCU. Saison 2 depuis le 1er juillet 2026.",b:"Numéro de Terre non officialisé."},
 {id:"82111",n:"Terre de Captain Carter",num:"82111",k:"a",r:4,y:"2021",d:"Réalité de What If…? où Peggy Carter reçoit le sérum du super-soldat à la place de Steve Rogers."},
-{id:"yfn",n:"Spider-Man de quartier",num:"?",k:"a",r:4,y:"2025",d:"Réalité de la série d'animation Your Friendly Neighborhood Spider-Man, où Norman Osborn devient le mentor de Peter Parker.",b:"Numéro de Terre non officialisé."}];
+{id:"yfn",n:"Spider-Man de quartier",num:"?",k:"a",r:4,y:"2025",d:"Réalité de la série d'animation Your Friendly Neighborhood Spider-Man, où Norman Osborn devient le mentor de Peter Parker.",b:"Numéro de Terre non officialisé."},
+{id:"600001",n:"Serial Captain America",num:"600001",k:"f",r:5,y:"1944",d:"Le serial de 1944, où le procureur Grant Gardner porte le costume."},
+{id:"400005",n:"L'Incroyable Hulk (télévision)",num:"400005",k:"f",r:5,y:"1977",d:"La série de Bill Bixby et Lou Ferrigno et ses téléfilms."},
+{id:"730911",n:"The Amazing Spider-Man (télévision)",num:"730911",k:"f",r:5,y:"1977",d:"La série de CBS avec Nicholas Hammond."},
+{id:"57780",n:"Spidey Super Stories",num:"57780",k:"f",r:5,y:"1974",d:"Les sketchs de l'émission The Electric Company."},
+{id:"51778",n:"Spider-Man japonais",num:"51778",k:"f",r:5,y:"1978",d:"La série et le court film de la Toei, avec le robot Leopardon."},
+{id:"96173",n:"Téléfilm Docteur Strange",num:"96173",k:"f",r:5,y:"1978",d:"Le pilote de CBS où Thomas Lindmer transmet ses pouvoirs à Strange."},
+{id:"600043",n:"Téléfilms Captain America",num:"600043",k:"f",r:5,y:"1979",d:"Les deux téléfilms avec Reb Brown."},
+{id:"58470",n:"Howard the Duck",num:"58470",k:"f",r:5,y:"1986",d:"Le film produit par George Lucas."},
+{id:"58627",n:"Punisher de 1989",num:"58627",k:"f",r:5,y:"1989",d:"Le film avec Dolph Lundgren."},
+{id:"697064",n:"Captain America de 1990",num:"697064",k:"f",r:5,y:"1990",d:"Le film avec Matt Salinger."},
+{id:"635972",n:"Pilote Power Pack",num:"635972",k:"f",r:5,y:"1991",d:"Le pilote diffusé par Fox."},
+{id:"700029",n:"Téléfilm Generation X",num:"700029",k:"f",r:5,y:"1996",d:"Le pilote de Fox, avec Emma Frost et Banshee."},
+{id:"5724",n:"Téléfilm Nick Fury",num:"5724",k:"f",r:5,y:"1998",d:"Le téléfilm de Fox avec David Hasselhoff."},
+{id:"26320",n:"Univers des films Blade",num:"26320",k:"f",r:5,y:"1998",d:"Les trois films de New Line et la série de 2006."},
+{id:"400083",n:"Hulk de 2003",num:"400083",k:"f",r:5,y:"2003",d:"Le film d'Ang Lee."},
+{id:"58732",n:"The Punisher de 2004",num:"58732",k:"f",r:5,y:"2004",d:"Le film avec Thomas Jane."},
+{id:"58460",n:"Man-Thing",num:"58460",k:"f",r:5,y:"2005",d:"Le film de 2005."},
+{id:"47281",n:"Punisher : Zone de guerre",num:"47281",k:"f",r:5,y:"2008",d:"Le film avec Ray Stevenson."}];
 
 /* ---------- MONDES ---------- */
 const REALMS=[
@@ -458,10 +476,45 @@ const FPL={
 "Legion, saison 2":[["17040",{"T":"Summerland","D":"Plan astral"}]],
 "Legion, saison 3":[["17040",{"D":"Plan astral","T":"Maroc"}]],
 "The Gifted, saison 1":[["17372",{"T":"Atlanta"}]],
-"The Gifted, saison 2":[["17372",{"T":"Washington;Baltimore"}]]};
+"The Gifted, saison 2":[["17372",{"T":"Washington;Baltimore"}]],
+"Captain America (serial, 1944)":[["600001",{"T":"États-Unis"}]],
+"Howard… une nouvelle race de héros":[["58470",{"T":"Cleveland","E":"Duckworld"}]],
+"Punisher (1989)":[["58627",{"T":"États-Unis"}]],
+"Captain America (1990)":[["697064",{"T":"Italie;Washington;Alaska;Californie"}]],
+"Blade":[["26320",{"T":"États-Unis;Moscou"}]],
+"Blade II":[["26320",{"T":"Prague;Londres"}]],
+"Hulk":[["400083",{"T":"Berkeley;San Francisco;Amazonie"}]],
+"The Punisher (2004)":[["58732",{"T":"Porto Rico;Tampa"}]],
+"Blade : Trinity":[["26320",{"T":"Syrie;États-Unis"}]],
+"Man-Thing":[["58460",{"T":"Louisiane"}]],
+"Punisher : Zone de guerre":[["47281",{"T":"New York"}]],
+"L'Incroyable Hulk (téléfilm pilote)":[["400005",{"T":"Californie"}]],
+"L'Incroyable Hulk (second téléfilm)":[["400005",{"T":"États-Unis"}]],
+"L'Incroyable Hulk, saison 1":[["400005",{"T":"Californie;New York;Las Vegas"}]],
+"L'Incroyable Hulk, saison 2":[["400005",{"T":"États-Unis;Hawaï"}]],
+"L'Incroyable Hulk, saison 3":[["400005",{"T":"États-Unis"}]],
+"L'Incroyable Hulk, saison 4":[["400005",{"T":"États-Unis;Utah"}]],
+"L'Incroyable Hulk, saison 5":[["400005",{"T":"États-Unis;Floride"}]],
+"Le Retour de l'incroyable Hulk":[["400005",{"T":"États-Unis"}]],
+"Le Procès de l'incroyable Hulk":[["400005",{"T":"États-Unis"}]],
+"La Mort de l'incroyable Hulk":[["400005",{"T":"États-Unis"}]],
+"Spider-Man (téléfilm, 1977)":[["730911",{"T":"New York"}]],
+"The Amazing Spider-Man, saison 1":[["730911",{"T":"New York"}]],
+"The Amazing Spider-Man, saison 2":[["730911",{"T":"New York;Hong Kong"}]],
+"Spidey Super Stories":[["57780",{"T":"New York"}]],
+"Spider-Man (série japonaise)":[["51778",{"T":"Japon;Tokyo","E":"Planète Araignée"}]],
+"Spider-Man (film japonais, 1978)":[["51778",{"T":"Japon"}]],
+"Captain America (téléfilm, 1979)":[["600043",{"T":"États-Unis"}]],
+"Captain America 2 (téléfilm, 1979)":[["600043",{"T":"Portland"}]],
+"Docteur Strange (téléfilm, 1978)":[["96173",{"T":"New York","D":"Plan astral"}]],
+"Power Pack (pilote, 1991)":[["635972",{"T":"États-Unis"}]],
+"Generation X (téléfilm)":[["700029",{"T":"Institut Xavier","D":"Dimension des rêves"}]],
+"Nick Fury : Agent of S.H.I.E.L.D.":[["5724",{"T":"Yukon;Berlin;New York;Îles Aléoutiennes"}]],
+"Blade, la série":[["26320",{"T":"Detroit"}]],
+"Slingshot":[["199999",{"T":"Colombie"}]]};
 const FPLN={"Avengers : Doomsday":"La Latvérie du film se trouve sur la Terre-828. La fin se déroule sur un monde créé par Fatalis.","Deadpool & Wolverine":"La TVA et le Vide sont hors des univers."};
 /* Lieux propres aux films, absents des autres sections */
-const PLD={"Pologne":"Pays où Magneto connaît ses deux plus grands drames.","Canada":"Terre d'origine de Wolverine.","Alkali Lake":"Base secrète de Stryker, sous un barrage.","Boston":"Ville du Massachusetts où vit la famille d'Iceberg.","Alcatraz":"Île-prison de la baie de San Francisco.","Las Vegas":"Ville des casinos, dans le désert du Nevada.","Three Mile Island":"Centrale nucléaire où Stryker cache son laboratoire.","Cuba":"Île au cœur de la crise des missiles de 1962.","Nagasaki":"Ville japonaise frappée par la bombe atomique en 1945.","Yukon":"Territoire sauvage du nord-ouest canadien.","Pentagone":"Siège du département de la Défense américain.","Paris":"Capitale française.","Texas":"Vaste État du sud des États-Unis.","Oklahoma":"État des grandes plaines.","Prison d'Ice Box":"Prison de haute sécurité pour mutants.","Hôpital Essex":"Établissement isolé où sont retenus les Nouveaux Mutants.","Station spatiale Von Doom":"Station orbitale de Victor von Fatalis.","Groenland":"Grande île glacée de l'Arctique.","Forêt-Noire":"Massif boisé du sud-ouest de l'Allemagne.","Shanghai":"Grande métropole chinoise.","Japon":"Archipel d'Asie de l'Est.","Zone 57":"Base secrète du film des 4 Fantastiques de 2015.","Amérique centrale":"Région entre le Mexique et l'Amérique du Sud.","Planète Zéro":"Monde d'une autre dimension, source d'énergie.","Camp de la Chaste":"Refuge de montagne où Stick forme ses élèves.","Institut Ravencroft":"Asile psychiatrique pour criminels dangereux.","Prison de San Quentin":"Pénitencier de Californie.","Cathédrale Grace":"Église de San Francisco.","Grèce":"Pays du sud de l'Europe.","Costa Rica":"Pays d'Amérique centrale.","Zone 51":"Base militaire secrète du Nevada.","Ghana":"Pays d'Afrique de l'Ouest.","Russie":"Pays d'origine de la famille Kravinoff.","Turquie":"Pays à cheval sur l'Europe et l'Asie.","Nueva York":"New York futuriste de Spider-Man 2099.","Mumbattan":"Ville du Spider-Man indien, mélange de Mumbai et Manhattan.","San Venganza":"Ville fantôme liée au contrat des mille âmes.","Europe de l'Est":"Région où Johnny Blaze s'est réfugié.","Île Roosevelt":"Île de New York où le DODC détient Jean Grey.","Afghanistan":"Grottes où Tony Stark est retenu et fabrique sa première armure.","Malibu":"Villa et atelier de Tony Stark, en Californie.","Stark Industries":"L'entreprise d'armement devenue technologique de la famille Stark.","Brésil":"Refuge de Bruce Banner à Rio de Janeiro.","Université Culver":"Campus de Virginie où travaille Betty Ross.","New York":"La ville où vivent le plus de héros Marvel.","Colombie-Britannique":"Cabane isolée de Bruce Banner à la fin du film.","Moscou":"Capitale russe : point de départ d'Ivan Vanko, et cible d'un attentat dans Secret Invasion.","Monaco":"Grand Prix où Vanko attaque Tony Stark.","Stark Expo":"Exposition technologique à New York.","Nouveau-Mexique":"Désert où tombent Thor et Mjolnir.","Camp Lehigh":"Base militaire du New Jersey où Steve Rogers s'entraîne ; le S.H.I.E.L.D. s'y installe ensuite.","Norvège":"Tønsberg, lié depuis des siècles aux Asgardiens.","Alpes":"Théâtre de la traque d'Hydra et de la chute de Bucky ; Arthur Harrow y réunit ses fidèles.","Arctique":"Là où Captain America reste pris dans la glace.","Base Pegasus":"Laboratoire du S.H.I.E.L.D. qui étudie le Tesseract.","Calcutta":"Ville où Bruce Banner soigne en secret.","Stuttgart":"Loki s'y livre aux Avengers.","Héliporteur":"Porte-avions volant du S.H.I.E.L.D.","Armada chitauri":"Flotte postée de l'autre côté du portail.","Tennessee":"Petite ville où Tony Stark mène l'enquête.","Miami":"Cachette du faux Mandarin.","Londres":"Capitale britannique.","Océan Indien":"Zone maritime au cœur de l'action.","Washington":"Capitale des États-Unis et siège de ses institutions.","Missouri":"État natal de Peter Quill.","Morag":"Planète abandonnée où est caché l'orbe.","Prison du Kyln":"Prison spatiale d'où les Gardiens s'évadent.","Planète des Souverains":"Monde du peuple doré d'Ayesha.","Contraxia":"Monde glacé fréquenté par les Ravageurs.","Berhert":"Planète forestière où les Gardiens s'écrasent.","Ego (planète)":"Planète vivante, père de Peter Quill.","Johannesburg":"Hulk, manipulé, y affronte Iron Man.","Séoul":"Poursuite pour le corps de Vision.","Ferme des Barton":"Refuge secret de la famille de Hawkeye.","San Francisco":"Ville de Scott Lang et de Shang-Chi.","Pym Technologies":"L'entreprise fondée par Hank Pym.","Lagos":"Mission dont les victimes mènent aux accords de Sokovie.","Vienne":"Attentat pendant la signature des accords.","Bucarest":"Cachette de Bucky.","Berlin":"Ville d'Allemagne liée à l'action du film.","Sibérie":"Installations secrètes et affrontements dans la neige.","Le Raft":"Prison de haute sécurité en pleine mer.","Ohio":"La fausse famille de Natasha y vit en 1995.","Budapest":"Ville au passé commun de Natasha et Clint.","Chambre rouge":"Base volante du programme des Veuves noires.","Oakland":"Ville d'enfance de Killmonger.","Busan":"Poursuite contre Klaue en Corée du Sud.","Complexe des Avengers":"Base des Avengers dans l'État de New York.","Hong Kong":"Site du troisième Sanctum.","Écosse":"Édimbourg, où Vision et Wanda se cachent.","Torfa":"Planète où Vers est capturée par les Skrulls.","Laboratoire de Mar-Vell":"Vaisseau caché en orbite autour de la Terre.","Los Angeles":"Grande ville de Californie : Vers y atterrit en 1995, Jennifer Walters et Simon Williams y travaillent.","Louisiane":"Maison de Maria Rambeau ; la famille de Sam Wilson y vit aussi.","Nouvelle-Asgard":"Village de Norvège où se réfugient les Asgardiens.","Tokyo":"Clint Barton y agit en justicier.","Planète-jardin de Thanos":"Monde où Thanos se retire après le claquement de doigts.","Mexique":"Première apparition de Mystério.","Venise":"Première étape du voyage scolaire.","Autriche":"Étape alpine du voyage.","Prague":"Combat contre l'Élémentaire de feu.","Vaisseau skrull":"Où se trouve le véritable Nick Fury.","Macao":"Club de combat de Xialing.","Repaire des Dix Anneaux":"Domaine de Wenwu.","Ta Lo":"Village mystique d'une autre dimension, patrie de Ying Li.","Mésopotamie":"Les Éternels y guident les premières civilisations.","Australie":"Refuge de Thena et Gilgamesh.","Dakota du Sud":"Ferme d'Ajak.","Amazonie":"Retraite de Druig.","Forge des Mondes":"Là où les Célestes fabriquent les Éternels.","Statue de la Liberté":"Décor du combat final.","New York de Tobey Maguire":"Monde d'origine du premier Peter visiteur.","New York d'Andrew Garfield":"Monde d'origine du second Peter visiteur.","Mont Wundagore":"Montagne du Darkhold, liée à la Sorcière rouge.","Entre les univers":"Passage traversé par America Chavez.","New York (838)":"Version de New York de la Terre-838.","Quartier général des Illuminati":"Siège du conseil secret de la Terre-838.","Indigarr":"Monde que les Gardiens et Thor secourent.","Cité de l'Omnipotence":"Lieu de rassemblement des dieux, chez Zeus.","Royaume des Ombres":"Monde sans couleur de Gorr.","Autel d'Éternité":"Au centre de l'univers, il exauce un vœu.","Talokan":"Cité sous-marine de Namor.","Cambridge (MIT)":"Université où étudie Riri Williams.","Haïti":"Refuge de Nakia.","Orgoscope":"Siège vivant de l'entreprise du Maître de l'Évolution.","Jersey City":"Ville de Kamala Khan.","Station S.A.B.E.R.":"Station orbitale de Nick Fury.","Tarnax":"Colonie de réfugiés skrulls.","Aladna":"Planète où l'on communique en chantant.","Dakota du Nord":"Tombe de Logan.","Siège de la TVA":"Administration qui surveille les lignes temporelles.","Oaxaca":"Mission d'ouverture de Sam Wilson au Mexique.","Malaisie":"Mission d'ouverture de Yelena.","Coffre O.X.E.":"Installation secrète où le piège se referme.","Le Néant":"Monde intérieur sombre né de Bob, alias Sentry.","Subterranea":"Royaume souterrain de l'Homme-taupe.","Vaisseau de Galactus":"Loin dans l'espace, là où les héros rencontrent Galactus.","Étoile à neutrons":"Étape périlleuse du retour.","Westview":"Petite ville du New Jersey que Wanda a enfermée dans un sortilège.","Base du S.W.O.R.D.":"Quartier général mobile de l'agence qui surveille les menaces extraterrestres, installé devant Westview.","Munich":"Ville où Sam et Bucky affrontent pour la première fois les Flag-Smashers.","Riga":"Capitale de la Lettonie, refuge des Flag-Smashers.","Baltimore":"Ville où vit Isaiah Bradley, super-soldat oublié.","Désert de Gobi":"Lieu de Mongolie où le Loki fugitif atterrit avec le Tesseract avant d'être arrêté.","Pompéi":"Cité romaine où Loki vérifie qu'une apocalypse cache un variant sans créer de branche.","Alabama":"Hypermarché Roxxcart, refuge pendant un ouragan de 2050.","Lamentis-1":"Lune condamnée à être détruite par sa planète, où Loki et Sylvie sont coincés.","Citadelle au bout du temps":"Demeure de Celui qui demeure, au-delà du Vide.","Le Caire":"Capitale égyptienne, près des pyramides de Gizeh où se joue le sort d'Ammit.","Douât":"Au-delà égyptien, où l'âme est pesée.","Karachi":"Ville du Pakistan où vit la grand-mère de Kamala.","Dimension Noor":"Monde d'origine des Clandestins, voisin du nôtre.","Manoir Bloodstone":"Demeure de la famille de chasseurs de monstres, théâtre d'une chasse rituelle.","New Skrullos":"Camp secret des Skrulls radicaux, dans une zone irradiée de Russie.","Chicago":"Grande ville de l'Illinois, où Riri Williams a grandi ; Loki y passe aussi à l'Exposition universelle de 1893.","Tamaha":"Ville natale de Maya Lopez, dans l'Oklahoma.","Route des sorcières":"Chemin magique semé d'épreuves, qui promet de rendre ce que l'on désire le plus.","Troie":"Cité assiégée de la guerre de Troie, théâtre d'un épisode d'Eyes of Wakanda.","Chine":"Destination d'une mission wakandaise liée à un Iron Fist.","Éthiopie":"Pays d'Afrique de l'Est, à la fin du XIXe siècle.","Hell's Kitchen":"Quartier de Manhattan que protège Daredevil.","Harlem":"Quartier du nord de Manhattan, fief de Luke Cage.","Harlem's Paradise":"Club tenu par Cottonmouth, puis par Mariah Dillard.","Prison de Seagate":"Prison fédérale où Carl Lucas est devenu Luke Cage.","Prison de Ryker's Island":"Prison de New York où se retrouvent Fisk et le Punisher.","Alias Investigations":"L’agence de Jessica Jones, dans son appartement.","Midland Circle":"Tour de New York bâtie par la Main.","Cambodge":"Pays où Danny Rand traque la Main.","Chinatown":"Quartier chinois de Manhattan.","Michigan":"État du nord des États-Unis.","Le Phare":"Base souterraine secrète du S.H.I.E.L.D., sous un phare.","Tahiti":"Île du Pacifique, « un endroit magique » pour Coulson.","Pérou":"Pays d'Amérique du Sud, théâtre d'une des premières missions.","Afterlife":"Village caché où vivent les Inhumains de Jiaying.","Porto Rico":"Île des Caraïbes qui cache une cité ancienne.","Colombie":"Pays d'Amérique du Sud, patrie de Yo-Yo.","Maveth":"Planète déserte reliée à la Terre par le monolithe.","Framework":"Monde virtuel créé par Radcliffe et Aida.","Station spatiale kree":"Station où survivent les derniers humains en 2091.","Kitson":"Planète de casinos et de trafics.","Hawaï":"Archipel du Pacifique où échouent les souverains d'Attilan.","La Nouvelle-Orléans":"Ville de Louisiane, cadre de Cloak & Dagger.","Dimension des Loa":"Monde des esprits vaudous.","Portland":"Ville de l'Oregon où enseigne Daimon Helstrom.","Summerland":"Refuge pour mutants dirigé par Melanie Bird.","Hôpital Clockworks":"Établissement psychiatrique où David est interné.","Maroc":"Pays d'Afrique du Nord, où règne le jeune Farouk.","Atlanta":"Ville de Géorgie, où commence The Gifted."};
+const PLD={"Pologne":"Pays où Magneto connaît ses deux plus grands drames.","Canada":"Terre d'origine de Wolverine.","Alkali Lake":"Base secrète de Stryker, sous un barrage.","Boston":"Ville du Massachusetts où vit la famille d'Iceberg.","Alcatraz":"Île-prison de la baie de San Francisco.","Las Vegas":"Ville des casinos, dans le désert du Nevada.","Three Mile Island":"Centrale nucléaire où Stryker cache son laboratoire.","Cuba":"Île au cœur de la crise des missiles de 1962.","Nagasaki":"Ville japonaise frappée par la bombe atomique en 1945.","Yukon":"Territoire sauvage du nord-ouest canadien.","Pentagone":"Siège du département de la Défense américain.","Paris":"Capitale française.","Texas":"Vaste État du sud des États-Unis.","Oklahoma":"État des grandes plaines.","Prison d'Ice Box":"Prison de haute sécurité pour mutants.","Hôpital Essex":"Établissement isolé où sont retenus les Nouveaux Mutants.","Station spatiale Von Doom":"Station orbitale de Victor von Fatalis.","Groenland":"Grande île glacée de l'Arctique.","Forêt-Noire":"Massif boisé du sud-ouest de l'Allemagne.","Shanghai":"Grande métropole chinoise.","Japon":"Archipel d'Asie de l'Est.","Zone 57":"Base secrète du film des 4 Fantastiques de 2015.","Amérique centrale":"Région entre le Mexique et l'Amérique du Sud.","Planète Zéro":"Monde d'une autre dimension, source d'énergie.","Camp de la Chaste":"Refuge de montagne où Stick forme ses élèves.","Institut Ravencroft":"Asile psychiatrique pour criminels dangereux.","Prison de San Quentin":"Pénitencier de Californie.","Cathédrale Grace":"Église de San Francisco.","Grèce":"Pays du sud de l'Europe.","Costa Rica":"Pays d'Amérique centrale.","Zone 51":"Base militaire secrète du Nevada.","Ghana":"Pays d'Afrique de l'Ouest.","Russie":"Pays d'origine de la famille Kravinoff.","Turquie":"Pays à cheval sur l'Europe et l'Asie.","Nueva York":"New York futuriste de Spider-Man 2099.","Mumbattan":"Ville du Spider-Man indien, mélange de Mumbai et Manhattan.","San Venganza":"Ville fantôme liée au contrat des mille âmes.","Europe de l'Est":"Région où Johnny Blaze s'est réfugié.","Île Roosevelt":"Île de New York où le DODC détient Jean Grey.","Afghanistan":"Grottes où Tony Stark est retenu et fabrique sa première armure.","Malibu":"Villa et atelier de Tony Stark, en Californie.","Stark Industries":"L'entreprise d'armement devenue technologique de la famille Stark.","Brésil":"Refuge de Bruce Banner à Rio de Janeiro.","Université Culver":"Campus de Virginie où travaille Betty Ross.","New York":"La ville où vivent le plus de héros Marvel.","Colombie-Britannique":"Cabane isolée de Bruce Banner à la fin du film.","Moscou":"Capitale russe : point de départ d'Ivan Vanko, et cible d'un attentat dans Secret Invasion.","Monaco":"Grand Prix où Vanko attaque Tony Stark.","Stark Expo":"Exposition technologique à New York.","Nouveau-Mexique":"Désert où tombent Thor et Mjolnir.","Camp Lehigh":"Base militaire du New Jersey où Steve Rogers s'entraîne ; le S.H.I.E.L.D. s'y installe ensuite.","Norvège":"Tønsberg, lié depuis des siècles aux Asgardiens.","Alpes":"Théâtre de la traque d'Hydra et de la chute de Bucky ; Arthur Harrow y réunit ses fidèles.","Arctique":"Là où Captain America reste pris dans la glace.","Base Pegasus":"Laboratoire du S.H.I.E.L.D. qui étudie le Tesseract.","Calcutta":"Ville où Bruce Banner soigne en secret.","Stuttgart":"Loki s'y livre aux Avengers.","Héliporteur":"Porte-avions volant du S.H.I.E.L.D.","Armada chitauri":"Flotte postée de l'autre côté du portail.","Tennessee":"Petite ville où Tony Stark mène l'enquête.","Miami":"Cachette du faux Mandarin.","Londres":"Capitale britannique.","Océan Indien":"Zone maritime au cœur de l'action.","Washington":"Capitale des États-Unis et siège de ses institutions.","Missouri":"État natal de Peter Quill.","Morag":"Planète abandonnée où est caché l'orbe.","Prison du Kyln":"Prison spatiale d'où les Gardiens s'évadent.","Planète des Souverains":"Monde du peuple doré d'Ayesha.","Contraxia":"Monde glacé fréquenté par les Ravageurs.","Berhert":"Planète forestière où les Gardiens s'écrasent.","Ego (planète)":"Planète vivante, père de Peter Quill.","Johannesburg":"Hulk, manipulé, y affronte Iron Man.","Séoul":"Poursuite pour le corps de Vision.","Ferme des Barton":"Refuge secret de la famille de Hawkeye.","San Francisco":"Ville de Scott Lang et de Shang-Chi.","Pym Technologies":"L'entreprise fondée par Hank Pym.","Lagos":"Mission dont les victimes mènent aux accords de Sokovie.","Vienne":"Attentat pendant la signature des accords.","Bucarest":"Cachette de Bucky.","Berlin":"Ville d'Allemagne liée à l'action du film.","Sibérie":"Installations secrètes et affrontements dans la neige.","Le Raft":"Prison de haute sécurité en pleine mer.","Ohio":"La fausse famille de Natasha y vit en 1995.","Budapest":"Ville au passé commun de Natasha et Clint.","Chambre rouge":"Base volante du programme des Veuves noires.","Oakland":"Ville d'enfance de Killmonger.","Busan":"Poursuite contre Klaue en Corée du Sud.","Complexe des Avengers":"Base des Avengers dans l'État de New York.","Hong Kong":"Site du troisième Sanctum.","Écosse":"Édimbourg, où Vision et Wanda se cachent.","Torfa":"Planète où Vers est capturée par les Skrulls.","Laboratoire de Mar-Vell":"Vaisseau caché en orbite autour de la Terre.","Los Angeles":"Grande ville de Californie : Vers y atterrit en 1995, Jennifer Walters et Simon Williams y travaillent.","Louisiane":"Maison de Maria Rambeau ; la famille de Sam Wilson y vit aussi.","Nouvelle-Asgard":"Village de Norvège où se réfugient les Asgardiens.","Tokyo":"Clint Barton y agit en justicier.","Planète-jardin de Thanos":"Monde où Thanos se retire après le claquement de doigts.","Mexique":"Première apparition de Mystério.","Venise":"Première étape du voyage scolaire.","Autriche":"Étape alpine du voyage.","Prague":"Combat contre l'Élémentaire de feu.","Vaisseau skrull":"Où se trouve le véritable Nick Fury.","Macao":"Club de combat de Xialing.","Repaire des Dix Anneaux":"Domaine de Wenwu.","Ta Lo":"Village mystique d'une autre dimension, patrie de Ying Li.","Mésopotamie":"Les Éternels y guident les premières civilisations.","Australie":"Refuge de Thena et Gilgamesh.","Dakota du Sud":"Ferme d'Ajak.","Amazonie":"Retraite de Druig.","Forge des Mondes":"Là où les Célestes fabriquent les Éternels.","Statue de la Liberté":"Décor du combat final.","New York de Tobey Maguire":"Monde d'origine du premier Peter visiteur.","New York d'Andrew Garfield":"Monde d'origine du second Peter visiteur.","Mont Wundagore":"Montagne du Darkhold, liée à la Sorcière rouge.","Entre les univers":"Passage traversé par America Chavez.","New York (838)":"Version de New York de la Terre-838.","Quartier général des Illuminati":"Siège du conseil secret de la Terre-838.","Indigarr":"Monde que les Gardiens et Thor secourent.","Cité de l'Omnipotence":"Lieu de rassemblement des dieux, chez Zeus.","Royaume des Ombres":"Monde sans couleur de Gorr.","Autel d'Éternité":"Au centre de l'univers, il exauce un vœu.","Talokan":"Cité sous-marine de Namor.","Cambridge (MIT)":"Université où étudie Riri Williams.","Haïti":"Refuge de Nakia.","Orgoscope":"Siège vivant de l'entreprise du Maître de l'Évolution.","Jersey City":"Ville de Kamala Khan.","Station S.A.B.E.R.":"Station orbitale de Nick Fury.","Tarnax":"Colonie de réfugiés skrulls.","Aladna":"Planète où l'on communique en chantant.","Dakota du Nord":"Tombe de Logan.","Siège de la TVA":"Administration qui surveille les lignes temporelles.","Oaxaca":"Mission d'ouverture de Sam Wilson au Mexique.","Malaisie":"Mission d'ouverture de Yelena.","Coffre O.X.E.":"Installation secrète où le piège se referme.","Le Néant":"Monde intérieur sombre né de Bob, alias Sentry.","Subterranea":"Royaume souterrain de l'Homme-taupe.","Vaisseau de Galactus":"Loin dans l'espace, là où les héros rencontrent Galactus.","Étoile à neutrons":"Étape périlleuse du retour.","Westview":"Petite ville du New Jersey que Wanda a enfermée dans un sortilège.","Base du S.W.O.R.D.":"Quartier général mobile de l'agence qui surveille les menaces extraterrestres, installé devant Westview.","Munich":"Ville où Sam et Bucky affrontent pour la première fois les Flag-Smashers.","Riga":"Capitale de la Lettonie, refuge des Flag-Smashers.","Baltimore":"Ville où vit Isaiah Bradley, super-soldat oublié.","Désert de Gobi":"Lieu de Mongolie où le Loki fugitif atterrit avec le Tesseract avant d'être arrêté.","Pompéi":"Cité romaine où Loki vérifie qu'une apocalypse cache un variant sans créer de branche.","Alabama":"Hypermarché Roxxcart, refuge pendant un ouragan de 2050.","Lamentis-1":"Lune condamnée à être détruite par sa planète, où Loki et Sylvie sont coincés.","Citadelle au bout du temps":"Demeure de Celui qui demeure, au-delà du Vide.","Le Caire":"Capitale égyptienne, près des pyramides de Gizeh où se joue le sort d'Ammit.","Douât":"Au-delà égyptien, où l'âme est pesée.","Karachi":"Ville du Pakistan où vit la grand-mère de Kamala.","Dimension Noor":"Monde d'origine des Clandestins, voisin du nôtre.","Manoir Bloodstone":"Demeure de la famille de chasseurs de monstres, théâtre d'une chasse rituelle.","New Skrullos":"Camp secret des Skrulls radicaux, dans une zone irradiée de Russie.","Chicago":"Grande ville de l'Illinois, où Riri Williams a grandi ; Loki y passe aussi à l'Exposition universelle de 1893.","Tamaha":"Ville natale de Maya Lopez, dans l'Oklahoma.","Route des sorcières":"Chemin magique semé d'épreuves, qui promet de rendre ce que l'on désire le plus.","Troie":"Cité assiégée de la guerre de Troie, théâtre d'un épisode d'Eyes of Wakanda.","Chine":"Destination d'une mission wakandaise liée à un Iron Fist.","Éthiopie":"Pays d'Afrique de l'Est, à la fin du XIXe siècle.","Hell's Kitchen":"Quartier de Manhattan que protège Daredevil.","Harlem":"Quartier du nord de Manhattan, fief de Luke Cage.","Harlem's Paradise":"Club tenu par Cottonmouth, puis par Mariah Dillard.","Prison de Seagate":"Prison fédérale où Carl Lucas est devenu Luke Cage.","Prison de Ryker's Island":"Prison de New York où se retrouvent Fisk et le Punisher.","Alias Investigations":"L’agence de Jessica Jones, dans son appartement.","Midland Circle":"Tour de New York bâtie par la Main.","Cambodge":"Pays où Danny Rand traque la Main.","Chinatown":"Quartier chinois de Manhattan.","Michigan":"État du nord des États-Unis.","Le Phare":"Base souterraine secrète du S.H.I.E.L.D., sous un phare.","Tahiti":"Île du Pacifique, « un endroit magique » pour Coulson.","Pérou":"Pays d'Amérique du Sud, théâtre d'une des premières missions.","Afterlife":"Village caché où vivent les Inhumains de Jiaying.","Porto Rico":"Île des Caraïbes qui cache une cité ancienne.","Colombie":"Pays d'Amérique du Sud, patrie de Yo-Yo.","Maveth":"Planète déserte reliée à la Terre par le monolithe.","Framework":"Monde virtuel créé par Radcliffe et Aida.","Station spatiale kree":"Station où survivent les derniers humains en 2091.","Kitson":"Planète de casinos et de trafics.","Hawaï":"Archipel du Pacifique où échouent les souverains d'Attilan.","La Nouvelle-Orléans":"Ville de Louisiane, cadre de Cloak & Dagger.","Dimension des Loa":"Monde des esprits vaudous.","Portland":"Ville de l'Oregon où enseigne Daimon Helstrom.","Summerland":"Refuge pour mutants dirigé par Melanie Bird.","Hôpital Clockworks":"Établissement psychiatrique où David est interné.","Maroc":"Pays d'Afrique du Nord, où règne le jeune Farouk.","Atlanta":"Ville de Géorgie, où commence The Gifted.","États-Unis":"Pays d'Amérique du Nord, cadre de l'essentiel des aventures Marvel.","Californie":"État de l'ouest des États-Unis.","Floride":"État du sud-est des États-Unis, aux vastes marais.","Utah":"État montagneux de l'ouest des États-Unis.","Cleveland":"Grande ville de l'Ohio.","Duckworld":"Planète de canards doués de parole.","Italie":"Pays du sud de l'Europe.","Alaska":"État glacé du nord-ouest de l'Amérique.","Berkeley":"Ville universitaire de la baie de San Francisco.","Tampa":"Ville de Floride.","Syrie":"Pays du Proche-Orient.","Detroit":"Grande ville du Michigan.","Îles Aléoutiennes":"Chapelet d'îles au large de l'Alaska.","Planète Araignée":"Monde détruit par le professeur Monster."};
 const PHASES=[[1,"2008–2012","Infinity Saga","#e62429"],[2,"2013–2015","Infinity Saga","#c41e3a"],[3,"2016–2019","Infinity Saga","#8a1c1c"],[4,"2021–2022","Multiverse Saga","#1d5bd0"],[5,"2023–2025","Multiverse Saga","#0a7a6e"],[6,"2025–2027","Multiverse Saga","#6a3fc9"]];
 /* Fiches détaillées des films : [année dans l'histoire, réalisation, synopsis, personnages, relations "a-bT" (A allié, E affrontement, F famille, L amour, M mentor ou maître), univers si ≠ 199999, note] */
 const FILMS={
@@ -605,7 +658,42 @@ const FILMS={
 "Legion, saison 2":["","Noah Hawley (création)","Un an plus tard, David revient et aide la Division 3 à traquer Farouk, qui cherche son corps d'origine.",["Legion","Syd Barrett","Le Roi d'Ombre","Lenny Busker","Cary Loudermilk","Kerry Loudermilk","Ptonomy Wallace","Clark Debussy","Melanie Bird","Oliver Bird","Amy Haller"],"0-1L 0-2E 2-3A 0-10F 4-5F 8-9L 7-0A 6-0A 2-8M 3-0A","17040","",[]],
 "Legion, saison 3":["","Noah Hawley (création)","À la tête d'une communauté d'adeptes, David cherche une voyageuse temporelle pour réécrire sa vie depuis le début.",["Legion","Syd Barrett","Switch","Le Roi d'Ombre","Professeur X","Gabrielle Haller","Lenny Busker","Cary Loudermilk","Kerry Loudermilk","Clark Debussy","Melanie Bird","Oliver Bird"],"2-0A 4-0F 5-0F 4-5L 3-4E 1-0E 6-0A 7-8F 10-11L 9-7A","17040","",[]],
 "The Gifted, saison 1":["","Matt Nix (création)","Les X-Men ont disparu et les mutants sont traqués. Quand les pouvoirs de ses enfants éclatent, le procureur Reed Strucker doit fuir avec sa famille vers la résistance mutante.",["Reed Strucker","Caitlin Strucker","Lauren Strucker","Andy Strucker","Polaris","Eclipse","Blink","Thunderbird","Jace Turner","Dreamer","Sage","Roderick Campbell","Esme Frost"],"0-1L 0-2F 0-3F 4-5L 6-7L 8-0E 9-7L 10-7A 11-8A 12-3A 2-3F","17372","",[]],
-"The Gifted, saison 2":["","Matt Nix (création)","Le Cercle intérieur du Club des Damnés, mené par Reeva Payge, prépare une patrie pour les mutants par la force, tandis que les Strucker cherchent à récupérer leur fils.",["Reed Strucker","Caitlin Strucker","Lauren Strucker","Andy Strucker","Polaris","Eclipse","Blink","Thunderbird","Reeva Payge","Esme Frost","Jace Turner","Sage"],"0-1L 0-3F 1-2F 4-5L 6-7L 8-4E 9-8A 10-6E 8-0E 3-8A 11-7A","17372","",[]]};
+"The Gifted, saison 2":["","Matt Nix (création)","Le Cercle intérieur du Club des Damnés, mené par Reeva Payge, prépare une patrie pour les mutants par la force, tandis que les Strucker cherchent à récupérer leur fils.",["Reed Strucker","Caitlin Strucker","Lauren Strucker","Andy Strucker","Polaris","Eclipse","Blink","Thunderbird","Reeva Payge","Esme Frost","Jace Turner","Sage"],"0-1L 0-3F 1-2F 4-5L 6-7L 8-4E 9-8A 10-6E 8-0E 3-8A 11-7A","17372","",[]],
+"Captain America (serial, 1944)":["","Elmer Clifton, John English","Des scientifiques et des hommes d'affaires mettent fin à leurs jours, un petit scarabée à la main. Un justicier masqué, Captain America, enquête sur cette série de morts.",["Captain America","Gail Richards","Le Scarabée"],"0-1A 0-2E 2-1E","600001","",[]],
+"Howard… une nouvelle race de héros":["","Willard Huyck","Arraché à son monde de canards doués de parole, Howard atterrit à Cleveland. Il y rencontre Beverly, chanteuse dans un groupe de rock, et cherche un moyen de rentrer chez lui.",["Howard le canard","Beverly Switzler","Phil Blumburtt","Walter Jenning"],"0-1L 0-2A 0-3E 3-1E","58470","",[]],
+"Punisher (1989)":["","Mark Goldblatt","Cinq ans après la mort de sa famille dans l'explosion d'une voiture piégée, l'ancien policier Frank Castle mène seul la guerre à la mafia depuis les égouts.",["Punisher","Shake","Jake Berkowitz","Samantha Leary","Gianni Franco","Lady Tanaka","Tommy Franco"],"0-1A 2-0A 2-3A 0-4E 4-5E 0-5E 4-6F","58627","",[]],
+"Captain America (1990)":["1943 et années 1990","Albert Pyun","Devenu super-soldat pendant la Seconde Guerre mondiale, Steve Rogers disparaît dans les glaces. Il se réveille des décennies plus tard, alors que son vieil ennemi, le Crâne rouge, menace le président des États-Unis.",["Captain America","Crâne rouge","Sharon Cooperman","Valentina de Santis","Tom Kimball","Général Fleming","Maria Vaselli","Sam Kolawetz"],"0-1E 2-0A 3-1F 0-3E 0-4A 5-1A 5-4E 6-0M 6-1M 7-4A","697064","",[]],
+"Blade":["","Stephen Norrington","Né d'une mère mordue pendant sa grossesse, Blade a les forces des vampires sans leurs faiblesses, hormis la soif de sang. Avec son mentor Whistler, il leur livre une guerre secrète.",["Blade","Abraham Whistler","Karen Jenson","Deacon Frost","Quinn","Vanessa Brooks"],"1-0M 0-2A 0-3E 4-3A 4-0E 5-0F 5-3A","26320","",[]],
+"Blade II":["","Guillermo del Toro","Une nouvelle espèce, les Faucheurs, s'en prend aux vampires autant qu'aux humains. Blade doit s'allier à un groupe de vampires d'élite formé pour le tuer.",["Blade","Abraham Whistler","Nyssa Damaskinos","Eli Damaskinos","Jared Nomak","Dieter Reinhardt","Asad","Scud"],"1-0M 0-2L 3-2F 3-4F 0-4E 0-5E 6-2A 7-0E 3-0E","26320","",[]],
+"Hulk":["","Ang Lee","Chercheur à Berkeley, Bruce Banner ignore tout de ses parents. Un accident aux rayons gamma réveille ce que les expériences de son père ont laissé en lui.",["Hulk","Betty Ross","Red Hulk","Glenn Talbot","Brian Banner","Edith Banner"],"0-1L 2-1F 2-0E 3-0E 4-0F 5-0F 4-5F 2-4E","400083","",[]],
+"The Punisher (2004)":["","Jonathan Hensleigh","Agent du FBI, Frank Castle voit toute sa famille massacrée sur ordre du parrain Howard Saint, qui le tient pour responsable de la mort de son fils. Il entreprend de détruire les Saint.",["Punisher","Howard Saint","Livia Saint","Quentin Glass","John Saint","Maria Castle","Mickey Duka","Joan","Spacker Dave","Bumpo","Le Russe"],"1-0E 2-1L 3-1A 4-1F 5-0F 6-0A 7-0A 8-0A 9-0A 10-0E 2-0E 3-0E","58732","",[]],
+"Blade : Trinity":["","David S. Goyer","Accusé du meurtre d'un humain par des vampires qui viennent de réveiller Dracula, Blade rejoint un groupe de jeunes chasseurs, les Nightstalkers.",["Blade","Abigail Whistler","Hannibal King","Dracula","Danica Talos","Jarko Grimwood","Abraham Whistler","Sommerfield"],"6-0M 6-1F 0-1A 0-2A 1-2A 0-3E 4-3A 4-2E 5-4A 7-1A","26320","",[]],
+"Man-Thing":["","Brett Leonard","Dans un marais de Louisiane où un magnat du pétrole s'est installé, les disparitions se multiplient. Le nouveau shérif, Kyle Williams, mène l'enquête.",["Man-Thing","Kyle Williams","Teri Richards","Frederick Schist","René LaRoque","Pete Horn","Mike Ploog"],"1-2L 1-3E 3-4E 0-3E 5-0A 6-3E 1-4A","58460","",[]],
+"Punisher : Zone de guerre":["","Lexi Alexander","Justicier depuis cinq ans, Frank Castle défigure un truand qui devient Jigsaw et, dans le même assaut, abat par erreur un agent infiltré du FBI.",["Punisher","Jigsaw","Loony Bin Jim","Microchip","Paul Budiansky","Martin Soap","Angela Donatelli"],"0-1E 2-1F 3-0A 4-0E 5-0A 5-4A 0-6A 1-6E 2-3E","47281","",[]],
+"L'Incroyable Hulk (téléfilm pilote)":["","Kenneth Johnson (scénario)","Hanté par la mort de sa femme, le docteur David Banner cherche pourquoi certaines personnes trouvent une force surhumaine face au danger. Il tente l'expérience sur lui-même.",["Hulk","Elaina Marks","Jack McGee"],"0-1L 2-0E","400005","",[]],
+"L'Incroyable Hulk (second téléfilm)":["","Kenneth Johnson (scénario)","Sous un faux nom et tenu pour mort, David Banner se retrouve au milieu d'un complot visant une jeune femme infirme, héritière d'une fortune.",["Hulk","Julie Griffith","Jack McGee"],"0-1A 2-0E","400005","",[]],
+"L'Incroyable Hulk, saison 1":["","Kenneth Johnson (création)","Sur les routes et sous de faux noms, David Banner cherche un remède, tandis que le journaliste Jack McGee traque la créature.",["Hulk","Jack McGee"],"1-0E","400005","",[]],
+"L'Incroyable Hulk, saison 2":["","Kenneth Johnson (création)","La quête d'un traitement mène David jusqu'à Hawaï. McGee resserre sa traque.",["Hulk","Jack McGee"],"1-0E","400005","",[]],
+"L'Incroyable Hulk, saison 3":["","Kenneth Johnson (création)","Infirmier, chauffeur de taxi ou homme à tout faire, David poursuit sa route et ses recherches.",["Hulk","Jack McGee"],"1-0E","400005","",[]],
+"L'Incroyable Hulk, saison 4":["","Kenneth Johnson (création)","Une météorite bloque la transformation à mi-chemin, et David découvre qu'un autre homme a connu le même sort que lui.",["Hulk","Jack McGee"],"1-0E","400005","",[]],
+"L'Incroyable Hulk, saison 5":["","Kenneth Johnson (création)","Dernière courte saison : David est toujours en quête d'un remède.",["Hulk","Jack McGee"],"1-0E","400005","",[]],
+"Le Retour de l'incroyable Hulk":["","Nicholas Corea","Guéri de ses crises depuis deux ans, David Banner est sur le point d'en finir avec Hulk quand un ancien élève débarque avec un marteau magique.",["Hulk","Thor","Donald Blake","Maggie Shaw","Jack LeBeau","Jack McGee"],"0-1A 0-2A 2-1A 0-3L 4-0E 5-0E","400005","",[]],
+"Le Procès de l'incroyable Hulk":["","Bill Bixby (réalisation), Gerald Di Pego (scénario)","Arrêté après être intervenu dans une agression dans le métro, David Banner trouve un défenseur en la personne d'un avocat aveugle, Matt Murdock.",["Hulk","Daredevil","Le Caïd","Ellie Mendez"],"1-0A 2-0E 1-2E 2-3E 1-3A 0-3A","400005","",[]],
+"La Mort de l'incroyable Hulk":["","Bill Bixby (réalisation), Gerald Di Pego (scénario)","Employé comme agent d'entretien dans un laboratoire, David Banner est près d'obtenir un remède quand une espionne s'en mêle.",["Hulk","Jasmine","Ronald Pratt","Amy Pratt","Bella Voshenko"],"0-1L 0-2A 2-3F 0-3A 1-4F 4-0E","400005","",[]],
+"Spider-Man (téléfilm, 1977)":["","E. W. Swackhamer (réalisation), Alvin Boretz (scénario)","Mordu par une araignée radioactive, l'étudiant Peter Parker affronte un gourou qui transforme d'honnêtes citoyens en braqueurs par le contrôle mental.",["Spider-Man","J. Jonah Jameson","Tante May","Edward Byron","Judy Tyler"],"2-0F 1-0M 0-3E 0-4L","730911","",[]],
+"The Amazing Spider-Man, saison 1":["","Alvin Boretz (création)","Photographe au Daily Bugle, Peter Parker affronte trafiquants, terroristes et savants sous le masque de Spider-Man.",["Spider-Man","J. Jonah Jameson","Rita Conway","Capitaine Barbera","Tante May"],"1-0M 2-0A 3-0A 4-0F 2-1A","730911","",[]],
+"The Amazing Spider-Man, saison 2":["","Alvin Boretz (création)","Plus terre à terre, la seconde saison rapproche Peter de la photographe Julie Masters.",["Spider-Man","J. Jonah Jameson","Rita Conway","Julie Masters"],"1-0M 2-0A 3-0L 2-1A","730911","",[]],
+"Spidey Super Stories":["","Children’s Television Workshop","Dans de courts sketchs de l'émission éducative The Electric Company, un Spider-Man muet déjoue de petits méfaits.",["Spider-Man"],"","57780","",[]],
+"Spider-Man (série japonaise)":["","Shozo Uehara, Susumu Takaku (scénario), Toei","Pilote de motocross, Takuya Yamashiro reçoit les pouvoirs de l'araignée et un robot géant pour combattre l'armée de la Croix de Fer.",["Spider-Man (Takuya Yamashiro)","Hitomi Sakuma","Garia","Professeur Monster","Amazoness","Juzo Mamiya"],"0-1L 2-0M 0-3E 3-4A 5-0A 2-3E","51778","",[]],
+"Spider-Man (film japonais, 1978)":["","Koichi Takemoto (réalisation), Susumu Takaku (scénario)","Court film sorti au festival Toei Manga Matsuri : l'agent d'Interpol Juzo Mamiya entre en scène aux côtés de Spider-Man contre la Croix de Fer.",["Spider-Man (Takuya Yamashiro)","Juzo Mamiya","Professeur Monster","Amazoness"],"1-0A 0-2E 2-3A 0-3E","51778","",[]],
+"Captain America (téléfilm, 1979)":["","Rod Holcomb (réalisation), Don Ingalls (scénario)","Ancien Marine devenu dessinateur, Steve Rogers est victime d'un attentat. Un sérum mis au point par son père le sauve et le rend surhumain.",["Captain America","Simon Mills","Wendy Day","Lou Brackett"],"1-0M 2-0A 1-2A 0-3E","600043","",[]],
+"Captain America 2 (téléfilm, 1979)":["","Ivan Nagy (réalisation), Wilton Schiller (scénario)","Le mercenaire Miguel s'est emparé d'un produit qui fait vieillir à toute vitesse et menace une ville entière.",["Captain America","Général Miguel","Wendy Day","Simon Mills"],"0-1E 0-2A 3-0M 3-2A","600043","",[]],
+"Docteur Strange (téléfilm, 1978)":["","Philip DeGuere","Psychiatre, Stephen Strange découvre qu'une de ses patientes est la proie de la sorcière Morgane la Fée et qu'il est appelé à succéder au Sorcier suprême.",["Doctor Strange","Thomas Lindmer","Morgane la Fée","Clea","Wong"],"1-0M 0-2E 0-3L 4-1A 2-1E 2-3E","96173","",[]],
+"Power Pack (pilote, 1991)":["","New World et Paragon (production)","Quatre frères et sœurs dotés de pouvoirs préparent la rentrée quand ils entendent parler d'un fantôme qui hante une maison abandonnée.",["Alex Power","Julie Power","Jack Power","Katie Power","Docteur Mobius"],"0-1F 0-2F 0-3F 1-2F 1-3F 2-3F 4-0E","635972","",[]],
+"Generation X (téléfilm)":["","Jack Sholder (réalisation), Eric Blakeney (scénario)","Jubilée, dont les pouvoirs viennent de se manifester, rejoint l'école d'Emma Frost et Banshee. Un savant s'introduit dans les rêves des élèves.",["Jubilé","Emma Frost","Banshee","M","Skin","Mondo","Buff","Refrax","Russel Tresh"],"1-0M 2-0M 1-2A 0-4A 0-3A 8-4E 8-1E 3-5A 6-7A","700029","",[]],
+"Nick Fury : Agent of S.H.I.E.L.D.":["","Rod Hardy (réalisation), David Goyer (scénario)","Retiré dans une mine du Yukon, Nick Fury reprend du service quand Hydra, menée par la fille du baron Strucker, menace New York d'un virus.",["Nick Fury","Contessa Valentina","Andrea von Strucker","Alexander Pierce","Dum Dum Dugan","Gabe Jones","Kate Neville","Clay Quartermain","Arnim Zola","Baron Strucker"],"0-1L 0-2E 0-3A 0-4A 0-5A 0-6A 7-0A 8-9A 9-2F 0-8E","5724","",[]],
+"Blade, la série":["","David S. Goyer (création)","De retour d'Irak, Krista Starr enquête sur la mort de son frère jumeau et découvre le monde des vampires, où Blade mène sa guerre à Detroit.",["Blade","Krista Starr","Marcus Van Sciver","Shen","Chase (Blade)"],"0-1A 2-1E 0-2E 3-0A 4-2A","26320","",[]],
+"Slingshot":["","Websérie dérivée des Agents du S.H.I.E.L.D.","Contrainte de signer les accords de Sokovie, Yo-Yo Rodriguez veut quand même mener à bien une affaire personnelle en Colombie.",["Yo-Yo Rodriguez","Mack","Phil Coulson","Quake","Jeffrey Mace","Melinda May","Leo Fitz","Jemma Simmons"],"0-1L 4-0M 2-0A 3-0A 5-0A 6-7F 2-4A"]};
 
 /* ---------- FILMS HORS MCU (Sony et Fox) ---------- */
 /* Séries de films : clé → [nom, studio, couleur de fond (texte blanc)] */
@@ -617,20 +705,37 @@ sm:["Spider-Man de Sam Raimi","Sony","#b51218","Raimi"],
 asm:["The Amazing Spider-Man","Sony","#0b6e62","Amazing"],
 ssu:["Venom et les autres","Sony","#3a2152","Venom & co"],
 sv:["Spider-Verse","Sony, animation","#5a2fb5","Spider-Verse"],
-gr:["Ghost Rider","Sony","#9c3d00","Ghost Rider"]};
+gr:["Ghost Rider","Sony","#9c3d00","Ghost Rider"],
+blade:["Blade","New Line","#4a1010","Blade"],
+pun:["Les films du Punisher","New World, Lionsgate","#2b2b2b","Punisher"],
+cap:["Captain America avant le MCU","Republic, 21st Century","#1e3a7a","Cap avant le MCU"],
+hulk:["Hulk (2003)","Universal","#2f5d1e","Hulk"],
+howard:["Howard the Duck","Universal","#7a5c00","Howard"],
+manthing:["Man-Thing","Lionsgate","#3c4f1d","Man-Thing"]};
 /* [titre, date de sortie américaine, format, série] ; la fiche est dans FILMS et les lieux dans FPL, sous le même titre */
 const HORS=[
+["Captain America (serial, 1944)","1944-02-05","F","cap"],
+["Howard… une nouvelle race de héros","1986-08-01","F","howard"],
+["Punisher (1989)","1991-04-25","F","pun"],
+["Captain America (1990)","1992-07-22","F","cap"],
+["Blade","1998-08-21","F","blade"],
 ["X-Men","2000-07-14","F","xm"],
+["Blade II","2002-03-22","F","blade"],
 ["Spider-Man","2002-05-03","F","sm"],
 ["Daredevil","2003-02-14","F","dd"],
 ["X-Men 2","2003-05-02","F","xm"],
+["Hulk","2003-06-20","F","hulk"],
+["The Punisher (2004)","2004-04-16","F","pun"],
 ["Spider-Man 2","2004-06-30","F","sm"],
+["Blade : Trinity","2004-12-08","F","blade"],
 ["Elektra","2005-01-14","F","dd"],
+["Man-Thing","2005-04-30","F","manthing"],
 ["Les 4 Fantastiques (2005)","2005-07-08","F","ff"],
 ["X-Men : L'Affrontement final","2006-05-26","F","xm"],
 ["Ghost Rider","2007-02-16","F","gr"],
 ["Spider-Man 3","2007-05-04","F","sm"],
 ["Les 4 Fantastiques et le Surfer d'Argent","2007-06-15","F","ff"],
+["Punisher : Zone de guerre","2008-12-05","F","pun"],
 ["X-Men Origins: Wolverine","2009-05-01","F","xm"],
 ["X-Men : Le Commencement","2011-06-03","F","xm"],
 ["Ghost Rider : L'Esprit de vengeance","2012-02-17","F","gr"],
@@ -676,10 +781,40 @@ const TGR={
 "cd":["Cloak & Dagger","Freeform","#2f4858","Cloak & Dagger"],
 "hel":["Helstrom","Hulu","#6e1423","Helstrom"],
 "leg":["Legion","FX","#5c5200","Legion"],
-"gift":["The Gifted","Fox","#205c3b","The Gifted"]};
+"gift":["The Gifted","Fox","#205c3b","The Gifted"],
+"hulktv":["L'Incroyable Hulk","CBS","#2f5d1e","Hulk TV"],
+"asm78":["The Amazing Spider-Man","CBS","#8f1d21","Spider-Man TV"],
+"sss":["Spidey Super Stories","PBS","#9c3d00","Spidey"],
+"toei":["Spider-Man au Japon","Tokyo Channel 12","#6b2b6e","Toei"],
+"captv":["Captain America à la télévision","CBS","#1e3a7a","Captain TV"],
+"tf":["Téléfilms et pilotes","CBS et Fox","#3d4a5c","Téléfilms"],
+"blade06":["Blade, la série","Spike","#4a1010","Blade"]};
 /* [titre, date de première diffusion américaine, format S (série) ou C (court métrage), groupe, précision] ;
    la fiche est dans FILMS, les lieux dans FPL et le récit dans la section « serie » de fiches.json */
 const TELE=[
+["Spidey Super Stories","1974-10","S","sss","La date précise de la première diffusion n'est pas établie : octobre 1974."],
+["Spider-Man (téléfilm, 1977)","1977-09-14","T","asm78",""],
+["L'Incroyable Hulk (téléfilm pilote)","1977-11-04","T","hulktv",""],
+["L'Incroyable Hulk (second téléfilm)","1977-11-28","T","hulktv","Connu aux États-Unis sous les titres « The Return of the Incredible Hulk » puis « Death in the Family »."],
+["L'Incroyable Hulk, saison 1","1978-03-10","S","hulktv",""],
+["The Amazing Spider-Man, saison 1","1978-04-05","S","asm78",""],
+["Spider-Man (série japonaise)","1978-05-17","S","toei",""],
+["Spider-Man (film japonais, 1978)","1978-07-22","C","toei",""],
+["The Amazing Spider-Man, saison 2","1978-09-05","S","asm78",""],
+["Docteur Strange (téléfilm, 1978)","1978-09-06","T","tf",""],
+["L'Incroyable Hulk, saison 2","1978-09-22","S","hulktv",""],
+["Captain America (téléfilm, 1979)","1979-01-19","T","captv",""],
+["L'Incroyable Hulk, saison 3","1979-09-21","S","hulktv",""],
+["Captain America 2 (téléfilm, 1979)","1979-11-23","T","captv","Titre original : « Captain America II: Death Too Soon »."],
+["L'Incroyable Hulk, saison 4","1980-11-07","S","hulktv",""],
+["L'Incroyable Hulk, saison 5","1981-10-02","S","hulktv",""],
+["Le Retour de l'incroyable Hulk","1988-05-22","T","hulktv",""],
+["Le Procès de l'incroyable Hulk","1989-05-07","T","hulktv",""],
+["La Mort de l'incroyable Hulk","1990-02-18","T","hulktv",""],
+["Power Pack (pilote, 1991)","1991-09-28","T","tf",""],
+["Generation X (téléfilm)","1996-02-20","T","tf",""],
+["Nick Fury : Agent of S.H.I.E.L.D.","1998-05-26","T","tf",""],
+["Blade, la série","2006-06-28","S","blade06",""],
 ["Le Consultant","2011-09-13","C","os","Court métrage publié avec l’édition vidéo de Thor."],
 ["Une drôle d’histoire sur la route du marteau de Thor","2011-10-25","C","os","Court métrage publié avec l’édition vidéo de Captain America : First Avenger."],
 ["Article 47","2012-09-25","C","os","Court métrage publié avec l’édition vidéo d’Avengers."],
@@ -695,6 +830,7 @@ const TELE=[
 ["Daredevil, saison 2","2016-03-18","S","ndd","Public averti (TV-MA aux États-Unis)."],
 ["Les Agents du S.H.I.E.L.D., saison 4","2016-09-20","S","aos","marvel.com ne place pas cette série dans la chronologie du MCU."],
 ["Luke Cage, saison 1","2016-09-30","S","lc","Public averti (TV-MA aux États-Unis)."],
+["Slingshot","2016-12-13","W","aos","marvel.com ne place pas cette websérie dans la chronologie du MCU."],
 ["Legion, saison 1","2017-02-08","S","leg","Univers à part (Terre-17040)."],
 ["Iron Fist, saison 1","2017-03-17","S","if","Public averti (TV-MA aux États-Unis)."],
 ["The Defenders","2017-08-18","S","def","Public averti (TV-MA aux États-Unis)."],
@@ -760,7 +896,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.preventDefau
 const svg=$('#orrery'),NS='http://www.w3.org/2000/svg',CX=300,CY=300,RR=[0,92,158,218,262],COL={c:'#e62429',f:'#4f86ff',a:'#2fc4ae'};
 let orb='';for(const r of RR.slice(1))orb+=`<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="#2c2a33" stroke-dasharray="3 6"/>`;
 orb+=`<circle cx="${CX}" cy="${CY}" r="58" fill="#e62429" opacity=".12"/><g class="nd" tabindex="0" role="button" data-id="616" aria-label="616 : Terre-616, univers principal"><circle cx="${CX}" cy="${CY}" r="40" fill="#e62429"/><circle cx="${CX-12}" cy="${CY-12}" r="14" fill="#ff6f73" opacity=".7"/><text x="${CX}" y="${CY+5}" text-anchor="middle" style="font:400 20px Anton,sans-serif;fill:#fff">616</text></g>`;
-const SH={17040:'Legion',17372:'Gifted',helstrom:'Helstrom',raimi:'Raimi',webb:'Webb',ssu:'Venom',ffox:'4F',ff2015:'4F 2015',dfox:'Daredevil',grfilms:'Ghost Rider',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:"X-Men '97",yfn:'Spidey'};
+const SH={600001:"Cap 1944",400005:"Hulk TV",730911:"Spider-Man TV",57780:"Spidey",51778:"Toei",96173:"Strange 1978",600043:"Cap 1979",58470:"Howard",58627:"Punisher 1989",697064:"Cap 1990",635972:"Power Pack",700029:"Generation X",5724:"Nick Fury 1998",26320:"Blade",400083:"Hulk 2003",58732:"Punisher 2004",58460:"Man-Thing",47281:"War Zone",17040:'Legion',17372:'Gifted',helstrom:'Helstrom',raimi:'Raimi',webb:'Webb',ssu:'Venom',ffox:'4F',ff2015:'4F 2015',dfox:'Daredevil',grfilms:'Ghost Rider',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:"X-Men '97",yfn:'Spidey'};
 const ringNodes=[1,2,3,4].map(r=>VERSES.filter(v=>v.r===r));
 const ND=[];
 ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>{const a0=i/arr.length*Math.PI*2+ri*.6;ND.push({v,r:RR[ri+1],a0,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)});orb+=`<g class="nd" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc((/^\d+$/.test(v.num)?v.num:SH[v.id])+' : '+v.n)}"><circle r="${v.k==='c'?13:15}" fill="${COL[v.k]}" stroke="#0c0b10" stroke-width="3"/><circle r="5" cx="-4" cy="-4" fill="#fff" opacity=".35"/><text y="27" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:SH[v.id])}</text></g>`}));
@@ -1243,24 +1379,27 @@ drawS();
 
 /* ---------- MCU ---------- */
 const PC=Object.fromEntries(PHASES.map(p=>[p[0],p[3]]));
-const KL={F:'Film',S:'Série / spécial',A:'Animation',C:'Court métrage'};
+const KL={F:'Film',S:'Série / spécial',A:'Animation',C:'Court métrage',T:'Téléfilm',W:'Websérie'};
 $('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<a class="ph" href="#x-phase-${p[0]}" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</a>`}).join('');
-const today=new Date();const iso=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
-const fmt=d=>iso(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const today=new Date();const iso=d=>{const [y,m,dd=1]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+/* Une date sans jour (« 1974-10 ») ne s'affiche qu'avec son mois */
+const fmt=d=>iso(d).toLocaleDateString('fr-FR',{day:d.length>7?'numeric':undefined,month:'long',year:'numeric'});
 /* Frise, carte de détail et liste d'œuvres (indices de OE) : le MCU et les films Sony et Fox fonctionnent pareil.
    box : préfixe des blocs ; btn : préfixe des boutons ; lanes : [libellé, hauteurs] ; story : [[titre de groupe, [[indice, époque]]]] */
 function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
  const tr=$(`#${box}Track`),list=$(`#${box}List`),X=y=>(y-y0)/(y1-y0)*96+2,open=i=>{if(FILMS[OE[i][0]])location.hash='f-'+slug(OE[i][0])};
- let th='';for(let y=y0;y<=y1;y++)th+=`<div class="yl" style="left:${X(y)}%"></div><div class="yr" style="left:${X(y)}%">${y}</div>`;
+ const span=y1-y0,large=span>32?span*30:1100;
+ let th='';for(let y=y0;y<=y1;y++)if(span<=32||y%5===0)th+=`<div class="yl" style="left:${X(y)}%"></div><div class="yr" style="left:${X(y)}%">${y}</div>`;
  /* Les points ne se touchent jamais : deux sorties rapprochées d'une ligne sont placées à des hauteurs différentes.
-    ECART est leur distance minimale en % de la frise, soit 26 px à sa largeur minimale de 1100 px */
- const ECART=26/11,last=lanes.map(()=>[]);
+    ECART est leur distance minimale en % de la frise, soit 26 px à sa largeur minimale */
+ tr.style.minWidth=large+'px';
+ const ECART=2600/large,last=lanes.map(()=>[]);
  const dots=idx.map((i,k)=>{const d=iso(OE[i][1]);return{i,k,x:X(d.getFullYear()+d.getMonth()/12+d.getDate()/365),l:lane(i)}});
  [...dots].sort((a,b)=>a.x-b.x).forEach(p=>{const l=last[p.l];let r=l.findIndex(v=>p.x-v>=ECART);if(r<0)r=l.length;l[r]=p.x;p.r=r});
  let y=18;const top=last.map(l=>{const t=y;y+=Math.max(1,l.length)*28+18;return t});
  dots.forEach(({i,k,x,l,r})=>th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="left:${x}%;top:${top[l]+r*28}px;background:${color(i)};animation-delay:${k*25}ms"></button>`);
  tr.style.height=y+36+'px';
- tr.innerHTML=th+lanes.map((n,l)=>`<span class="small" style="position:absolute;left:0;top:${top[l]-18}px">${n}</span>`).join('');
+ tr.innerHTML=th+lanes.map((n,l)=>`<div class="lane" style="top:${top[l]-18}px"><span class="small">${n}</span></div>`).join('');
  const info=i=>{$(`#${box}Info`).innerHTML=detail(i);tr.querySelectorAll('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
  const row=(i,n,sub,extra)=>{const [t,c]=tag(i);return `<button type="button" class="ml${FILMS[OE[i][0]]?' fm':''}" data-i="${i}"><span class="n">${n}</span><span><b>${esc(OE[i][0])}</b>${sub?` <span class="small">· ${sub}</span>`:''}${extra?`<br><span class="small">${extra}</span>`:''}</span><span class="tag" style="background:${c};color:#fff">${esc(t)}</span></button>`};
  let ord='r',tm=null;
@@ -1273,6 +1412,8 @@ function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first
  tr.onclick=e=>{const d=e.target.closest('.dot');if(!d)return;const i=+d.dataset.i;info(i);open(i)};
  list.onclick=e=>{const l=e.target.closest('.ml');if(!l)return;const i=+l.dataset.i;info(i);open(i)};
  draw();info(first);
+ /* Une frise qui couvre des décennies s'ouvre sur sa fin, où se trouve l'œuvre sélectionnée, et non sur des années presque vides */
+ if(span>32)tr.parentElement.scrollLeft=tr.scrollWidth;
  return info}
 const fiche=(m,quoi)=>FILMS[m[0]]?`<p><a href="#f-${slug(m[0])}">Ouvrir la fiche ${quoi} : synopsis, chronologie, relations →</a></p>`:'';
 const sortie=m=>(iso(m[1])>today?'Prévu le ':'Sorti le ')+fmt(m[1]);
@@ -1288,8 +1429,8 @@ const MSTORY=["Eyes of Wakanda","Captain America : First Avenger","Agent Carter 
 const PARCOURS={
 "Spider-Man : No Way Home":["Les Spider-Man venus d'ailleurs","No Way Home réunit les héros et les ennemis de ces films.",
  ["Spider-Man","Spider-Man 2","Spider-Man 3","The Amazing Spider-Man","The Amazing Spider-Man : Le Destin d'un héros"],["Venom","Venom : Let There Be Carnage"]],
-"Deadpool & Wolverine":["L'univers de la Fox","Utile pour Deadpool & Wolverine, puis pour Avengers : Doomsday.",
- ["X-Men","X-Men 2","Deadpool","Logan","Deadpool 2"],["Daredevil","Elektra","Les 4 Fantastiques (2005)","Les 4 Fantastiques et le Surfer d'Argent","X-Men : L'Affrontement final","X-Men Origins: Wolverine","X-Men : Le Commencement","Wolverine : Le Combat de l'Immortel","X-Men : Days of Future Past","X-Men : Apocalypse","X-Men : Dark Phoenix","Les Nouveaux Mutants"]]};
+"Deadpool & Wolverine":["L'univers de la Fox","Utile pour Deadpool & Wolverine, puis pour Avengers : Doomsday. Blade y revient aussi.",
+ ["X-Men","X-Men 2","Deadpool","Logan","Deadpool 2"],["Daredevil","Elektra","Les 4 Fantastiques (2005)","Les 4 Fantastiques et le Surfer d'Argent","X-Men : L'Affrontement final","X-Men Origins: Wolverine","X-Men : Le Commencement","Wolverine : Le Combat de l'Immortel","X-Men : Days of Future Past","X-Men : Apocalypse","X-Men : Dark Phoenix","Les Nouveaux Mutants","Blade","Blade II","Blade : Trinity"]]};
 /* Séries dont des films dépendent : les autres séries et l'animation du MCU sont facultatives */
 const VOIR=["WandaVision","Falcon et le Soldat de l'Hiver","Loki","Loki, saison 2","Hawkeye","Ms. Marvel"];
 /* Lignes temporelles distinctes : [nom, ce qui la relie aux autres, série de HGR ou liste de titres, filtre éventuel] */
@@ -1309,7 +1450,25 @@ const LIGNES=[
 ["Séries d'ABC, Hulu et Freeform","marvel.com ne les place pas dans sa chronologie, et leur lien avec les films est débattu. Ordre de diffusion.",TELE.map(m=>m[0]).filter(t=>!MSTORY.includes(t)&&!(FILMS[t]||[])[5])],
 ["Legion · Terre-17040","Un univers à part, proche des X-Men.",TELE.filter(m=>m[3]==='leg').map(m=>m[0])],
 ["The Gifted · Terre-17372","Un univers à part, d'où les X-Men ont disparu.",TELE.filter(m=>m[3]==='gift').map(m=>m[0])],
-["Helstrom","Hors du MCU, selon son auteur.",TELE.filter(m=>m[3]==='hel').map(m=>m[0])]];
+["Helstrom","Hors du MCU, selon son auteur.",TELE.filter(m=>m[3]==='hel').map(m=>m[0])],
+["Blade · Terre-26320","Les trois films, puis la série.",["Blade","Blade II","Blade : Trinity","Blade, la série"]],
+["L'Incroyable Hulk à la télévision · Terre-400005","",TELE.filter(m=>m[3]==='hulktv').map(m=>m[0])],
+["The Amazing Spider-Man à la télévision · Terre-730911","",TELE.filter(m=>m[3]==='asm78').map(m=>m[0])],
+["Spider-Man au Japon · Terre-51778","",TELE.filter(m=>m[3]==='toei').map(m=>m[0])],
+["Captain America à la télévision · Terre-600043","",TELE.filter(m=>m[3]==='captv').map(m=>m[0])],
+["Spidey Super Stories · Terre-57780","",["Spidey Super Stories"]],
+["Captain America de 1944 · Terre-600001","",["Captain America (serial, 1944)"]],
+["Docteur Strange de 1978 · Terre-96173","",["Docteur Strange (téléfilm, 1978)"]],
+["Howard the Duck · Terre-58470","",["Howard… une nouvelle race de héros"]],
+["Punisher de 1989 · Terre-58627","",["Punisher (1989)"]],
+["Captain America de 1990 · Terre-697064","",["Captain America (1990)"]],
+["Power Pack · Terre-635972","",["Power Pack (pilote, 1991)"]],
+["Generation X · Terre-700029","",["Generation X (téléfilm)"]],
+["Nick Fury de 1998 · Terre-5724","",["Nick Fury : Agent of S.H.I.E.L.D."]],
+["Hulk de 2003 · Terre-400083","",["Hulk"]],
+["The Punisher de 2004 · Terre-58732","",["The Punisher (2004)"]],
+["Man-Thing · Terre-58460","",["Man-Thing"]],
+["Punisher : Zone de guerre · Terre-47281","",["Punisher : Zone de guerre"]]];
 {
  const box=$('#pvList'),parTitre=new Map(OE.map(m=>[m[0],m]));
  const aVoir=new Set(Object.values(PARCOURS).flatMap(p=>p[2]));
@@ -1318,7 +1477,7 @@ const LIGNES=[
  const montre={S:true,A:true,O:true};let ord='s';
  let vus=new Set();try{vus=new Set(JSON.parse(localStorage.getItem('um-vu'))||[])}catch(e){}
  const garder=()=>{try{localStorage.setItem('um-vu',JSON.stringify([...vus]))}catch(e){}};
- const visible=t=>{const k=parTitre.get(t)[2];return (montre.S||(k!=='S'&&k!=='C'))&&(montre.A||k!=='A')&&(montre.O||!facult.has(t))};
+ const visible=t=>{const k=parTitre.get(t)[2];return (montre.S||!'SCTW'.includes(k))&&(montre.A||k!=='A')&&(montre.O||!facult.has(t))};
  const dates=(a,b)=>parTitre.get(a)[1].localeCompare(parTitre.get(b)[1]);
  /* Les blocs de chaque ordre : [titre, précision, titres des œuvres] */
  const blocs={
@@ -1328,7 +1487,7 @@ const LIGNES=[
    for(const [t] of MCU){const p=PARCOURS[t];
     if(p){const avant=[...p[2],...p[3]].sort(dates);out.push(mcu(),[p[0],'À voir avant '+t+'. '+p[1],avant]);suite=[];avant.forEach(x=>places.add(x))}
     suite.push(t)}
-   out.push(mcu(),['Autres séries et courts métrages','Facultatifs, à suivre dans leur ordre de diffusion.',TELE.map(m=>m[0]).sort(dates)],['Quand vous voulez','Sans lien nécessaire avec le reste.',HORS.map(m=>m[0]).filter(t=>!places.has(t)).sort(dates)]);
+   out.push(mcu(),['Autres séries, téléfilms et courts métrages','Facultatifs, à suivre dans leur ordre de diffusion.',TELE.map(m=>m[0]).sort(dates)],['Quand vous voulez','Sans lien nécessaire avec le reste.',HORS.map(m=>m[0]).filter(t=>!places.has(t)).sort(dates)]);
    return out},
   l:()=>{const autres=new Set(LIGNES.flatMap(([,,q])=>Array.isArray(q)?q:[])),principale=MSTORY.filter(t=>!autres.has(t));
    return [['MCU · Terre-199999','Ordre de l\'histoire publié par marvel.com (mise à jour d\'octobre 2026). Les œuvres que sa liste ne place pas encore suivent, par date de sortie.',
@@ -1415,7 +1574,7 @@ function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=W_.filter(
 $('#fdC').addEventListener('click',e=>{const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>OE[j][0]===$('#fdT').textContent),g)});
 $('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const m=OE[i],f=FILMS[m[0]],h=isH(i),t=isT(i),g=h?HGR[m[3]]:t?TGR[m[3]]:null,ph=g?null:PHASES.find(p=>p[0]===m[3]),fut=iso(m[1])>today,u=fUniv(i),film=h||m[2]==='F',court=m[2]==='C';
- const d=(film?XD.film:XD.serie)?.[slug(m[0])],kind=court?'Court métrage':h&&m[2]==='A'?'Animation':film?'Film':m[2]==='A'?'Animation':d?.inf?.[0]?.[1].startsWith('spécial')?'Spécial':'Série';
+ const d=(film?XD.film:XD.serie)?.[slug(m[0])],kind=court?'Court métrage':m[2]==='T'?'Téléfilm':m[2]==='W'?'Websérie':h&&m[2]==='A'?'Animation':film?'Film':m[2]==='A'?'Animation':d?.inf?.[0]?.[1].startsWith('spécial')?'Spécial':'Série';
  const list=h?horsOf(m[3]):t?tvOf(m[3]):film?FL_:SR_,rn=list.indexOf(i),ci=fChrono.indexOf(i),y=fYear(i);
  const chipT=(j,t)=>`<a class="chip fchip${j===i?' on':''}" href="#f-${fSlug(j)}"${j===i?' aria-current="true"':''}><b>${esc(t)}</b> ${esc(OE[j][0])}</a>`,chip=j=>chipT(j,FILMS[OE[j][0]][0]),hchip=j=>chipT(j,OE[j][1].slice(0,4));
  /* Œuvres partageant au moins « min » personnages */
@@ -1431,10 +1590,11 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  else if(t){
   /* Place dans l'histoire : les voisins de l'œuvre dans l'ordre publié par marvel.com */
   const p=MSTORY.indexOf(m[0]),voisin=k=>MSTORY[k]&&FILMS[MSTORY[k]]?`<a href="#f-${slug(MSTORY[k])}">${esc(MSTORY[k])}</a>`:MSTORY[k]?esc(MSTORY[k]):'';
-  chrono=`<p class="small">${court?'Court métrage':'Saison'} n° ${rn+1} sur ${list.length} de <a href="#x-franchise-${m[3]}">« ${esc(g[0])} »</a>, dans l'ordre de diffusion.${f[0]&&f[0]!=='?'?` L'histoire se déroule en <b>${esc(f[0])}</b>.`:''}</p>
+  const saisons=list.filter(j=>/, saison \d+$/.test(OE[j][0])),sn=saisons.indexOf(i),de=`<a href="#x-franchise-${m[3]}">« ${esc(g[0])} »</a>`;
+  chrono=`<p class="small">${sn>=0?`Saison n° ${sn+1} sur ${saisons.length} de ${de}`:list.every(j=>OE[j][2]===m[2])?`${kind} n° ${rn+1} sur ${list.length} de ${de}`:`${kind} : ${rn+1}<sup>e</sup> des ${list.length} œuvres de ${de}`}, dans l'ordre de diffusion.${f[0]&&f[0]!=='?'?` L'histoire se déroule en <b>${esc(f[0])}</b>.`:''}</p>
   ${nav(list,rn)}
   <p class="small" style="margin:12px 0 0">${p>=0?`Dans l'ordre de l'histoire publié par marvel.com, ${[voisin(p-1)&&'après '+voisin(p-1),voisin(p+1)&&'avant '+voisin(p+1)].filter(Boolean).join(' et ')}. ${bh('Ces séries et courts métrages ne sont pas datés avec précision : la place vient de la chronologie de marvel.com.')}`
-   :u==='199999'?`marvel.com ne place pas cette saison dans sa chronologie du MCU. ${bh('Le lien entre cette série et les films est débattu.')}`
+   :u==='199999'?`marvel.com ne place pas ${m[2]==='W'?'cette websérie':sn>=0?'cette saison':'cette série'} dans sa chronologie du MCU. ${bh('Le lien entre cette série et les films est débattu.')}`
    :"L'histoire se passe dans un autre univers, hors de la chronologie du MCU."}</p>`}
  else if(film)chrono=`<p class="small">Film n° ${rn+1} sur ${FL_.length} dans l'ordre de sortie.${ci>=0?` Dans l'histoire, il se déroule en <b>${esc(f[0])}</b> : ${ci+1}<sup>e</sup> sur ${fChrono.length} films de la Terre-199999.`:` ${u!=='199999'?'Il se passe dans un autre univers, hors de la chronologie principale.':'Sa place dans la chronologie n\'est pas encore établie.'}`} ${bh("Années tirées de la chronologie officielle des studios et de l'ordre Disney+ ; certaines places restent débattues, surtout après Endgame.")}</p>
  ${nav(FL_,rn)}
@@ -1444,7 +1604,7 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
   <p class="small" style="margin:8px 0 4px">Juste avant et juste après à l'écran, films compris :</p>${nav(MW_,MW_.indexOf(i))}
   ${near.length?`<p class="small" style="margin:12px 0 4px">Films situés à la même époque :</p><div class="scroll fstrip">${near.map(chip).join('')}</div>`:''}`}
  $('#fdC').innerHTML=`<div class="mh" style="background:${g?g[2]:ph[3]}">${canBack?'<button class="bkb" type="button" aria-label="Fiche précédente">←</button>':''}<div><h3 id="fdT">${esc(m[0])}</h3><span>${g?`${kind} · ${esc(g[0])} · ${esc(g[1])}`:`${kind} · Phase ${m[3]} · ${ph[2]}`}</span></div><button class="xbtn" id="fdX" aria-label="Fermer">×</button></div><div class="mb">
- <dl><dt>${film||court?(fut?'Sortie prévue':'Sortie'):(fut?'Diffusion prévue':'Première diffusion')}</dt><dd>${fmt(m[1])} (États-Unis)</dd><dt>${film?'Réalisation':court?'Auteurs':'Création'}</dt><dd>${esc(f[1]||'Non renseigné')}</dd><dt>Univers</dt><dd>${uHTML(u,h||(t&&u!=='199999')?wName(u):uName(u))}${u==='199999'?' (MCU)':''}</dd>${(d?.inf||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${m[4]?`<dt>À noter</dt><dd>${esc(m[4])}</dd>`:''}</dl>
+ <dl><dt>${(film||court)?(fut?'Sortie prévue':'Sortie'):(fut?'Diffusion prévue':'Première diffusion')}</dt><dd>${fmt(m[1])} (États-Unis)</dd><dt>${film||m[2]==='T'?'Réalisation':court?'Auteurs':'Création'}</dt><dd>${esc(f[1]||'Non renseigné')}</dd><dt>Univers</dt><dd>${uHTML(u,h||(t&&u!=='199999')?wName(u):uName(u))}${u==='199999'?' (MCU)':''}</dd>${(d?.inf||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${m[4]?`<dt>À noter</dt><dd>${esc(m[4])}</dd>`:''}</dl>
  ${film||XD.serie?'':pending()}
  <h4>Synopsis ${f[6]?bh(f[6]):''}</h4><p>${esc(f[2])}</p>
  ${sec('Ce qui se passe (avec révélations)',paras(d?.txt))}
@@ -1453,9 +1613,9 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  <h4>Relations entre les personnages</h4>${f[3].length||film?fGraph(f):'<p class="small">Pas de personnage récurrent à relier.</p>'}
  ${sec('Aussi à l\'écran',chips(f[7]))}
  <h4>Lieux, univers et dimensions</h4>${fMap(i)}
- ${h?linked('Films Sony et Fox liés',share(HF,2))+linked('Films du MCU liés',share(FL_,2)):linked('Films liés',share(FL_,film?2:1))}
+ ${h?linked('Films hors MCU liés',share(HF,2))+linked('Films du MCU liés',share(FL_,2)):linked('Films liés',share(FL_,film?2:1))}
  ${linked('Séries et spéciaux liés',share(SR_,film?2:1))}
- ${h?'':linked('Films Sony et Fox liés',share(HF,film?2:1))}
+ ${h?'':linked('Films hors MCU liés',share(HF,film?2:1))}
  ${linked('Autres séries et courts métrages liés',share(TV,film?2:1))}
  ${sec('Le saviez-vous ?',text(d?.fait))}
  <p class="links small"><a href="https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(m[0]+(film?' film':' série')+' Marvel')}">Wikipédia (non officiel)</a>${h?'':`<a href="https://www.marvel.com/${film?'movies':'tv-shows'}">Marvel.com (officiel)</a>`}</p></div>`;
@@ -1472,26 +1632,26 @@ fdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(fdlg,fHome())});
 const hfAll=[...HF].sort(byDate),hgKeys=Object.keys(HGR).filter(k=>horsOf(k).length);
 const hSpan=l=>{const a=OE[l[0]][1].slice(0,4),b=OE[l[l.length-1]][1].slice(0,4);return a===b?a:a+'–'+b};
 $('#hfPhases').innerHTML=hgKeys.map(k=>{const [nom,studio,col]=HGR[k],l=horsOf(k);return `<a class="ph" href="#x-franchise-${k}" style="background:${col}"><b>${esc(nom)}</b>${esc(studio)} · ${hSpan(l)}<br>${l.length} films</a>`}).join('');
-const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:['Fox','Sony','Animation'],
- lane:i=>OE[i][2]==='A'?2:HGR[OE[i][3]][1]==='Fox'?0:1,color:i=>HGR[OE[i][3]][2],tag:i=>[HGR[OE[i][3]][3],HGR[OE[i][3]][2]],
+const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:['Fox','Sony','Autres studios','Animation'],
+ lane:i=>{const s=HGR[OE[i][3]][1];return OE[i][2]==='A'?3:s==='Fox'?0:s.startsWith('Sony')?1:2},color:i=>HGR[OE[i][3]][2],tag:i=>[HGR[OE[i][3]][3],HGR[OE[i][3]][2]],
  meta:i=>[`${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}`],first:hfAll[hfAll.length-1],
  detail:i=>{const m=OE[i],f=FILMS[m[0]],[nom,studio,col]=HGR[m[3]],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${f[6]?bh(f[6]):''} ${fut&&!f[6]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(studio)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'du film')}`},
  /* Les univers Sony et Fox n'ont pas de chronologie commune : un ordre par univers */
- story:()=>[...new Set(hfAll.map(fUniv))].map((u,n)=>[`${n?'':`<p class="small">Les films Sony et Fox se passent dans des univers distincts : l'ordre de l'histoire est donné univers par univers ${bh("Cet ordre est approximatif : beaucoup de films ne sont pas datés et suivent alors l'ordre de sortie.")}</p>`}<h3 class="uh">${uHTML(u,wName(u))}</h3>`,inStory(hfAll.filter(i=>fUniv(i)===u)).map(i=>[i,FILMS[OE[i][0]][0]])])});
+ story:()=>[...new Set(hfAll.map(fUniv))].map((u,n)=>[`${n?'':`<p class="small">Les films hors MCU se passent dans des univers distincts : l'ordre de l'histoire est donné univers par univers ${bh("Cet ordre est approximatif : beaucoup de films ne sont pas datés et suivent alors l'ordre de sortie.")}</p>`}<h3 class="uh">${uHTML(u,wName(u))}</h3>`,inStory(hfAll.filter(i=>fUniv(i)===u)).map(i=>[i,FILMS[OE[i][0]][0]])])});
 
 /* ---------- AUTRES SÉRIES ET COURTS MÉTRAGES ---------- */
 const tvAll=[...TV].sort(byDate),tgKeys=Object.keys(TGR).filter(k=>tvOf(k).length).sort((a,b)=>byDate(tvOf(a)[0],tvOf(b)[0]));
-/* « 3 saisons » ou « 5 courts métrages » */
-const tvCount=l=>{const n=l.length,[un,des]=OE[l[0]][2]==='C'?['court métrage','courts métrages']:['saison','saisons'];return `${n} ${n>1?des:un}`};
+/* « 7 saisons, 1 websérie » : chaque format est compté à part */
+const tvCount=l=>OE[l[0]][3]==='sss'?'29 sketchs':Object.entries({S:['saison','saisons'],T:['téléfilm','téléfilms'],C:['court métrage','courts métrages'],W:['websérie','webséries']}).map(([f,[un,des]])=>{const n=l.filter(i=>OE[i][2]===f).length;return n?`${n} ${n>1?des:un}`:''}).filter(Boolean).join(', ');
 $('#tvPhases').innerHTML=tgKeys.map(k=>{const [nom,diff,col]=TGR[k],l=tvOf(k);return `<a class="ph" href="#x-franchise-${k}" style="background:${col}"><b>${esc(nom)}</b>${esc(diff)} · ${hSpan(l)}<br>${tvCount(l)}</a>`}).join('');
-const tInfo=oeuvres({box:'tv',btn:'n',idx:tvAll,y0:+OE[tvAll[0]][1].slice(0,4),y1:+OE[tvAll[tvAll.length-1]][1].slice(0,4)+1,lanes:['Netflix','ABC','Hulu, Freeform, FX et Fox','Courts métrages'],
- lane:i=>OE[i][2]==='C'?3:({Netflix:0,ABC:1})[TGR[OE[i][3]][1]]??2,color:i=>TGR[OE[i][3]][2],tag:i=>[TGR[OE[i][3]][3],TGR[OE[i][3]][2]],
+const tInfo=oeuvres({box:'tv',btn:'n',idx:tvAll,y0:+OE[tvAll[0]][1].slice(0,4),y1:+OE[tvAll[tvAll.length-1]][1].slice(0,4)+1,lanes:['Netflix','ABC','Hulu, Freeform, FX et Fox','Courts métrages','Avant 2013'],
+ lane:i=>OE[i][2]==='C'?3:OE[i][1]<'2013'?4:({Netflix:0,ABC:1})[TGR[OE[i][3]][1]]??2,color:i=>TGR[OE[i][3]][2],tag:i=>[TGR[OE[i][3]][3],TGR[OE[i][3]][2]],
  meta:i=>[`${KL[OE[i][2]]} · ${fmt(OE[i][1])}`],first:tvAll[tvAll.length-1],
  detail:i=>{const m=OE[i],f=FILMS[m[0]],[nom,diff,col]=TGR[m[3]];return `<h3>${esc(m[0])}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(diff)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'détaillée')}`},
  /* marvel.com ne place que les séries Netflix et les courts métrages : les autres suivent à part, et chaque univers a son bloc */
  story:()=>{const rang=i=>MSTORY.indexOf(OE[i][0]),lignes=l=>l.map(i=>[i,FILMS[OE[i][0]][0]]),hors=tvAll.filter(i=>rang(i)<0);
   return [[`<p class="small">Ordre de l'histoire publié par marvel.com, au sein du MCU ${bh('Ces séries et courts métrages ne sont pas datés avec précision : leur place vient de la chronologie de marvel.com.')}</p>`,lignes(tvAll.filter(i=>rang(i)>=0).sort((a,b)=>rang(a)-rang(b)))],
-   [`<h3 class="uh">Hors de la chronologie de marvel.com</h3><p class="small">marvel.com ne place pas ces séries, et leur lien avec les films est débattu : ordre de diffusion.</p>`,lignes(hors.filter(i=>fUniv(i)==='199999'))],
+   [`<h3 class="uh">Hors de la chronologie de marvel.com</h3><p class="small">marvel.com ne place pas ces œuvres, et leur lien avec les films est débattu : ordre de diffusion.</p>`,lignes(hors.filter(i=>fUniv(i)==='199999'))],
    ...[...new Set(hors.map(fUniv))].filter(u=>u!=='199999').map(u=>[`<h3 class="uh">${uHTML(u,wName(u))}</h3>`,lignes(hors.filter(i=>fUniv(i)===u))])]}});
 
 /* ---------- GLOSSAIRE / SOURCES ---------- */
@@ -1522,8 +1682,8 @@ const dlg=$('#dlg');
 const scrF=t=>{if(!t)return 'Pas encore adapté en live ou non renseigné';t=t.replace('What If...?','What If…?');
  /* « Daredevil (Netflix, …) » mène à la première saison de la série, pas au film de la Fox */
  const tg=Object.values(TGR).find(([nom,diff])=>t.startsWith(`${nom} (${diff}`));
- if(tg){const [nom]=tg;return `<a href="#f-${slug(FILMS[nom]?nom:nom+', saison 1')}">${esc(nom)}</a>${esc(t.slice(nom.length))}`}
- const k=Object.keys(FILMS).filter(n=>t===n||t.startsWith(n+' (')&&(!HORS.some(x=>x[0]===n)||/^ \((Sony|Fox)/.test(t.slice(n.length)))).sort((a,b)=>b.length-a.length)[0];return k?`<a href="#f-${slug(k)}">${esc(k)}</a>${esc(t.slice(k.length))}`:esc(t)};
+ if(tg){const [nom]=tg;return `<a href="#f-${slug(FILMS[nom+', saison 1']?nom+', saison 1':nom)}">${esc(nom)}</a>${esc(t.slice(nom.length))}`}
+ const k=Object.keys(FILMS).filter(n=>t===n||t.startsWith(n+' (')&&(!HORS.some(x=>x[0]===n)||/^ \((Sony|Fox|New Line|Universal|Lionsgate|Republic|New World|21st Century)/.test(t.slice(n.length)))).sort((a,b)=>b.length-a.length)[0];return k?`<a href="#f-${slug(k)}">${esc(k)}</a>${esc(t.slice(k.length))}`:esc(t)};
 /* ----- Briques communes à toutes les fiches ----- */
 const charBy=n=>CH.find(c=>c.n===n);
 /* Autre nom d'un personnage qui a une fiche : le libellé reste tel qu'il est écrit et y mène.
@@ -1532,6 +1692,7 @@ const ALIAS={
 'Alexeï Chostakov, le Gardien rouge':'Red Guardian',
 '« Battling » Jack Murdock':'Jack Murdock',
 'Ben Parker':'Oncle Ben',
+'Bruce Banner':'Hulk',
 'Black Bolt':'Flèche noire',
 'Crâne Rouge':'Crâne rouge',
 'Doctor Octopus':'Docteur Octopus',
@@ -1603,7 +1764,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  ${sec(`Films du MCU avec sa fiche (${films.length})`,films.length?filmLinks(films):'')}
  ${sec(`Séries et spéciaux avec sa fiche (${series.length})`,series.length?filmLinks(series):'')}
  ${sec(`Autres séries et courts métrages avec sa fiche (${tv.length})`,tv.length?filmLinks(tv):'')}
- ${sec(`Films Sony et Fox avec sa fiche (${hf.length})`,hf.length?filmLinks(hf):'')}
+ ${sec(`Films hors MCU avec sa fiche (${hf.length})`,hf.length?filmLinks(hf):'')}
  ${sec('Relations dans les films et séries',fr.length?`<ul class="xl">${fr.map(([p,t])=>{const o=charBy(p);return `<li>${o?`<a href="#p-${o.s}">${esc(p)}</a>`:esc(p)} : ${[...t].map(x=>RT[x][0].toLowerCase()).join(', ')}</li>`}).join('')}</ul>`:'')}
  ${sec('Sagas des comics',inS.length?sagaLinks(inS):'')}${sec("Dans l'histoire de Marvel",inH.length?histLinks(inH):'')}
  ${sec('Le saviez-vous ?',text(b.fait))}
@@ -1728,6 +1889,8 @@ const decRows=(L,href)=>decades().map(d=>{const v=L.filter(c=>decOf(c)===d).leng
 const workKinds=[['F','films','var(--red)'],['S','séries et spéciaux','var(--blu)'],['A','animation','var(--tea)']];
 const phaseRows=()=>{const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);return `<a class="br" href="#x-phase-${p[0]}" title="Phase ${p[0]} : voir le détail"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%">${workKinds.map(([k,,c])=>`<i style="flex:${f.filter(m=>m[2]===k).length};background:${c}"></i>`).join('')}</div><span class="v">${f.length}</span></a>`}).join('')};
 /* Films Sony et Fox par série, de la plus fournie à la moins fournie */
+/* Films dont le studio n'est pas le premier de leur série */
+const HSTU={'The Punisher (2004)':'Lionsgate','Punisher : Zone de guerre':'Lionsgate','Captain America (1990)':'21st Century'};
 const horsRows=()=>hgKeys.map(k=>[HGR[k][0],horsOf(k).length,HGR[k][2],'#x-franchise-'+k]).sort((a,b)=>b[1]-a[1]);
 function charts(){const dr=decRows(CH,d=>'#x-dec-'+d),mx=Math.max(...dr.map(r=>r[1]));bars('#chDec',dr.map(r=>[r[0],r[1],r[1]===mx?'var(--red)':GREY,r[3]]),mx);
  const top=dr.reduce((a,b)=>b[1]>a[1]?b:a);$('#chTitle').textContent=`Les ${top[0].toLowerCase()} ont créé le plus de personnages de ces fiches`;
@@ -1778,9 +1941,9 @@ XF.phase=k=>{const p=PHASES.find(x=>String(x[0])===k);if(!p)return;const all=MCU
  const list=`<ul class="xl">${all.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(MCU[i][0])}</a> <span class="small">${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}${iso(MCU[i][1])>today?' (à venir)':''}</span></li>`).join('')}</ul>`;
  return{title:`Phase ${p[0]}`,sub:`${esc(p[2])} · ${esc(p[1])}`,bg:p[3],html:rich(XD.phase?.[k],'Ce qui s’y joue')+facts([['Œuvres',`${all.length}, dont ${out} déjà sortie${out>1?'s':''}`],...workKinds.map(([c,l])=>[l[0].toUpperCase()+l.slice(1),String(all.filter(i=>MCU[i][2]===c).length)])])+sec('Les œuvres, dans l’ordre de sortie',list)+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(works,12))+barSec('Lieux les plus vus',placeRows(works,10))+around(PHASES,PHASES.indexOf(p),x=>'#x-phase-'+x[0],x=>`Phase ${x[0]}`)}};
 
-const tvFranchise=k=>{const [nom,diff,col]=TGR[k],l=tvOf(k),court=OE[l[0]][2]==='C';
+const tvFranchise=k=>{const [nom,diff,col]=TGR[k],l=tvOf(k),court=k==='os'||k==='tf'||OE[l[0]][3]==='os';
  const list=w=>`<ul class="xl">${w.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(OE[i][0])}</a> <span class="small">${KL[OE[i][2]]} · ${fmt(OE[i][1])}</span></li>`).join('')}</ul>`;
- return{title:nom,sub:`${esc(diff)} · ${hSpan(l)}`,bg:col,html:rich(XD.franchise?.[k],'Ce qui s’y joue')+sec(court?'La collection':'La série',facts([[court?'Studio':'Diffuseur',diff],['Contenu',tvCount(l)]]))+sec('Dans l’ordre de diffusion',list(l))+barSec('Personnages les plus présents',onScreen(l,12))+barSec('Lieux les plus vus',placeRows(l,10))+around(tgKeys,tgKeys.indexOf(k),x=>'#x-franchise-'+x,x=>TGR[x][0])}};
+ return{title:nom,sub:`${esc(diff)} · ${hSpan(l)}`,bg:col,html:rich(XD.franchise?.[k],'Ce qui s’y joue')+sec(court?'La collection':'La série',facts([[OE[l[0]][2]==='C'?'Studio':'Diffuseur',diff],['Contenu',tvCount(l)]]))+sec('Dans l’ordre de diffusion',list(l))+barSec('Personnages les plus présents',onScreen(l,12))+barSec('Lieux les plus vus',placeRows(l,10))+around(tgKeys,tgKeys.indexOf(k),x=>'#x-franchise-'+x,x=>TGR[x][0])}};
 XF.franchise=k=>{if(tgKeys.includes(k))return tvFranchise(k);if(!hgKeys.includes(k))return;const [nom,studio,col]=HGR[k],l=horsOf(k),out=l.filter(i=>iso(OE[i][1])<=today).length,us=[...new Set(l.map(fUniv))];
  const list=w=>`<ul class="xl">${w.map(i=>`<li><a href="#f-${fSlug(i)}">${esc(OE[i][0])}</a> <span class="small">${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}${iso(OE[i][1])>today?' (à venir)':''}</span></li>`).join('')}</ul>`;
  return{title:nom,sub:`${esc(studio)} · ${hSpan(l)}`,bg:col,html:rich(XD.franchise?.[k],'Ce qui s’y joue')+sec('La série',facts([['Studio',studio],['Films',out<l.length?`${l.length}, dont ${out} déjà sorti${out>1?'s':''}`:String(l.length)]]))+sec('Univers',links(us.map(u=>[uHref(u),wName(u)])))+sec('Les films, dans l’ordre de sortie',list(l))+(HSTORY[k]?`<h4>Dans l’ordre de l’histoire ${bh(HNOTE[k])}</h4>${list(inStory(l))}`:'')+barSec('Personnages les plus présents (nombre de films)',onScreen(l,12))+barSec('Lieux les plus vus',placeRows(l,10))+around(hgKeys,hgKeys.indexOf(k),x=>'#x-franchise-'+x,x=>HGR[x][0])}};
@@ -1794,8 +1957,8 @@ const STATS={
   return `<p>${all.length} noms sont crédités dans les fiches ; un personnage compte pour chacun de ses créateurs. Touchez un nom pour sa fiche.</p>`+barSec('Les duos les plus fréquents',duos.map(([d,v])=>[d,v,purple,'#x-createur-'+slug(d.split(' et ')[0])]))+barSec('Classement complet',all.map(([n,v],i)=>[n,v,i<2?'var(--red)':GREY,'#x-createur-'+slug(n)]))}],
  mcu:['Le MCU en chiffres',()=>{const years=tally(MCU,m=>m[1].slice(0,4)).sort((a,b)=>a[0].localeCompare(b[0]));
   return `<div class="bsec">${phaseRows()}</div>`+sec('Phases et formats',xtable(workKinds.map(([,l])=>[l,'']),PHASES.map(p=>[`Phase ${p[0]}`,'#x-phase-'+p[0],workKinds.map(([k])=>[MCU.filter(m=>m[3]===p[0]&&m[2]===k).length,''])])))+barSec('Sorties par année',years.map(([y,v])=>[y,v,blue,'#x-annee-'+y]))+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(MW_,20))+barSec('Lieux les plus vus',placeRows(MW_,15))}],
- 'sony-fox':['Sony et Fox en chiffres',()=>{const year=i=>+OE[i][1].slice(0,4),dec=i=>Math.floor(year(i)/10)*10,D=[...new Set(HF.map(dec))].sort((a,b)=>a-b),studio=i=>HGR[OE[i][3]][1].split(',')[0];
-  return `<p>Les longs métrages Marvel de Sony et de la Fox, hors MCU, films annoncés compris. Touchez une barre ou le nom d’une série pour sa fiche.</p>`+barSec('Films par série',horsRows())+sec('Séries et décennies de sortie',xtable(D.map(d=>[`Années ${d}`,'']),hgKeys.map(k=>[HGR[k][0],'#x-franchise-'+k,D.map(d=>[horsOf(k).filter(i=>dec(i)===d).length,''])])))+sec('Studios et formats',xtable([['Prises de vues réelles',''],['Animation','']],tally(HF,studio).map(([s])=>[s,'',['F','A'].map(f=>[HF.filter(i=>studio(i)===s&&OE[i][2]===f).length,''])])))+barSec('Sorties par année',tally(HF,year).sort((a,b)=>a[0]-b[0]).map(([y,v])=>[String(y),v,blue,'#x-annee-'+y]))+barSec('Films par univers',tally(HF,fUniv).map(([u,v])=>[wName(u),v,purple,uHref(u)]))+barSec('Personnages les plus présents (nombre de films)',onScreen(HF,20))+barSec('Lieux les plus vus',placeRows(HF,15))}],
+ 'sony-fox':['Les films hors MCU en chiffres',()=>{const year=i=>+OE[i][1].slice(0,4),dec=i=>Math.floor(year(i)/10)*10,D=[...new Set(HF.map(dec))].sort((a,b)=>a-b),studio=i=>HSTU[OE[i][0]]||HGR[OE[i][3]][1].split(',')[0];
+  return `<p>Les longs métrages Marvel hors MCU (Sony, Fox, New Line et d’autres studios), films annoncés compris. Touchez une barre ou le nom d’une série pour sa fiche.</p>`+barSec('Films par série',horsRows())+sec('Séries et décennies de sortie',xtable(D.map(d=>[`Années ${d}`,'']),hgKeys.map(k=>[HGR[k][0],'#x-franchise-'+k,D.map(d=>[horsOf(k).filter(i=>dec(i)===d).length,''])])))+sec('Studios et formats',xtable([['Prises de vues réelles',''],['Animation','']],tally(HF,studio).map(([s])=>[s,'',['F','A'].map(f=>[HF.filter(i=>studio(i)===s&&OE[i][2]===f).length,''])])))+barSec('Sorties par année',tally(HF,year).sort((a,b)=>a[0]-b[0]).map(([y,v])=>[String(y),v,blue,'#x-annee-'+y]))+barSec('Films par univers',tally(HF,fUniv).map(([u,v])=>[wName(u),v,purple,uHref(u)]))+barSec('Personnages les plus présents (nombre de films)',onScreen(HF,20))+barSec('Lieux les plus vus',placeRows(HF,15))}],
  equipes:['Toutes les équipes',()=>{const all=Object.keys(TEAMS).map(g=>[g,teamN(g)]).sort((a,b)=>b[1]-a[1]),T=Object.keys(TP);
   return barSec('Classement complet',all.map(([g,v])=>[TEAMS[g][0],v,TEAMS[g][3],'#x-team-'+g]))+sec('Composition par type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),all.map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))+barSec('Personnages passés par le plus d’équipes',[...CH].sort((a,b)=>b.g.length-a.g.length||a.n.localeCompare(b.n,'fr')).slice(0,12).map(c=>[c.n,c.g.length,TC[c.t],'#p-'+c.s]))}]};
 XF.stats=k=>{if(!Object.hasOwn(STATS,k))return;const [title,f]=STATS[k];return{title,sub:'En chiffres · calculé à partir des fiches de cette page',bg:'#3b2a6e',html:f()}};

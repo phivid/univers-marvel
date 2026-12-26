@@ -249,10 +249,10 @@ test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur s
   await contexte.close();
 });
 
-test('« En chiffres » : les films Sony et Fox par série, avec leur fiche détaillée', async () => {
+test('« En chiffres » : les films hors MCU par série, avec leur fiche détaillée', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const barres = await page.locator('#chHors a.br').evaluateAll(l => l.map(a => [a.getAttribute('href'), +a.querySelector('.v').textContent]));
-  assert.equal(barres.length, 8);
+  assert.equal(barres.length, 14);
   assert.ok(barres.every(([h]) => h.startsWith('#x-franchise-')));
   /* Les barres comptent tous les films de la section, ni plus ni moins */
   assert.equal(barres.reduce((n, [, v]) => n + v, 0), await page.locator('#hfList button.ml').count());
@@ -294,9 +294,9 @@ test('un autre nom mène à la fiche, sans confondre deux personnes', async () =
   await contexte.close();
 });
 
-test('films Sony et Fox : section, fiches de personnage et liens', async () => {
+test('films hors MCU : section, fiches de personnage et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 8);
+  assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 14);
   const films = await page.locator('#hfList button.ml').count();
   assert.ok(films >= 34);
   assert.equal(await page.locator('#hfTrack .dot').count(), films);
@@ -325,14 +325,14 @@ test('films Sony et Fox : section, fiches de personnage et liens', async () => {
 
 test('autres séries et courts métrages : section, chronologie, fiches et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 15);
-  assert.equal(await page.locator('#tvTrack .dot').count(), 39);
-  assert.equal(await page.locator('#tvList button.ml').count(), 39);
+  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 22);
+  assert.equal(await page.locator('#tvTrack .dot').count(), 63);
+  assert.equal(await page.locator('#tvList button.ml').count(), 63);
   await page.locator('#nOrdC').click();
   const titres = await page.locator('#tvList button.ml b').allInnerTexts();
-  assert.equal(titres.length, 39);
+  assert.equal(titres.length, 63);
   /* marvel.com ne place pas ces séries : elles suivent, et chaque univers a son titre */
-  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-17040 · Legion', 'Terre-17372 · The Gifted', 'Helstrom']);
+  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-57780 · Spidey Super Stories', 'Terre-730911 · The Amazing Spider-Man (télévision)', "Terre-400005 · L'Incroyable Hulk (télévision)", 'Terre-51778 · Spider-Man japonais', 'Terre-96173 · Téléfilm Docteur Strange', 'Terre-600043 · Téléfilms Captain America', 'Terre-635972 · Pilote Power Pack', 'Terre-700029 · Téléfilm Generation X', 'Terre-5724 · Téléfilm Nick Fury', 'Terre-26320 · Univers des films Blade', 'Terre-17040 · Legion', 'Terre-17372 · The Gifted', 'Helstrom']);
   assert.doesNotMatch(await page.locator('#tvList').innerText(), /déroule en \?/);
   assert.ok(titres.indexOf('Agent Carter (court métrage)') < titres.indexOf('Le Consultant'));
   assert.ok(titres.indexOf('Daredevil, saison 1') < titres.indexOf('The Defenders'));
@@ -358,6 +358,41 @@ test('autres séries et courts métrages : section, chronologie, fiches et liens
   assert.ok(await page.locator('#dlgC a[href="#f-les-agents-du-s-h-i-e-l-d-saison-1"]').count() > 0);
   await fiche('x-franchise-os');
   assert.equal(await page.locator('#xdlg a[href="#f-article-47"]').count() > 0, true);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('films et séries anciens : liens sans confusion de titres, formats et univers', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
+  const ecran = () => page.locator('#dlgC h4:text-is("À l\'écran") + p a').first().getAttribute('href');
+  /* Un même titre désigne un film du MCU, un film hors MCU ou une ancienne série */
+  for (const [personnage, cible] of [
+    ['p-jack-mcgee', '#f-l-incroyable-hulk-telefilm-pilote'],
+    ['p-abomination', '#f-l-incroyable-hulk'],
+    ['p-rita-conway', '#f-the-amazing-spider-man-saison-1'],
+    ['p-mary-parker', '#f-the-amazing-spider-man'],
+    ['p-blade', '#f-blade']
+  ]) {
+    await fiche(personnage);
+    assert.equal(await ecran(), cible, personnage);
+  }
+  for (const [adresse, attendu] of [
+    ['f-blade', /New Line/],
+    ['f-docteur-strange-telefilm-1978', /Téléfilm/],
+    ['f-slingshot', /Websérie/],
+    ['f-spidey-super-stories', /octobre 1974/]
+  ]) {
+    await fiche(adresse);
+    assert.match(await page.locator('#fdlg').innerText(), attendu, adresse);
+  }
+  assert.doesNotMatch(await page.locator('#fdlg').innerText(), /1(er)? octobre 1974/);
+  /* Chaque univers ancien a sa ligne temporelle dans le parcours */
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.click('#pvL');
+  const titres = await page.locator('#pvList h3').allInnerTexts();
+  for (const t of ['Blade · Terre-26320', "L'Incroyable Hulk à la télévision · Terre-400005", 'Man-Thing · Terre-58460'])
+    assert.ok(titres.some(x => x.toLowerCase() === t.toLowerCase()), t);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -558,7 +593,7 @@ describe('accessibilité', () => {
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
-  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
+  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -582,7 +617,7 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
   assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'glGrid', 'bhList'])
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
   await contexte.close();
 });
@@ -617,11 +652,25 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
   await contexte.close();
 });
 
+test('les longues frises s’ouvrent sur les années récentes et gardent les noms de leurs lignes', async () => {
+  const {contexte, page} = await ouvrir({largeur: 360});
+  for (const id of ['hfTrack', 'tvTrack']) {
+    const etat = await page.locator('#' + id).evaluate(tr => {
+      const cadre = tr.parentElement.getBoundingClientRect(), dedans = e => { const r = e.getBoundingClientRect(); return r.left >= cadre.left - 1 && r.right <= cadre.right + 1; };
+      return {choisie: dedans(tr.querySelector('.dot[aria-pressed=true]')), points: [...tr.querySelectorAll('.dot')].filter(dedans).length, lignes: [...tr.querySelectorAll('.lane span')].map(dedans)};
+    });
+    assert.ok(etat.choisie, `${id} : l’œuvre sélectionnée est hors du cadre`);
+    assert.ok(etat.points >= 5, `${id} : ${etat.points} points visibles`);
+    assert.ok(etat.lignes.length >= 4 && etat.lignes.every(Boolean), `${id} : noms de lignes hors du cadre`);
+  }
+  await contexte.close();
+});
+
 test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et cases « vu »', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const titres = () => page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent));
   const sortie = await titres();
-  assert.ok(sortie.length >= 141, `${sortie.length} œuvres`);
+  assert.ok(sortie.length >= 176, `${sortie.length} œuvres`);
   assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
   for (const id of ['#pvC', '#pvL']) {
     await page.click(id);
@@ -655,6 +704,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   assert.ok(!films.includes('Daredevil, saison 1') && !films.includes('Article 47'));
   /* Une case cochée est gardée au rechargement */
   await page.click('#pvS');
+  await page.locator('.deplier[aria-controls="pvList"]').click();
   await page.locator('#pvList input[data-s="iron-man"]').check();
   await page.reload();
   await pret(page);
@@ -662,6 +712,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   assert.match(await page.textContent('#pvCompte'), /^1 vu sur \d+$/);
   /* La liste est repliée sur téléphone, et chaque titre mène à sa fiche */
   assert.ok(await page.locator('#pvList + .deplier').isVisible());
+  await page.locator('#pvList + .deplier').click();
   await page.locator('#pvList a[href="#f-iron-man"]').click();
   await page.waitForSelector('#fdlg[open]');
   assert.deepEqual(erreurs, []);

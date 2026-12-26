@@ -135,7 +135,7 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
     if (adresses.has(slug(titre))) faux('adresse déjà prise');
     adresses.add(slug(titre));
     if (!groupes[groupe]) faux(`groupe ${groupe}`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !['S', 'C'].includes(format)) faux('date ou format');
+    if (!/^\d{4}-\d{2}(-\d{2})?$/.test(date) || !['S', 'C', 'T', 'W'].includes(format)) faux('date ou format');
     if (!lieux[titre]?.length) faux('pas de lieux');
     /* marvel.com place les séries Netflix et les courts métrages ; il ne place pas les autres */
     if (['Netflix', 'Marvel Studios'].includes(groupes[groupe]?.[1]) && !histoire.includes(titre)) faux('absent de la chronologie du MCU');
@@ -153,14 +153,20 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
   }
   assert.deepEqual(tele.map(t => t[1]), tele.map(t => t[1]).sort(), 'TELE suit les dates');
   assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || !tele.some(t => t[3] === k)), []);
-  assert.equal(tele.filter(t => t[2] === 'S').length, 34);
-  assert.equal(tele.filter(t => t[2] === 'C').length, 5);
+  const parFormat = f => tele.filter(t => t[2] === f).length;
+  assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [44, 6, 12, 1]);
+  /* Le jour n'est omis que lorsqu'il n'est pas établi */
+  assert.deepEqual(tele.filter(t => t[1].length === 7).map(t => t[0]), ['Spidey Super Stories']);
   assert.deepEqual(erreurs, []);
 });
 
 test('une image tirée d’une série n’est pas annoncée comme venant d’un film', () => {
   const serie = /Agents_of_S\.H\.I\.E\.L\.D|Inhumans|TV_series/;
   assert.deepEqual(persos.filter(c => [[c.il, c.i], ...(c.v || [])].some(([l, u]) => l?.startsWith('Film') && serie.test(u || ''))).map(c => c.n), []);
+});
+
+test('aucune image de personnage ne vient d’un jeu vidéo', () => {
+  assert.deepEqual(persos.filter(c => [c.i, ...(c.v || []).map(([, u]) => u)].some(u => /video_game/i.test(decodeURIComponent(u || '')))).map(c => c.n), []);
 });
 
 test('aucune première apparition n’est laissée « à vérifier »', () => {
