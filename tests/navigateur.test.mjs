@@ -325,14 +325,14 @@ test('films hors MCU : section, fiches de personnage et liens', async () => {
 
 test('autres séries et courts métrages : section, chronologie, fiches et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
-  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 24);
-  assert.equal(await page.locator('#tvTrack .dot').count(), 70);
-  assert.equal(await page.locator('#tvList button.ml').count(), 70);
+  assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 25);
+  assert.equal(await page.locator('#tvTrack .dot').count(), 71);
+  assert.equal(await page.locator('#tvList button.ml').count(), 71);
   await page.locator('#nOrdC').click();
   const titres = await page.locator('#tvList button.ml b').allInnerTexts();
-  assert.equal(titres.length, 70);
+  assert.equal(titres.length, 71);
   /* marvel.com ne place pas ces séries : elles suivent, et chaque univers a son titre */
-  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-57780 · Spidey Super Stories', 'Terre-730911 · The Amazing Spider-Man (télévision)', "Terre-400005 · L'Incroyable Hulk (télévision)", 'Terre-51778 · Spider-Man japonais', 'Terre-96173 · Téléfilm Docteur Strange', 'Terre-600043 · Téléfilms Captain America', 'Terre-635972 · Pilote Power Pack', 'Terre-700029 · Téléfilm Generation X', 'Terre-5724 · Téléfilm Nick Fury', 'Terre-26320 · Univers des films Blade', 'Terre-16828 · Team Thor', 'Terre-17040 · Legion', 'Terre-10005 · Univers X-Men de la Fox', 'Terre-17372 · The Gifted', 'Helstrom']);
+  assert.deepEqual(await page.locator('#tvList h3').allInnerTexts(), ['Hors de la chronologie de marvel.com', 'Terre-57780 · Spidey Super Stories', 'Terre-730911 · The Amazing Spider-Man (télévision)', "Terre-400005 · L'Incroyable Hulk (télévision)", 'Terre-51778 · Spider-Man japonais', 'Terre-96173 · Téléfilm Docteur Strange', 'Terre-600043 · Téléfilms Captain America', 'Terre-635972 · Pilote Power Pack', 'Terre-700029 · Téléfilm Generation X', 'Terre-5724 · Téléfilm Nick Fury', 'Terre-26320 · Univers des films Blade', 'Terre-16828 · Team Thor', 'Terre-17040 · Legion', 'Terre-10005 · Univers X-Men de la Fox', 'Terre-17372 · The Gifted', 'Helstrom', 'Terre-62533 · Univers de Spider-Noir']);
   assert.doesNotMatch(await page.locator('#tvList').innerText(), /déroule en \?/);
   assert.ok(titres.indexOf('Agent Carter (court métrage)') < titres.indexOf('Le Consultant'));
   assert.ok(titres.indexOf('Daredevil, saison 1') < titres.indexOf('The Defenders'));
@@ -356,6 +356,10 @@ test('autres séries et courts métrages : section, chronologie, fiches et liens
   assert.match(await page.locator('#fdlg').innerText(), /marvel\.com ne place pas cette saison/);
   await fiche('p-quake');
   assert.ok(await page.locator('#dlgC a[href="#f-les-agents-du-s-h-i-e-l-d-saison-1"]').count() > 0);
+  for (const [c, w] of [['megawatt', 'spider-noir'], ['jocasta', 'visionquest']]) {
+    await fiche('p-' + c);
+    assert.ok(await page.locator('#dlgC a[href="#f-' + w + '"]').count() > 0, c + ' → ' + w);
+  }
   await fiche('x-franchise-os');
   assert.equal(await page.locator('#xdlg a[href="#f-article-47"]').count() > 0, true);
   assert.deepEqual(erreurs, []);
@@ -580,6 +584,7 @@ test('motion comics : fiches, date réduite à l’année et filtres du parcours
   assert.match(moon, /Les œuvres/i);
   assert.match(moon, /2 saisons, 1 websérie/);
   assert.match(await ouvrirFiche('x-franchise-jouets'), /La collection/i);
+  for (const s of ['spider-noir', 'visionquest', 'eyes-of-wakanda']) assert.match(await ouvrirFiche('f-' + s), /Ce qui se passe/i, s);
   const studio = await ouvrirFiche('x-franchise-mka');
   assert.match(studio, /La collection/i);
   assert.match(studio, /14 motion comics/);
@@ -736,7 +741,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {

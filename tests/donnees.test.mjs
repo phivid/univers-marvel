@@ -154,7 +154,7 @@ test('autres séries et courts métrages : groupe, fiche, univers, lieux, distri
   assert.deepEqual(tele.map(t => t[1]), tele.map(t => t[1]).sort(), 'TELE suit les dates');
   assert.deepEqual(Object.keys(groupes).filter(k => !textes.franchise[k] || ![...tele, ...anim].some(t => t[3] === k)), []);
   const parFormat = f => tele.filter(t => t[2] === f).length;
-  assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [44, 13, 12, 1]);
+  assert.deepEqual(['S', 'C', 'T', 'W'].map(parFormat), [45, 13, 12, 1]);
   /* Le jour n'est omis que lorsqu'il n'est pas établi */
   assert.deepEqual(tele.filter(t => t[1].length === 7).map(t => t[0]), ['Spidey Super Stories']);
   assert.deepEqual(erreurs, []);
@@ -270,4 +270,13 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
   assert.equal(japonaises.length, 7);
   assert.deepEqual(japonaises.filter(([t]) => pays[t] !== 'Japon').map(([t]) => t), []);
   assert.deepEqual(erreurs, []);
+});
+
+test('les séries du MCU et les sorties de 2026 ont leur récit avec révélations', () => {
+  const app = lire('app.js'), textes = json('fiches.json');
+  const mcu = new Function('return ' + app.match(/\nconst MCU=(\[[\s\S]*?\]);\n/)[1])();
+  const recit = m => textes[m[2] === 'F' ? 'film' : 'serie'][slug(m[0])]?.txt?.length;
+  assert.deepEqual(mcu.filter(m => (m[2] !== 'F' || m[1].startsWith('2026')) && !recit(m)).map(m => m[0]), []);
+  assert.ok(textes.serie['spider-noir']?.txt.length, 'Spider-Noir');
+  assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
