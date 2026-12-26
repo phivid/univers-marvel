@@ -258,10 +258,10 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
     }
   }
   assert.deepEqual(anim.map(t => t[1]), anim.map(t => t[1]).sort(), 'ANIM suit les dates');
-  assert.equal(anim.length, 149);
+  assert.equal(anim.length, 174);
   assert.equal(anim.filter(t => t[2] === 'M').length, 25);
-  /* Seul le feuilleton des CyberComics n'a qu'une année */
-  assert.deepEqual(anim.filter(t => t[1].length === 4).map(t => t[0]), ['The Secret Adventures of Captain America']);
+  /* Deux œuvres dont seule l'année est connue */
+  assert.deepEqual(anim.filter(t => t[1].length === 4).map(t => t[0]), ['The Secret Adventures of Captain America', 'Iron Man Advertorial']);
   /* Deux productions LEGO dont le jour de sortie n'est pas établi */
   assert.deepEqual(anim.filter(t => t[1].length === 7).map(t => t[0]),
     ['LEGO Marvel Super Heroes: Guardians of the Galaxy – The Thanos Threat', 'LEGO Marvel Spider-Man: Vexed by Venom']);
