@@ -585,7 +585,7 @@ test('motion comics : fiches, date réduite à l’année et filtres du parcours
   assert.match(moon, /2 saisons, 1 websérie/);
   assert.match(await ouvrirFiche('x-franchise-jouets'), /La collection/i);
   for (const s of ['spider-noir', 'visionquest', 'eyes-of-wakanda']) assert.match(await ouvrirFiche('f-' + s), /Ce qui se passe/i, s);
-  for (const s of ['iron-man', 'avengers-endgame']) assert.match(await ouvrirFiche('f-' + s), /Ce qui se passe/i, s);
+  for (const s of ['iron-man', 'avengers-endgame', 'black-widow', 'les-4-fantastiques-premiers-pas']) assert.match(await ouvrirFiche('f-' + s), /Ce qui se passe/i, s);
   /* Le premier du mois s’écrit « 1er » */
   assert.match(await ouvrirFiche('f-x-men-97-saison-2'), /1er juillet 2026/);
   const studio = await ouvrirFiche('x-franchise-mka');

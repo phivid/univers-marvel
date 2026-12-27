@@ -272,12 +272,13 @@ test('séries animées : groupe, fiche, univers animé, lieux, distribution et r
   assert.deepEqual(erreurs, []);
 });
 
-test('l’Infinity Saga, les séries du MCU et les sorties de 2026 ont leur récit avec révélations', () => {
+test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur récit avec révélations', () => {
   const app = lire('app.js'), textes = json('fiches.json');
   const mcu = new Function('return ' + app.match(/\nconst MCU=(\[[\s\S]*?\]);\n/)[1])();
   const recit = m => textes[m[2] === 'F' ? 'film' : 'serie'][slug(m[0])]?.txt?.length;
-  assert.equal(mcu.filter(m => m[2] === 'F' && m[3] <= 3).length, 23);
-  assert.deepEqual(mcu.filter(m => (m[2] !== 'F' || m[3] <= 3 || m[1].startsWith('2026')) && !recit(m)).map(m => m[0]), []);
+  /* Date fixe : un film à venir n'a pas de récit. La repousser à chaque sortie. */
+  assert.equal(mcu.filter(m => m[2] === 'F' && m[1] < '2027').length, 39);
+  assert.deepEqual(mcu.filter(m => (m[2] !== 'F' || m[1] < '2027') && !recit(m)).map(m => m[0]), []);
   assert.ok(textes.serie['spider-noir']?.txt.length, 'Spider-Noir');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
