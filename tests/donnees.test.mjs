@@ -57,6 +57,24 @@ test('bios.json ne contient que des personnages connus', () => {
   assert.deepEqual(Object.keys(json('bios.json')).filter(n => !noms.has(n)), []);
 });
 
+test('signes et objets emblématiques : forme, liens vers les gemmes et cas de Vision', () => {
+  const gemmes = new Set([...lire('app.js').match(/\nconst GEMS=\[([\s\S]*?)\];\n/)[1].matchAll(/^\["([^"]+)"/gm)].map(m => `#x-gem-${slug(m[1])}`));
+  assert.equal(gemmes.size, 6);
+  const bios = json('bios.json');
+  for (const [nom, b] of Object.entries(bios)) {
+    if (!b.sig) continue;
+    assert.ok(Array.isArray(b.sig) && b.sig.length, nom);
+    for (const x of b.sig) {
+      assert.ok(x.length === 2 || x.length === 3, `${nom} : ${x[0]}`);
+      assert.ok(x.every(v => typeof v === 'string' && v.trim()), `${nom} : ${x[0]}`);
+      if (x[2]) assert.ok(gemmes.has(x[2]), `${nom} : ${x[2]}`);
+    }
+  }
+  /* La fiche de Vision ne disait rien de la pierre à son front */
+  assert.ok(bios.Vision.sig.some(x => x[1].includes('joyau solaire')));
+  assert.ok(bios.Vision.sig.some(x => x[2] === '#x-gem-esprit'));
+});
+
 test('la filiation de Diablo concorde entre les fiches', () => {
   /* Comics, 2023 : Destinée l’a mis au monde, Mystique est son second parent, Azazel n’est pas son père */
   const bios = json('bios.json');

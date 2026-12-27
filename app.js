@@ -2560,6 +2560,8 @@ const paras=a=>(a||[]).map(p=>`<p>${esc(p)}</p>`).join('');
 const facts=a=>a&&a.length?`<dl>${a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'';
 const bullets=a=>a&&a.length?`<ul class="xl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 const text=t=>t?`<p>${esc(t)}</p>`:'';
+/* Signes et objets emblématiques : [nom, explication, fiche liée facultative] */
+const marks=a=>a&&a.length?`<ul class="xl">${a.map(([k,v,h])=>`<li><b>${h?`<a href="${esc(h)}">${esc(k)}</a>`:esc(k)}</b> : ${esc(v)}</li>`).join('')}</ul>`:'';
 const pending=()=>xErr?`<p class="small">${esc(xErr)}</p>`:XD.team?'':'<p class="small">Chargement des détails…</p>';
 function rich(d,title){if(!d)return pending();return sec(title||'Présentation',paras(d.txt))+sec('En bref',facts(d.inf))+sec('Personnages',chips(d.pers))+sec('Adversaires',chips(d.enn))+sec('Histoires marquantes',bullets(d.his))+sec("À l'écran",text(d.ecr))+sec('Le saviez-vous ?',text(d.fait))}
 const charLinks=l=>links(l.map(c=>['#p-'+c.s,c.n]));
@@ -2586,6 +2588,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  ${reps(c)}
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
+ ${sec('Signes et objets emblématiques',marks(b.sig))}
  ${sec('Alliés',chips(r.all))}${sec('Ennemis',chips(r.enn))}${sec('Famille et proches',chips(r.fam))}
  ${sec('Histoires marquantes',bullets(b.his))}
  <h4>À l'écran</h4>${c.m||!b.ecr?`<p>${scrF(c.m)}</p>`:''}${text(b.ecr)}
