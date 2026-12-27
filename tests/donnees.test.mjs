@@ -300,3 +300,25 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.ok(textes.serie['spider-noir']?.txt.length, 'Spider-Noir');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
+
+test('noms : français en principal, original entre parenthèses quand il diffère', () => {
+  const cle = s => slug(s.replace(/ \([^()]*\)$/, '').replace(/^(le |la |les |l'|the )/i, ''));
+  for (const c of persos) {
+    for (const k of ['fr', 'vo']) if (k in c) assert.ok(typeof c[k] === 'string' && c[k].trim(), `${c.n} : ${k}`);
+    if (c.fr) assert.notEqual(c.fr, c.n, c.n);
+    /* Un original identique au français (à l'accent ou à l'article près) ne se répète pas */
+    if (c.vo) assert.notEqual(cle(c.vo), cle(c.fr || c.n), `${c.n} : ${c.vo}`);
+  }
+  const de = n => persos.find(c => c.n === n);
+  assert.deepEqual([de('Black Widow').fr, de('Black Widow').vo], ['La Veuve noire', 'Black Widow']);
+  assert.deepEqual([de('Tornade').fr, de('Tornade').vo], [undefined, 'Storm']);
+  assert.deepEqual([de('Thor').fr, de('Thor').vo], [undefined, undefined]);
+  /* Deux fiches du même nom affiché seraient le même personnage en double */
+  const affiches = persos.map(c => `${c.fr || c.n}|${c.vo || ''}`);
+  assert.deepEqual(affiches.filter((n, i) => affiches.indexOf(n) !== i), []);
+  /* Chaque lieu doté d'un nom original existe sous ce nom dans l'application */
+  const code = lire('app.js'), lieux = [...code.match(/\nconst VOL=\{([\s\S]*?)\};\n/)[1].matchAll(/"([^"]+)":"/g)].map(m => m[1]);
+  assert.ok(lieux.includes('Latvérie') && lieux.length > 30);
+  const reste = code.replace(/\nconst VOL=\{[\s\S]*?\};\n/, '\n');
+  for (const n of lieux) assert.ok(reste.includes(n) || reste.includes(n.replaceAll("'", "\\'")), n);
+});

@@ -43,6 +43,23 @@ const sight=new IntersectionObserver(es=>{es.forEach(({target,isIntersecting})=>
 animated.forEach(el=>sight.observe(el));
 new MutationObserver(()=>{const c=!!document.querySelector('dialog[open]');if(c!==covered){covered=c;wake()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/* Noms. Personnages : `fr` est le nom français quand il diffère de la clé `n`, `vo` le nom original de
+   Marvel quand il diffère du nom français. Les diagrammes ne montrent que le nom français. */
+const avecVO=(nom,vo)=>{if(!vo)return nom;const m=nom.match(/^(.*?) \(([^()]*)\)$/);return m?`${m[1]} (${vo}, ${m[2]})`:`${nom} (${vo})`};
+const nomC=c=>c.fr||c.n,nomL=c=>avecVO(nomC(c),c.vo);
+const parNom=(a,b)=>nomC(a).localeCompare(nomC(b),'fr');
+/* Lieux : nom original de ceux que Marvel a inventés, quand il diffère du français (la géographie réelle n'en a pas) */
+const VOL={"Latvérie":"Latveria","Atlantide":"Atlantis","Terre sauvage":"Savage Land","Sokovie":"Sokovia","Institut Xavier":"Xavier Institute",
+"Manoir / Tour des Avengers":"Avengers Mansion / Tower","Île des Monstres":"Monster Isle","Dimension noire":"Dark Dimension","Zone négative":"Negative Zone",
+"Microvers / Royaume quantique":"Microverse / Quantum Realm","Les Limbes":"Limbo","Mojovers":"Mojoverse","Plan astral":"Astral Plane","Monde de l'âme":"Soul World",
+"Enfer de Méphisto":"Mephisto's Realm","Dimension miroir":"Mirror Dimension","Nexus de toutes les réalités":"Nexus of All Realities","Le Vide (TVA)":"The Void",
+"Dimension des rêves":"Dream Dimension","Contre-Terre":"Counter-Earth","Zone bleue de la Lune":"Blue Area of the Moon","Astéroïde M":"Asteroid M",
+"Base Gamma":"Gamma Base","Chambre rouge":"Red Room","Citadelle au bout du temps":"Citadel at the End of Time","Cité de l'Omnipotence":"Omnipotence City",
+"Dimension Noor":"Noor Dimension","Douât":"Duat","Forge des Mondes":"World Forge","Héliporteur":"Helicarrier","Institut Ravencroft":"Ravencroft Institute",
+"Le Néant":"The Void","Le Phare":"The Lighthouse","Manoir Bloodstone":"Bloodstone Manor","Nouvelle-Asgard":"New Asgard","Planète Araignée":"Planet Spider",
+"Planète des Souverains":"Sovereign","Planète Zéro":"Planet Zero","Complexe des Avengers":"Avengers Compound","Route des sorcières":"Witches' Road",
+"Royaume des Ombres":"Shadow Realm"};
+const lieuL=n=>avecVO(n,VOL[n]);
 
 /* Détails des fiches, chargés à part : bios.json (personnages) et fiches.json (tout le reste) */
 let BIO={},XD={},xErr='',canBack=false;
@@ -844,7 +861,7 @@ const FILMS={
 "Ironheart":["2025","Chinaka Hodge (création)","Renvoyée du MIT, Riri Williams rentre à Chicago. Pour financer son armure, elle rejoint la bande de Parker Robbins, dont la cape cache une magie inquiétante.",["Ironheart","Parker Robbins","Natalie Washington","Joe McGillicuddy","Méphisto","Zelma Stanton"],"1-0E 2-0A 3-0A 4-1M 4-0E 5-0A"],
 "Eyes of Wakanda":["Antiquité au XIXe siècle","Todd Harris (création)","Anthologie animée : à travers les siècles, des agents du Wakanda parcourent le monde pour récupérer des objets en vibranium tombés entre de mauvaises mains.",["Noni","B'Kai"],"0-1M","","Rattachement de phase non confirmé ici.",["Killmonger"]],
 "Marvel Zombies":["Univers alternatif","Bryan Andrews et Zeb Wells","Prolongement d'un épisode de What If…? : dans un monde ravagé par le virus zombie, Kamala Khan, Riri Williams et Kate Bishop cherchent un moyen de sauver ce qui reste de l'humanité.",["Ms. Marvel","Ironheart","Hawkeye (Kate Bishop)","Scarlet Witch","Blade","Shang-Chi","Yelena Belova","Red Guardian"],"0-1A 0-2A 3-0E 4-0A 6-7F 5-0A","Multivers","",["Thor","Hulk","Thanos","Namor","Spider-Man","Baron Zemo (Helmut)","U.S. Agent","Melina Vostokoff","Okoye","Valkyrie","Katy","Jimmy Woo","Captain Marvel","Ikaris","Black Panther","Rocket Raccoon","Groot","Ant-Man (Scott Lang)","Captain America","Hawkeye","Le Fantôme (Ghost)","Abomination"]],
-"Wonder Man":["?","Destin Daniel Cretton et Andrew Guest (création)","Simon Williams, comédien qui cache ses pouvoirs, tente de décrocher le rôle-titre du remake d'un film de super-héros. Il se lie avec Trevor Slattery, le faux Mandarin, acteur en quête de rédemption.",["Wonder Man","Trevor Slattery","Von Kovak","Agent Cleary","Grim Reaper"],"1-0M 2-0A 3-1E 3-0E 4-0F","","",["Doorman"]],
+"Wonder Man":["?","Destin Daniel Cretton et Andrew Guest (création)","Simon Williams, comédien qui cache ses pouvoirs, tente de décrocher le rôle-titre du remake d'un film de super-héros. Il se lie avec Trevor Slattery, le faux Mandarin, acteur en quête de rédemption.",["Wonder Man","Trevor Slattery","Von Kovak","Agent Cleary","Le Faucheur"],"1-0M 2-0A 3-1E 3-0E 4-0F","","",["Doorman"]],
 "Daredevil: Born Again, saison 2":["?","Dario Scardapane (scénario principal)","Alors que le maire Fisk impose sa loi avec sa brigade anti-justiciers, Matt Murdock mène la riposte depuis la clandestinité, avec d'anciens et de nouveaux alliés.",["Daredevil","Le Caïd","Karen Page","Bullseye","Jessica Jones","Heather Glenn","Vanessa Fisk","BB Urich","Daniel Blake","Buck Cashman","Mr. Charles","White Tiger (Angela del Toro)"],"0-1E 0-2L 3-0E 4-0A 5-2E 1-6L 9-1A 10-1E 7-1E 8-7A 9-8E 11-0A 6-3E","","",["Jack Duquesne","Luke Cage","Foggy Nelson","Muse"]],
 "The Punisher : One Last Kill":["?","Reinaldo Marcus Green (réalisation), coécrit avec Jon Bernthal","Frank Castle cherche un sens à sa vie au-delà de la vengeance, quand une menace inattendue le ramène au combat.",["Punisher","Ma Gnucci","Karen Page","Curtis Hoyle"],"1-0E 2-0A 3-0A","","",[]],
 "X-Men '97, saison 2":["1997","Marvel Animation","Les X-Men, dispersés à différentes époques à la fin de la première saison, cherchent à se retrouver, tandis que ceux restés au présent doivent continuer à protéger les mutants.",["Cyclope","Jean Grey","Wolverine","Tornade","Magneto","Malicia","Professeur X","Apocalypse","Cable","Gambit","Diablo (Kurt Wagner)","Le Fauve","Jubilé","Polaris","Forge","Bishop"],"0-1L 0-8F 1-8F 8-7E 4-6A 7-4E 5-9L 10-5F 7-9E 13-4F 15-14A 12-8A 11-6A 2-0A 3-6A","Univers de X-Men '97","",["Morph","Sunspot","Psylocke","Angel / Archangel","Havok","Multiple Man","Strong Guy","Wolfsbane","Valerie Cooper","Rama-Tut","Kang le Conquérant","Dents-de-sabre","Lady Deathstrike","Maverick","Professeur Cornelius","Omega Red","Danger","Exodus","Colossus","Candra","Mystique","Emma Frost","Captain America","Black Widow"]],
@@ -1651,7 +1668,7 @@ $('#orbPause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pre
 if(RM){$('#orbPause').textContent='Animation désactivée';$('#orbPause').disabled=true}
 let CH=[];
 function showVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;const ppl=CH.filter(c=>String(c.u).split(/[ →]+/).includes(v.num)||c.u===v.id);
- const list=v.id==='616'?`<p class="small">${ppl.length} fiches de cette page vivent ici.</p>`:(ppl.length?`<p class="small">Fiches liées : ${ppl.map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join(', ')}</p>`:'');
+ const list=v.id==='616'?`<p class="small">${ppl.length} fiches de cette page vivent ici.</p>`:(ppl.length?`<p class="small">Fiches liées : ${ppl.map(c=>`<a href="#p-${c.s}">${esc(nomL(c))}</a>`).join(', ')}</p>`:'');
  $('#vinfo').innerHTML=`<h2>${esc(v.n)} ${v.num!=='—'?'· Terre-'+esc(v.num):''} ${v.b?bh(v.b):''}</h2><p class="small">${esc(v.d)} (${esc(v.y)})</p>${list}<a href="#u-${v.id}">Voir dans le multivers</a> ${more('verse',v.id)}`;
  }
 svg.addEventListener('click',e=>{const g=e.target.closest('.nd');if(g){showVerse(g.dataset.id)}});
@@ -1699,10 +1716,10 @@ $('#eraCards').innerHTML='<span class="small">Fiches des époques :</span>'+ERAS
 
 /* ---------- COSMOLOGIE ---------- */
 let cosI=1;
-const cosCh=i=>CH.filter(c=>(c.l??COSMO.length-1)===i).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+const cosCh=i=>CH.filter(c=>(c.l??COSMO.length-1)===i).sort(parNom);
 function drawPyr(){$('#pyr').innerHTML=COSMO.map((c,i)=>`<button style="width:${30+i*10}%;background:${c[1]};color:${fgOn(c[1])};animation-delay:${i*80}ms" data-i="${i}" aria-pressed="${i===cosI}">${esc(c[0])}${CH.length?` <small>(${cosCh(i).length})</small>`:''}</button>`).join('')}
 drawPyr();
-function cos(i){cosI=i;const c=COSMO[i],L=cosCh(i);$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`+(CH.length?`<h4 style="margin:14px 0 0">${L.length} personnage${L.length>1?'s':''} avec une fiche</h4><ul class="cosl" style="--cc:${c[1]}">${L.map(x=>`<li><a href="#p-${x.s}">${esc(x.n)}</a></li>`).join('')}</ul>`:'<p class="small">Chargement des fiches…</p>')+more('cosmo',slug(c[0]));$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+function cos(i){cosI=i;const c=COSMO[i],L=cosCh(i);$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`+(CH.length?`<h4 style="margin:14px 0 0">${L.length} personnage${L.length>1?'s':''} avec une fiche</h4><ul class="cosl" style="--cc:${c[1]}">${L.map(x=>`<li><a href="#p-${x.s}">${esc(nomL(x))}</a></li>`).join('')}</ul>`:'<p class="small">Chargement des fiches…</p>')+more('cosmo',slug(c[0]));$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 $('#pyr').onclick=e=>{const b=e.target.closest('button');if(b)cos(+b.dataset.i)};cos(1);
 document.querySelector('#cosmologie .lead').insertAdjacentHTML('beforeend',' '+bh("Ce classement n'est pas officiel : il change selon les auteurs et les époques (Al Ewing a par exemple ajouté le Premier Firmament dans Ultimates², en 2017)."));
 
@@ -1748,9 +1765,9 @@ function drawDia(v){const C=450,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id=
   nd+=`<a href="#u-${u.id}" data-u="${u.id}" data-q="${esc(nrm(u.n+' '+u.num))}" aria-label="${esc(lab)} : univers ${esc(u.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="${r}" fill="${VC.mid}"/><text y="${r+14}" text-anchor="middle" style="font-size:${two?10:12}px">${esc(two&&lab.length>7?lab.slice(0,6)+'…':lab)}</text></g></a>`});
  rings.forEach(({R,list,out})=>list.forEach((c,i)=>{const deg=-90+(i+.5)/list.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*R,y=C+Math.sin(a)*R,left=Math.cos(a)<0,rot=left?deg+180:deg,
   towardEnd=out?!left:left,anchor=towardEnd?'start':'end',tx=(towardEnd?1:-1)*(dot+5),
-  room=out?C-R-dot-8:R-dot-8-(RU+(two?28:0)),mx=Math.max(6,Math.floor(room/(fs*.52))),lab=c.n.length>mx?c.n.slice(0,mx-1)+'…':c.n;
+  room=out?C-R-dot-8:R-dot-8-(RU+(two?28:0)),mx=Math.max(6,Math.floor(room/(fs*.52))),lab=nomC(c).length>mx?nomC(c).slice(0,mx-1)+'…':nomC(c);
   if(N<=150)ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
-  nd+=`<a href="#p-${c.s}" data-q="${esc(nrm(c.n+' '+c.r))}" aria-label="${esc(c.n)} : fiche"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(c.n)}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
+  nd+=`<a href="#p-${c.s}" data-q="${esc(nrm(nomC(c)+' '+(c.vo||'')+' '+c.n+' '+c.r))}" aria-label="${esc(nomC(c))} : fiche"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(nomC(c))}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
  $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="${two?44:62}" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="${two?34:48}" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+(two?6:8)}" text-anchor="middle" style="font-size:${two?18:24}px">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd;vHilite()}
 function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;curV=id;
  $('#vCur').textContent=v.n;drawVMenu();
@@ -1760,9 +1777,9 @@ function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;c
  drawDia(v);if(scroll)$('#multivers').scrollIntoView()}
 const homeV=c=>VERSES.find(v=>vChars(v).includes(c));
 function vSuggest(){const q=nrm($('#vSearch').value.trim()),box=$('#vRes');if(!q){box.hidden=true;return}
- const us=VERSES.filter(v=>nrm(v.n+' '+v.num+' '+(SH[v.id]||'')+' terre '+v.num).includes(q)),cs=CH.filter(c=>nrm(c.n+' '+c.r).includes(q));
+ const us=VERSES.filter(v=>nrm(v.n+' '+v.num+' '+(SH[v.id]||'')+' terre '+v.num).includes(q)),cs=CH.filter(c=>nrm(nomC(c)+' '+(c.vo||'')+' '+c.n+' '+c.r).includes(q));
  let h='';if(us.length)h+=`<h4 class="k-x">Univers (${us.length})</h4>`+us.slice(0,8).map(v=>`<button type="button" role="option" class="k-${v.k}" data-ru="${v.id}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('');
- if(cs.length)h+=`<h4 class="k-x">Personnages (${cs.length})</h4>`+cs.slice(0,12).map(c=>{const v=homeV(c);return `<button type="button" role="option" class="k-${v?v.k:'x'}" data-rc="${c.s}"><span>${esc(c.n)}</span>${v?`<span class="small">${esc(v.n)}</span>`:''}</button>`}).join('')+(cs.length>12?`<p class="small" style="margin:6px 10px">… et ${cs.length-12} autres : précisez la recherche.</p>`:'');
+ if(cs.length)h+=`<h4 class="k-x">Personnages (${cs.length})</h4>`+cs.slice(0,12).map(c=>{const v=homeV(c);return `<button type="button" role="option" class="k-${v?v.k:'x'}" data-rc="${c.s}"><span>${esc(nomL(c))}</span>${v?`<span class="small">${esc(v.n)}</span>`:''}</button>`}).join('')+(cs.length>12?`<p class="small" style="margin:6px 10px">… et ${cs.length-12} autres : précisez la recherche.</p>`:'');
  if(!h)h='<p class="small" style="margin:8px 10px">Aucun personnage ni univers trouvé.</p>';box.innerHTML=h;box.hidden=false}
 $('#vSearch').addEventListener('input',()=>{vHilite();vSuggest()});
 $('#vSearch').addEventListener('focus',vSuggest);
@@ -1770,7 +1787,7 @@ $('#vSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
 $('#vRes').addEventListener('keydown',e=>{const bs=[...$('#vRes').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();bs[Math.min(i+1,bs.length-1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?bs[i-1]:$('#vSearch')).focus()}else if(e.key==='Escape'){$('#vRes').hidden=true;$('#vSearch').focus()}});
 $('#vRes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inp=$('#vSearch');
  if(b.dataset.ru){inp.value='';selectVerse(b.dataset.ru)}
- else{const c=CH.find(x=>x.s===b.dataset.rc);if(!c)return;if(!vChars(VERSES.find(x=>x.id===curV)).includes(c)){const v=homeV(c);if(v)selectVerse(v.id)}inp.value=c.n;vHilite()}
+ else{const c=CH.find(x=>x.s===b.dataset.rc);if(!c)return;if(!vChars(VERSES.find(x=>x.id===curV)).includes(c)){const v=homeV(c);if(v)selectVerse(v.id)}inp.value=nomC(c);vHilite()}
  $('#vRes').hidden=true});
 document.addEventListener('click',e=>{if(!e.target.closest('.vsw'))$('#vRes').hidden=true});
 {const b=$('#vBurger'),l=$('#vList');
@@ -1797,7 +1814,7 @@ REALMS.forEach((r,i)=>{yg+=`<g class="rl" tabindex="0" role="button" data-i="${i
 ys.innerHTML=yg;
 const rdlg=$('#rdlg');
 function realm(i){const r=REALMS[i],bg=RC[i],fg=fgOn(bg);
- $('#rdC').innerHTML=`<div class="mh" style="background:${bg};color:${fg}"><div><h3 id="rdT">${esc(r[0])}</h3><span>Royaume ${i+1} sur ${REALMS.length} d'Yggdrasil</span></div><button class="xbtn" id="rdX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(r[3])}</p><dl><dt>Dans le MCU</dt><dd>${esc(r[4])}</dd></dl><p class="small">Les Neuf Royaumes apparaissent dès Journey into Mystery (1962). Les comics ont révélé en 2014 un dixième royaume, Heven, celui des anges.</p></div>`;
+ $('#rdC').innerHTML=`<div class="mh" style="background:${bg};color:${fg}"><div><h3 id="rdT">${esc(lieuL(r[0]))}</h3><span>Royaume ${i+1} sur ${REALMS.length} d'Yggdrasil</span></div><button class="xbtn" id="rdX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(r[3])}</p><dl><dt>Dans le MCU</dt><dd>${esc(r[4])}</dd></dl><p class="small">Les Neuf Royaumes apparaissent dès Journey into Mystery (1962). Les comics ont révélé en 2014 un dixième royaume, Heven, celui des anges.</p></div>`;
  $('#rdC .mb').insertAdjacentHTML('beforeend',xExtra('realm',slug(r[0])));
   $('#rdX').onclick=()=>rdlg.close();
  $$('#yggsvg .rl circle:first-child').forEach((c,j)=>c.setAttribute('stroke',j===i?'#e62429':'var(--card)'));
@@ -1808,7 +1825,7 @@ ys.onclick=e=>{const g=e.target.closest('.rl');if(g)realm(+g.dataset.i)};
 ys.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rl')){e.preventDefault();realm(+e.target.closest('.rl').dataset.i)}};
 
 /* ----- Outils communs : tuile flottante + barre « burger + recherche » ----- */
-const tileHTML=(p,extra)=>`<h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>${p[2]?`<span class="tag f">${esc(p[2])}</span>`:`<span class="tag">Comics seulement</span>`}${extra?`<p class="small" style="margin:10px 0 0">${extra}</p>`:''}`;
+const tileHTML=(p,extra)=>`<h3>${esc(lieuL(p[0]))}</h3><p>${esc(p[1])}</p>${p[2]?`<span class="tag f">${esc(p[2])}</span>`:`<span class="tag">Comics seulement</span>`}${extra?`<p class="small" style="margin:10px 0 0">${extra}</p>`:''}`;
 function placePop(pop,wrap,r){const w=wrap.getBoundingClientRect();pop.hidden=false;const pw=pop.offsetWidth,ph=pop.offsetHeight,cx=r.left+r.width/2-w.left;
  let top=r.bottom-w.top+8;if(top+ph>w.height)top=r.top-w.top-ph-8;if(top<0)top=Math.max(0,Math.min(r.bottom-w.top+8,w.height-ph));
  pop.style.left=Math.max(0,Math.min(w.width-pw,cx-pw/2))+'px';pop.style.top=top+'px'}
@@ -1857,10 +1874,10 @@ SPACE.forEach((p,i)=>{const [x,y,r]=SPS[i];s+=`<g class="pn" tabindex="0" role="
 sv.innerHTML=s;
 const pns=$$('#spSvg .pn'),tp=popper(pop,scn,i=>tileHTML(SPACE[i])+more('space',slug(SPACE[i][0])),i=>pns[i].querySelector('.body').getBoundingClientRect());
 const hl=set=>{sv.classList.toggle('srch',set.length>0);pns.forEach((g,i)=>g.classList.toggle('hit',set.includes(i)))};
-const fb=finderBar($('#spBar'),'sp','Lieu de l\'espace',SPACE.map(p=>p[0]),i=>{hl([i]);tp.open(i,true)},q=>{tp.close();const m=q?SPACE.map((p,i)=>nrm(p[0]+' '+p[1]+' '+p[2]).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
+const fb=finderBar($('#spBar'),'sp','Lieu de l\'espace',SPACE.map(p=>lieuL(p[0])),i=>{hl([i]);tp.open(i,true)},q=>{tp.close();const m=q?SPACE.map((p,i)=>nrm(lieuL(p[0])+' '+p[1]+' '+p[2]).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
 sv.addEventListener('pointerover',e=>{const g=e.target.closest('.pn');if(g&&e.pointerType!=='touch'&&!tp.pin)tp.open(+g.dataset.i,false)});
 sv.addEventListener('pointerout',e=>{if(e.target.closest('.pn')&&e.pointerType!=='touch')tp.later()});
-sv.addEventListener('click',e=>{const g=e.target.closest('.pn');if(g){const i=+g.dataset.i;if(tp.sel===i&&tp.pin)tp.close();else{tp.open(i,true);hl([i]);fb.setCur(SPACE[i][0])}}else{tp.close();if(!$('#spBar input').value)hl([])}});
+sv.addEventListener('click',e=>{const g=e.target.closest('.pn');if(g){const i=+g.dataset.i;if(tp.sel===i&&tp.pin)tp.close();else{tp.open(i,true);hl([i]);fb.setCur(lieuL(SPACE[i][0]))}}else{tp.close();if(!$('#spBar input').value)hl([])}});
 sv.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pn')){e.preventDefault();e.target.closest('.pn').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 sv.addEventListener('focusin',e=>{const g=e.target.closest('.pn');if(g&&!tp.pin)tp.open(+g.dataset.i,false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tp.close()});
@@ -1924,16 +1941,16 @@ cv.addEventListener('pointermove',e=>{const p=pt(e);
   if(drag.moved&&drag.v0){proj.rotate(drag.r0);const v=proj.invert(p);if(v){const q=vmul(drag.q0,vdelta(drag.v0,vcart(v)));proj.rotate(vrot(q));dirty()}}return}
  if(e.pointerType==='touch')return;const h=near(p);if(h!==hover){hover=h;cv.style.cursor=h>=0?'pointer':'grab';if(h>=0&&!popr.pin)popr.open(h,false);else if(h<0)popr.later();dirty()}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;if(d.moved){proj.rotate(proj.rotate());popr.refresh();dirty();return}
- const h=near(pt(e));if(h>=0){if(popr.sel===h&&popr.pin){popr.close();selI=-1}else{popr.open(h,true);selI=h;fb.setCur(EARTH[h][0])}}else{popr.close();selI=-1}dirty()});
+ const h=near(pt(e));if(h>=0){if(popr.sel===h&&popr.pin){popr.close();selI=-1}else{popr.open(h,true);selI=h;fb.setCur(lieuL(EARTH[h][0]))}}else{popr.close();selI=-1}dirty()});
 cv.addEventListener('pointerleave',()=>{if(!drag){hover=-1;popr.later();dirty()}});
 cv.addEventListener('keydown',e=>{const r=proj.rotate(),s=8/k;const m={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){e.preventDefault();proj.rotate([r[0]+m[0],Math.max(-90,Math.min(90,r[1]+m[1])),r[2]]);popr.refresh();dirty()}else if(e.key==='+'||e.key==='='){k=Math.min(6,k*1.3);dirty()}else if(e.key==='-'){k=Math.max(1,k/1.3);dirty()}});
 $('#erZi').onclick=()=>{k=Math.min(6,k*1.4);popr.refresh();dirty()};$('#erZo').onclick=()=>{k=Math.max(1,k/1.4);popr.refresh();dirty()};
 $('#erZr').onclick=()=>{popr.close();selI=-1;hits=[];rotateTo([-15,-25,0],1)};
 const hl=a=>{hits=a;dirty()};
-const fb=finderBar($('#erBar'),'er','Lieu de la Terre',EARTH.map(p=>p[0]),i=>{const o=it[i];hl([i]);selI=i;
+const fb=finderBar($('#erBar'),'er','Lieu de la Terre',EARTH.map(p=>lieuL(p[0])),i=>{const o=it[i];hl([i]);selI=i;
   if(!o.g){popr.open(i,true);return}popr.close();rotateTo([-o.g[1],-o.g[0],0],Math.max(k,1.6),()=>popr.open(i,true))},
- q=>{popr.close();const m=q?EARTH.map((p,i)=>nrm(p[0]+' '+p[1]+' '+(EG[p[0]]?EG[p[0]][2]:'mars')).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);if(!q){selI=-1}return m});
-mars.onclick=()=>{const i=it.findIndex(o=>!o.g);if(popr.sel===i&&popr.pin)popr.close();else{popr.open(i,true);hl([i]);fb.setCur(EARTH[i][0])}};
+ q=>{popr.close();const m=q?EARTH.map((p,i)=>nrm(lieuL(p[0])+' '+p[1]+' '+(EG[p[0]]?EG[p[0]][2]:'mars')).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);if(!q){selI=-1}return m});
+mars.onclick=()=>{const i=it.findIndex(o=>!o.g);if(popr.sel===i&&popr.pin)popr.close();else{popr.open(i,true);hl([i]);fb.setCur(lieuL(EARTH[i][0]))}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){popr.close();selI=-1;dirty()}});
 new ResizeObserver(size).observe(wrap);size();sight.observe(wrap);wakers.push(()=>{if(hits.length)dirty()});
 }
@@ -1981,13 +1998,13 @@ const dms=$$('#dmSvg .dm'),byIdx=i=>dms.find(g=>+g.dataset.i===i);
 const hl=a=>{sv.classList.toggle('srch',a.length>0);dms.forEach(g=>g.classList.toggle('hit',a.includes(+g.dataset.i)))};
 const famOf=i=>FAM.find(f=>f.m.includes(i));
 function open(i){const f=famOf(i),p=DIMS[i],fg=fgOn(f.c);
- $('#ddC').innerHTML=`<div class="mh" style="background:${f.c};color:${fg}"><div><h3 id="ddT">${esc(p[0])}</h3><span>Famille : ${esc(f.n)}</span></div><button class="xbtn" id="ddX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(p[1])}</p><dl><dt>À l'écran</dt><dd>${esc(p[2]||'Comics seulement')}</dd><dt>Famille</dt><dd><b>${esc(f.n)}</b> : ${esc(f.d)}</dd></dl></div>`;
+ $('#ddC').innerHTML=`<div class="mh" style="background:${f.c};color:${fg}"><div><h3 id="ddT">${esc(lieuL(p[0]))}</h3><span>Famille : ${esc(f.n)}</span></div><button class="xbtn" id="ddX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(p[1])}</p><dl><dt>À l'écran</dt><dd>${esc(p[2]||'Comics seulement')}</dd><dt>Famille</dt><dd><b>${esc(f.n)}</b> : ${esc(f.d)}</dd></dl></div>`;
  $('#ddC .mb').insertAdjacentHTML('beforeend',xExtra('dim',slug(p[0])));
  $('#ddX').onclick=()=>dl.close();hl([i]);showSheet(dl)}
 dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
 dl.addEventListener('close',()=>{if(!$('#dmBar input').value)hl([])});
-const fb=finderBar($('#dmBar'),'dm','Dimension',DIMS.map(p=>p[0]),i=>{byIdx(i).scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});open(i)},q=>{const m=q?DIMS.map((p,i)=>nrm(p[0]+' '+p[1]+' '+p[2]+' '+famOf(i).n).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
-sv.addEventListener('click',e=>{const g=e.target.closest('.dm');if(g){const i=+g.dataset.i;fb.setCur(DIMS[i][0]);open(i)}});
+const fb=finderBar($('#dmBar'),'dm','Dimension',DIMS.map(p=>lieuL(p[0])),i=>{byIdx(i).scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});open(i)},q=>{const m=q?DIMS.map((p,i)=>nrm(p[0]+' '+p[1]+' '+p[2]+' '+famOf(i).n).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
+sv.addEventListener('click',e=>{const g=e.target.closest('.dm');if(g){const i=+g.dataset.i;fb.setCur(lieuL(DIMS[i][0]));open(i)}});
 sv.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.dm')){e.preventDefault();e.target.closest('.dm').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 }
 
@@ -2067,9 +2084,9 @@ const COLS=['#ffcf33','#7fd3ff','#ffd27a','#c26bff','#ffa84d','#4f8dff','#5fd36a
 const sil=(i,cls='')=>`<svg class="sil ${cls}" viewBox="-6 -12 132 168" aria-hidden="true" style="color:${COLS[i]}"><g fill="currentColor">${SIL[i]()}</g></svg>`;
 $('#spGrid').innerHTML=SPEC.map((s,i)=>`<button type="button" class="sp" data-i="${i}" style="--c:${COLS[i]}" aria-haspopup="dialog">${sil(i)}<span class="spn">${esc(s[0])}</span></button>`).join('');
 const sd=$('#sdlg');
-function spec(i){const s=SPEC[i],c=COLS[i],fg=fgOn(c),L=SPCH[i],byN=n=>CH.find(x=>x.n===n),fs=L.f.map(n=>byN(n)||{n}).sort((a,b)=>a.n.localeCompare(b.n,'fr')),xs=[...L.x].sort((a,b)=>a.localeCompare(b,'fr'));
+function spec(i){const s=SPEC[i],c=COLS[i],fg=fgOn(c),L=SPCH[i],byN=n=>CH.find(x=>x.n===n),fs=L.f.map(n=>byN(n)||{n}).sort(parNom),xs=[...L.x].sort((a,b)=>a.localeCompare(b,'fr'));
  const nf=fs.length,nx=xs.length,sum=[nf?`${nf} personnage${nf>1?'s':''} avec une fiche`:'',nx?`${nx} autre${nx>1?'s':''} personnage${nx>1?'s':''} connu${nx>1?'s':''} sans fiche`:''].filter(Boolean).join(' · ');
- $('#sdC').innerHTML=`<div class="mh" style="background:${c};color:${fg}"><div><h3 id="sdT">${esc(s[0])}</h3><span>Espèce ou peuple ${i+1} sur ${SPEC.length}</span></div><button class="xbtn" id="sdX" aria-label="Fermer">×</button></div><div class="mb"><div class="sdm"><div class="sdsil" style="--c:${c}">${sil(i)}</div><div><p>${esc(s[1])}</p><dl><dt>Exemples</dt><dd>${esc(s[2])}</dd></dl></div></div><h4 style="margin:14px 0 4px">Personnages connus</h4><p class="small" style="margin:0 0 8px">${sum}. Touchez un nom pour ouvrir sa fiche.</p><ul class="spch" style="--c:${c}">${fs.map(x=>x.s?`<li><a href="#p-${x.s}" data-fiche="1">${esc(x.n)}</a></li>`:`<li><span>${esc(x.n)}</span></li>`).join('')}${xs.map(n=>`<li><span class="nof" title="Pas de fiche sur cette page">${esc(n)}</span></li>`).join('')}</ul></div>`;
+ $('#sdC').innerHTML=`<div class="mh" style="background:${c};color:${fg}"><div><h3 id="sdT">${esc(s[0])}</h3><span>Espèce ou peuple ${i+1} sur ${SPEC.length}</span></div><button class="xbtn" id="sdX" aria-label="Fermer">×</button></div><div class="mb"><div class="sdm"><div class="sdsil" style="--c:${c}">${sil(i)}</div><div><p>${esc(s[1])}</p><dl><dt>Exemples</dt><dd>${esc(s[2])}</dd></dl></div></div><h4 style="margin:14px 0 4px">Personnages connus</h4><p class="small" style="margin:0 0 8px">${sum}. Touchez un nom pour ouvrir sa fiche.</p><ul class="spch" style="--c:${c}">${fs.map(x=>x.s?`<li><a href="#p-${x.s}" data-fiche="1">${esc(nomL(x))}</a></li>`:`<li><span>${esc(x.n)}</span></li>`).join('')}${xs.map(n=>`<li><span class="nof" title="Pas de fiche sur cette page">${esc(n)}</span></li>`).join('')}</ul></div>`;
  $('#sdC .mb').insertAdjacentHTML('beforeend',xExtra('species',slug(s[0])));
   $('#sdX').onclick=()=>sd.close();showSheet(sd)}
 $('#spGrid').onclick=e=>{const b=e.target.closest('.sp');if(b)spec(+b.dataset.i)};
@@ -2332,6 +2349,8 @@ function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const 
  const ry=P.length>13?235:170,W=nar?340:720,H=nar?yr(rows)+72:2*ry+120,cx=W/2,cy=H/2-6,R=Math.min(240,90+P.length*14),
   pos=P.map((p,k)=>{if(!nar)return k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry];
    const r=Math.floor((k-1)/2);return k===0?[cx,yr(mid)]:[k%2?72:W-72,yr(r<mid?r:r+1)]});
+ /* Diagramme : nom français seul, comme sous les portraits et dans sa version en texte */
+ const court=P.map(p=>{const c=CH.find(x=>x.n===p);return c?nomC(c):p});
  const pair={};let ed='';E.forEach(([a,b,t])=>{const k=[a,b].sort().join('-'),n=pair[k]=(pair[k]||0)+1,[x1,y1]=pos[a],[x2,y2]=pos[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=(n-1)*(n%2?-1:1)*18,
   /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
   bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
@@ -2339,12 +2358,12 @@ function fGraph(f){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const 
   let qx=mx,qy=my;
   const [hx,hy]=pos[0],sous=(px,py)=>{for(let i=1;i<24;i++){const u=i/24,v=1-u;if(Math.hypot(v*v*x1+2*u*v*px+u*u*x2-hx,v*v*y1+2*u*v*py+u*u*y2-hy-6)<48)return true}return false};
   for(let d=24;a&&b&&d<=480&&sous(qx,qy);d+=24)for(const s of [d,-d]){const e=s+Math.sign(s)*Math.abs(o);qx=mx-dy/l*e;qy=my+dx/l*e;if(!sous(qx,qy))break}
-  ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0]}</title></path>`});
- const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',two=p.length>(nar?18:22)&&p.match(/^(.+?) (\(.+\)|\/ .+)$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(p),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(c?ini(c.n):ini(p))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fclip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(p)} : fiche">${g}</a>`:g}).join('');
+  ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0]}</title></path>`});
+ const nd=P.map((p,k)=>{const c=CH.find(x=>x.n===p),[x,y]=pos[k],r=k?24:34,col=c?TC[c.t]:'#77757d',nm=c?nomC(c):p,two=nm.length>(nar?18:22)&&nm.match(/^(.+?) (\(.+\)|\/ .+)$/),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(nm),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(nm)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${k?14:19}px Anton,sans-serif;fill:#fff">${esc(ini(nm))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#fclip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fclip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(nm)} : fiche">${g}</a>`:g}).join('');
  return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme des relations entre les personnages"><defs><clipPath id="fclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="fclip24"><circle r="24"/></clipPath><clipPath id="fclip34"><circle r="34"/></clipPath></defs>${ed}${nd}</svg></div>
  <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
  <p class="small">Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.</p>
- <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(P[a])} → ${esc(P[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}
+ <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}
 const wName=u=>{const v=VERSES.find(x=>x.id===u);return !v?u:/^\d+$/.test(v.num)?`Terre-${v.num} · ${v.n}`:v.n};
 const PK={T:['Terre','#0b8a7c'],E:['Espace','#1d5bd0'],R:['Neuf Royaumes','#a8770f'],D:['Dimensions et plans','#a3359f']};
 const pDesc=n=>{const r=REALMS.find(x=>x[0]===n);if(r)return r[3];const o=[...SPACE,...EARTH,...DIMS].find(x=>x[0]===n);return PLD[n]||(o?o[1]:'')};
@@ -2372,10 +2391,10 @@ function fMap(i){const t=OE[i][0],L=pList(t);fPts=[];if(!L.length)return '<p cla
  return `<p class="small" style="margin:0 0 6px">Touchez un lieu pour le découvrir, ou un univers pour l'explorer dans le multivers. ${FPLN[t]?bh(FPLN[t]):''}</p>
  <div class="scroll"><svg class="fmap${nar?' nar':''}" viewBox="0 0 ${W} ${y}" role="group" aria-label="Diagramme des univers, dimensions et lieux">${ed}${nd}</svg></div>
  <div class="card" id="fpInfo" aria-live="polite" hidden></div>
- <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${n.map(x=>`<a href="${placeHref(x)}">${esc(x)}</a>`).join(', ')}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
+ <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${n.map(x=>`<a href="${placeHref(x)}">${esc(lieuL(x))}</a>`).join(', ')}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
 function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=W_.filter(j=>j!==i&&pList(OE[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
  $$('#fdC .fpl').forEach(x=>x.setAttribute('aria-pressed',x===g));box.hidden=false;
- box.innerHTML=`<b>${esc(p.n)}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
+ box.innerHTML=`<b>${esc(lieuL(p.n))}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
  box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
 $('#fdC').addEventListener('click',e=>{const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>OE[j][0]===$('#fdT').textContent),g)});
 $('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -2492,16 +2511,16 @@ const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|l
    "ix" : position horizontale du cadrage, en %, quand le sujet d'une image large n'est pas au centre */
 const cadre=x=>x==null?'':` style="object-position:${+x}% 15%"`;
 /* Représentations d'un personnage qui en a plusieurs : le portrait (libellé "il"), puis les autres ("v") */
-const reps=c=>c.v?`<h4>Ses représentations</h4><ul class="reps">${[[c.il||'Comics',c.i],...c.v].map(([l,u])=>`<li><figure><span class="pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(u)}" alt="${esc(c.n)} : ${esc(l)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span><figcaption>${esc(l)}</figcaption></figure></li>`).join('')}</ul>`:'';
+const reps=c=>c.v?`<h4>Ses représentations</h4><ul class="reps">${[[c.il||'Comics',c.i],...c.v].map(([l,u])=>`<li><figure><span class="pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(u)}" alt="${esc(nomL(c))} : ${esc(l)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span><figcaption>${esc(l)}</figcaption></figure></li>`).join('')}</ul>`:'';
 const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}></span>`:hex(c);
-const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(c.n))}</text></svg>`};
+const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(nomC(c)))}</text></svg>`};
 const parPage=()=>matchMedia('(max-width:639px)').matches?20:60;
 let shown=parPage(),FL=[];
 const uName=u=>/^\d/.test(u)?'Terre-'+u:(VERSES.find(v=>v.id===u)?.n||u);
 function filt(){const q=$('#q').value.trim().toLowerCase(),t=$('#fT').value,g=$('#fG').value,u=$('#fU').value,d=$('#fD').value,s=$('#fS').value;
- FL=CH.filter(c=>(!t||c.t===t)&&(!g||c.g.includes(g))&&(!u||c.u===u)&&(!d||Math.floor(c.y/10)*10==d)&&(!q||(c.n+' '+c.r+' '+c.p+' '+c.o+' '+c.c).toLowerCase().includes(q)));
- FL.sort(s==='y'?(a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'):(a,b)=>a.n.localeCompare(b.n,'fr'));drawC()}
-function drawC(){$('#cCount').textContent=`${FL.length} fiche${FL.length>1?'s':''} sur ${CH.length}`;$('#cGrid').innerHTML=FL.slice(0,shown).map(c=>`<button class="pc" data-s="${c.s}">${emb(c)}<span><b>${esc(c.n)}</b><span>${TN[c.t]} · ${c.y} · ${esc(uName(c.u))}</span></span></button>`).join('');$('#more').hidden=FL.length<=shown}
+ FL=CH.filter(c=>(!t||c.t===t)&&(!g||c.g.includes(g))&&(!u||c.u===u)&&(!d||Math.floor(c.y/10)*10==d)&&(!q||(c.n+' '+(c.fr||'')+' '+(c.vo||'')+' '+c.r+' '+c.p+' '+c.o+' '+c.c).toLowerCase().includes(q)));
+ FL.sort(s==='y'?(a,b)=>a.y-b.y||parNom(a,b):parNom);drawC()}
+function drawC(){$('#cCount').textContent=`${FL.length} fiche${FL.length>1?'s':''} sur ${CH.length}`;$('#cGrid').innerHTML=FL.slice(0,shown).map(c=>`<button class="pc" data-s="${c.s}">${emb(c)}<span><b>${esc(nomL(c))}</b><span>${TN[c.t]} · ${c.y} · ${esc(uName(c.u))}</span></span></button>`).join('');$('#more').hidden=FL.length<=shown}
 ['q','fT','fG','fU','fD','fS'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=parPage();filt()}));
 $('#more').onclick=()=>{shown+=parPage();drawC()};
 $('#cGrid').onclick=e=>{const b=e.target.closest('.pc');if(b)location.hash='p-'+b.dataset.s};
@@ -2527,6 +2546,7 @@ const ALIAS={
 'Ego':'Ego, la planète vivante',
 'Femme invisible':'La Femme invisible',
 'Ghost':'Le Fantôme (Ghost)',
+'Grim Reaper':'Le Faucheur',
 'Gorr':'Gorr, le Massacreur de dieux',
 'Hank Pym':'Ant-Man (Hank Pym)',
 'High Evolutionary':'Le Maître de l\'Évolution',
@@ -2549,7 +2569,9 @@ const TEAM_ALIAS={'Les Avengers':'AV','Avengers':'AV','Les X-Men':'XM','Les 4 Fa
 /* Peuples cités au pluriel : ils mènent à leur fiche d'espèce */
 const SPECIES_ALIAS={'Les Badoon':'badoon','Les Célestes':'celestes','Les Déviants':'deviants','Les Shi\'ar':'shi-ar','Les Skrulls':'skrulls'};
 const pastille=(href,nom,note)=>`<span><a class="chip" href="${href}">${esc(nom)}</a>${note?` <span class="small">(${esc(note)})</span>`:''}</span>`;
-function ref(label){const {c,note,nom}=resolve(label);if(c)return pastille('#p-'+c.s,nom,note);
+/* Un libellé qui n'est qu'une forme du nom prend le nom complet ; « Bruce Banner » reste tel quel */
+const cleNom=s=>slug(s.replace(/^(le |la |les |l'|the )/i,''));
+function ref(label){const {c,note,nom}=resolve(label);if(c)return pastille('#p-'+c.s,[c.n,c.fr,c.vo].some(x=>x&&cleNom(x)===cleNom(nom))?nomL(c):nom,note);
  const [n,p]=sansNote(label),t=TEAM_ALIAS[n]||Object.keys(TEAMS).find(k=>TEAMS[k][0]===n);
  if(t)return pastille('#x-team-'+t,n,p);
  return SPECIES_ALIAS[n]?pastille('#x-species-'+SPECIES_ALIAS[n],n,p):`<span class="chip nl">${esc(label)}</span>`}
@@ -2564,7 +2586,7 @@ const text=t=>t?`<p>${esc(t)}</p>`:'';
 const marks=a=>a&&a.length?`<ul class="xl">${a.map(([k,v,h])=>`<li><b>${h?`<a href="${esc(h)}">${esc(k)}</a>`:esc(k)}</b> : ${esc(v)}</li>`).join('')}</ul>`:'';
 const pending=()=>xErr?`<p class="small">${esc(xErr)}</p>`:XD.team?'':'<p class="small">Chargement des détails…</p>';
 function rich(d,title){if(!d)return pending();return sec(title||'Présentation',paras(d.txt))+sec('En bref',facts(d.inf))+sec('Personnages',chips(d.pers))+sec('Adversaires',chips(d.enn))+sec('Histoires marquantes',bullets(d.his))+sec("À l'écran",text(d.ecr))+sec('Le saviez-vous ?',text(d.fait))}
-const charLinks=l=>links(l.map(c=>['#p-'+c.s,c.n]));
+const charLinks=l=>links(l.map(c=>['#p-'+c.s,nomL(c)]));
 const filmLinks=l=>links(l.map(i=>['#f-'+fSlug(i),OE[i][0],isH(i)||isT(i)?OE[i][1].slice(0,4):FILMS[OE[i][0]][0]]));
 const histLinks=l=>links(l.map(h=>['#x-hist-'+slug(h[0]+' '+h[1]),h[1],String(h[0])]));
 const sagaLinks=l=>links(l.map(x=>['#x-saga-'+slug(x[0]+' '+x[1]),x[1],String(x[0])]));
@@ -2579,11 +2601,13 @@ function filmRel(n){const R=new Map();W_.filter(i=>!isAlt(i)).forEach(i=>{const 
 function relations(n){const b=BIO[n]||{},known=new Set([...(b.all||[]),...(b.enn||[]),...(b.fam||[])].map(x=>resolve(x).c?.n||x));
  const cited=key=>CH.filter(c=>c.n!==n&&!known.has(c.n)&&(BIO[c.n]?.[key]||[]).some(x=>resolve(x).c?.n===n)).map(c=>c.n);
  const a=cited('all'),e=cited('enn').filter(x=>!a.includes(x));return{all:[...(b.all||[]),...a],enn:[...(b.enn||[]),...e],fam:b.fam||[]}}
-function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComponent((c.r&&!/inconnu|\(/i.test(c.r)?c.r:c.n.replace(/\(.*?\)/g,'')).trim());
+/* Fiches fusionnées : leur ancienne adresse ouvre toujours quelque chose */
+const ANCIENNES={'grim-reaper':'le-faucheur'};
+function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const q=encodeURIComponent((c.r&&!/inconnu|\(/i.test(c.r)?c.r:c.n.replace(/\(.*?\)/g,'')).trim());
  const b=BIO[c.n]||{},r=relations(c.n),films=FL_.filter(i=>cast(i).includes(c.n)),series=SR_.filter(i=>cast(i).includes(c.n)),hf=HF.filter(i=>cast(i).includes(c.n)).sort(byDate),tv=TV.filter(i=>cast(i).includes(c.n)).sort(byDate),tva=TVA.filter(i=>cast(i).includes(c.n)).sort(byDate),fr=[...filmRel(c.n)];
  const lvl=COSMO[c.l??COSMO.length-1],sp=SPCH.map((x,i)=>x.f.includes(c.n)?i:-1).filter(i=>i>=0);
  const inS=SAGAS.filter(x=>XD.saga?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c)),inH=HIST.filter(x=>XD.hist?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c));
- $('#dlgC').innerHTML=headHTML('dlgT',c.n,esc(c.r),'#e62429',emb(c))+`<div class="mb">
+ $('#dlgC').innerHTML=headHTML('dlgT',nomL(c),esc(c.r),'#e62429',emb(c))+`<div class="mb">
  <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
  ${reps(c)}
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
@@ -2597,7 +2621,7 @@ function openC(s){const c=CH.find(x=>x.s===s);if(!c)return;const q=encodeURIComp
  ${sec(`Autres séries et courts métrages avec sa fiche (${tv.length})`,tv.length?filmLinks(tv):'')}
  ${sec(`Séries et courts animés avec sa fiche (${tva.length})`,tva.length?filmLinks(tva):'')}
  ${sec(`Films hors MCU avec sa fiche (${hf.length})`,hf.length?filmLinks(hf):'')}
- ${sec('Relations dans les films et séries',fr.length?`<ul class="xl">${fr.map(([p,t])=>{const o=charBy(p);return `<li>${o?`<a href="#p-${o.s}">${esc(p)}</a>`:esc(p)} : ${[...t].map(x=>RT[x][0].toLowerCase()).join(', ')}</li>`}).join('')}</ul>`:'')}
+ ${sec('Relations dans les films et séries',fr.length?`<ul class="xl">${fr.map(([p,t])=>{const o=charBy(p);return `<li>${o?`<a href="#p-${o.s}">${esc(nomL(o))}</a>`:esc(p)} : ${[...t].map(x=>RT[x][0].toLowerCase()).join(', ')}</li>`}).join('')}</ul>`:'')}
  ${sec('Sagas des comics',inS.length?sagaLinks(inS):'')}${sec("Dans l'histoire de Marvel",inH.length?histLinks(inH):'')}
  ${sec('Le saviez-vous ?',text(b.fait))}
  ${c.i?`<p class="small" style="margin-top:22px">${c.v?'Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.':`Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':c.i.includes('wikia')?'la Marvel Database':'Marvel.com'}.`}</p>`:''}
@@ -2616,13 +2640,13 @@ const LK={T:['Lieu de la Terre','Sur Terre'],E:["Planète ou lieu de l'espace","
 const U_ALIAS={'Multivers':'wi','What If…?':'wi','Univers alternatif':'yfn',"Univers de X-Men '97":'x97'};
 function uHref(u){const v=VERSES.find(x=>x.id===u)||VERSES.find(x=>x.num===u)||VERSES.find(x=>x.id===U_ALIAS[u]);return v?`#x-verse-${v.id}`:u==='Mojovers'?'#x-dim-mojovers':u==='Hors du temps (TVA)'?placeHref('Siège de la TVA'):''}
 const uHTML=(u,label)=>{const h=uHref(u);return h?`<a href="${h}">${esc(label)}</a>`:esc(label)};
-$('#lxList').innerHTML=Object.entries(LK).map(([k,[,t]])=>{const l=LIEUX.filter(p=>p.k===k);return l.length?`<details><summary>${t} (${l.length})</summary><div class="lxg">${l.map(p=>`<a class="chip" href="${placeHref(p.n)}">${esc(p.n)}</a>`).join('')}</div></details>`:''}).join('');
+$('#lxList').innerHTML=Object.entries(LK).map(([k,[,t]])=>{const l=LIEUX.filter(p=>p.k===k);return l.length?`<details><summary>${t} (${l.length})</summary><div class="lxg">${l.map(p=>`<a class="chip" href="${placeHref(p.n)}">${esc(lieuL(p.n))}</a>`).join('')}</div></details>`:''}).join('');
 /* Partie détaillée ajoutée aux fiches des royaumes, dimensions et espèces, et reprise dans la fiche générique */
 function xExtra(t,k){const d=XD[t]?.[k];let h=rich(d,t==='species'?'Histoire et particularités':'Présentation');
  if(PLACES[t]){const p=PLACES[t][0].find(x=>slug(x[0])===k),f=placeFilms(p[0]);h+=sec('Films et séries où ce lieu apparaît',f.length?filmLinks(f):'')}
  return h}
 const XF={
- team(k){const t=TEAMS[k];if(!t)return;const mem=CH.filter(c=>c.g.includes(k)).sort((a,b)=>a.n.localeCompare(b.n,'fr')),names=mem.map(c=>c.n),
+ team(k){const t=TEAMS[k];if(!t)return;const mem=CH.filter(c=>c.g.includes(k)).sort(parNom),names=mem.map(c=>c.n),
    films=FL_.filter(i=>cast(i).filter(n=>names.includes(n)).length>1),series=SR_.filter(i=>cast(i).filter(n=>names.includes(n)).length>1),hf=HF.filter(i=>cast(i).filter(n=>names.includes(n)).length>1).sort(byDate),tv=TV.filter(i=>cast(i).filter(n=>names.includes(n)).length>1).sort(byDate),tva=TVA.filter(i=>cast(i).filter(n=>names.includes(n)).length>1).sort(byDate);
   return{title:t[0],sub:'Équipe ou organisation · '+esc(t[1]),bg:t[3],html:`<p>${esc(t[2])}</p>`+rich(XD.team?.[k],'Histoire')+barSec('L’équipe par type',typeRows(mem,t=>'#x-type-'+t).filter(r=>r[1]))+barSec('Ses membres par décennie d’apparition',decRows(mem,d=>'#x-dec-'+d).filter(r=>r[1]))+barSec('Créateurs de ses membres',creRows(mem,6))+sec(`Membres avec une fiche (${mem.length})`,charLinks(mem))+sec("Films du MCU réunissant au moins deux d'entre eux",films.length?filmLinks(films):'')+sec("Séries et spéciaux réunissant au moins deux d'entre eux",series.length?filmLinks(series):'')+sec("Autres séries et courts métrages réunissant au moins deux d'entre eux",tv.length?filmLinks(tv):'')+sec("Séries et courts animés réunissant au moins deux d'entre eux",tva.length?filmLinks(tva):'')+sec("Films hors MCU réunissant au moins deux d'entre eux",hf.length?filmLinks(hf):'')+`<p style="margin-top:22px"><button type="button" class="chip" data-graph="${k}">Voir dans le graphe des équipes</button></p>`}},
  hist(k){const i=HIST.findIndex(x=>slug(x[0]+' '+x[1])===k),h=HIST[i];if(!h)return;const y=h[0],era=ERAS.find(e=>y>=e[2]&&y<=e[3]),
@@ -2634,19 +2658,19 @@ const XF={
   return{title:v.n,sub:`${esc(vNum(v))} · ${KN[v.k]} · depuis ${esc(v.y)}`,bg:{c:'#c4161c',f:'#2a62d6',a:'#0b8a7c'}[v.k],html:`<p>${esc(v.d)} ${v.b?bh(v.b):''}</p>`+rich(XD.verse?.[k])+sec(`Personnages liés (${ch.length})`,ch.length?charLinks(ch):'')+sec('Univers en relation',links(rel.map(u=>['#x-verse-'+u.id,u.n,vNum(u)])))+sec("Films et séries qui s'y déroulent",films.length?filmLinks(films):'')+`<p style="margin-top:22px"><a class="chip" href="#u-${v.id}">Voir dans le diagramme du multivers</a></p>`}},
  gem(k){const g=GEMS.find(x=>slug(x[0])===k);if(!g)return;
   return{title:'Gemme : '+g[0],sub:'Gemme de l’infini',bg:g[gMode?2:1],html:`<p>${esc(g[3])}</p><p><b>Dans le MCU :</b> ${esc(g[4])}</p>`+rich(XD.gem?.[k],'Histoire et pouvoirs')+sec('Les autres Gemmes',links(GEMS.filter(x=>x!==g).map(x=>['#x-gem-'+slug(x[0]),x[0]])))}},
- species(k){const i=SPEC.findIndex(x=>slug(x[0])===k),s=SPEC[i];if(!s)return;const L=SPCH[i],mem=L.f.map(charBy).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+ species(k){const i=SPEC.findIndex(x=>slug(x[0])===k),s=SPEC[i];if(!s)return;const L=SPCH[i],mem=L.f.map(charBy).filter(Boolean).sort(parNom);
   return{title:s[0],sub:'Espèce ou peuple',bg:'#3a2a6e',html:`<p>${esc(s[1])}</p>`+xExtra('species',k)+sec(`Avec une fiche (${mem.length})`,mem.length?charLinks(mem):'')+sec('Autres membres connus',L.x.length?`<div class="xchips">${L.x.map(n=>`<span class="chip nl">${esc(n)}</span>`).join('')}</div>`:'')}},
  cosmo(k){const i=COSMO.findIndex(x=>slug(x[0])===k),c=COSMO[i];if(!c)return;const L=cosCh(i);
   return{title:c[0],sub:`Cosmologie · niveau ${i+1} sur ${COSMO.length}`,bg:c[1],html:`<p>${esc(c[2])} ${c[3]?bh(c[3]):''}</p>`+rich(XD.cosmo?.[k])+sec(`Personnages de ce niveau (${L.length})`,L.length?charLinks(L):'')+around(COSMO,i,x=>'#x-cosmo-'+slug(x[0]),x=>x[0])}},
- era(k){const i=ERAS.findIndex(x=>x[0]===k),e=ERAS[i];if(!e)return;const inE=y=>y>=e[2]&&y<=e[3],born=CH.filter(c=>inE(c.y)).sort((a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'));
-  return{title:e[1],sub:'Époque des comics',bg:ECOL[k],html:rich(XD.era?.[k])+sec('Les grandes dates',histLinks(HIST.filter(h=>inE(h[0]))))+sec('Les sagas',sagaLinks(SAGAS.filter(x=>inE(x[0]))))+sec(`Personnages apparus pendant cette époque (${born.length})`,born.length?`<div style="max-height:260px;overflow-y:auto">${links(born.map(c=>['#p-'+c.s,c.n,String(c.y)]))}</div>`:'')+around(ERAS,i,x=>'#x-era-'+x[0],x=>x[1])}}
+ era(k){const i=ERAS.findIndex(x=>x[0]===k),e=ERAS[i];if(!e)return;const inE=y=>y>=e[2]&&y<=e[3],born=CH.filter(c=>inE(c.y)).sort((a,b)=>a.y-b.y||parNom(a,b));
+  return{title:e[1],sub:'Époque des comics',bg:ECOL[k],html:rich(XD.era?.[k])+sec('Les grandes dates',histLinks(HIST.filter(h=>inE(h[0]))))+sec('Les sagas',sagaLinks(SAGAS.filter(x=>inE(x[0]))))+sec(`Personnages apparus pendant cette époque (${born.length})`,born.length?`<div style="max-height:260px;overflow-y:auto">${links(born.map(c=>['#p-'+c.s,nomL(c),String(c.y)]))}</div>`:'')+around(ERAS,i,x=>'#x-era-'+x[0],x=>x[1])}}
 };
 for(const t in PLACES)XF[t]=k=>{const [list,kind,bg,di,mi]=PLACES[t],i=list.findIndex(x=>slug(x[0])===k),p=list[i];if(!p)return;
- return{title:p[0],sub:kind,bg,html:`<p>${esc(p[di])}</p><dl><dt>À l'écran</dt><dd>${esc(p[mi]&&p[mi]!=='—'?p[mi]:'Comics seulement ou non renseigné')}</dd></dl>`+xExtra(t,k)+around(list,i,x=>`#x-${t}-${slug(x[0])}`,x=>x[0])}};
+ return{title:lieuL(p[0]),sub:kind,bg,html:`<p>${esc(p[di])}</p><dl><dt>À l'écran</dt><dd>${esc(p[mi]&&p[mi]!=='—'?p[mi]:'Comics seulement ou non renseigné')}</dd></dl>`+xExtra(t,k)+around(list,i,x=>`#x-${t}-${slug(x[0])}`,x=>lieuL(x[0]))}};
 XF.lieu=k=>{const p=LIEUX.find(x=>slug(x.n)===k);if(!p)return;const same=LIEUX.filter(x=>x.k===p.k),f=placeFilms(p.n),seen=new Map();
  f.forEach(i=>new Set(pList(OE[i][0]).flatMap(([,G])=>G.flatMap(([,l])=>l))).forEach(n=>n!==p.n&&seen.set(n,(seen.get(n)||0)+1)));
- const near=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n])=>[placeHref(n),n]),us=[...p.u].filter(Boolean).map(u=>{const v=VERSES.find(x=>x.id===u);return uHTML(u,v?v.n:u)});
- return{title:p.n,sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k])+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>x.n)}};
+ const near=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n])=>[placeHref(n),lieuL(n)]),us=[...p.u].filter(Boolean).map(u=>{const v=VERSES.find(x=>x.id===u);return uHTML(u,v?v.n:u)});
+ return{title:lieuL(p.n),sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k])+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>lieuL(x.n))}};
 const xdlg=$('#xdlg');
 function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])&&XF[m[1]](m[2]);if(!d){if(xdlg.open)xdlg.close();return}
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
@@ -2676,14 +2700,14 @@ addEventListener('hashchange',route);
 /* ---------- ÉQUIPES + GRAPHE ---------- */
 let selTeam=()=>{};
 function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
- $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}" style="--tc:${t[3]};--tf:${fgOn(t[3])}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p>${more('team',k)}<div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(c.n)}</a>`).join('')}</div></article>`).join('');
+ $('#tGrid').innerHTML=Object.entries(TEAMS).map(([k,t])=>`<article class="card tcard" id="t-${k}" style="--tc:${t[3]};--tf:${fgOn(t[3])}"><h3 style="border-left:6px solid ${t[3]};padding-left:8px">${esc(t[0])}</h3><span class="small">${esc(t[1])} · ${cnt(k)} fiches</span><p>${esc(t[2])}</p>${more('team',k)}<div class="mem">${CH.filter(c=>c.g.includes(k)).map(c=>`<a href="#p-${c.s}">${esc(nomL(c))}</a>`).join('')}</div></article>`).join('');
  const top=Object.keys(TEAMS).sort((a,b)=>cnt(b)-cnt(a));
  $('#gFilt').innerHTML=`<button class="chip" data-g="" aria-pressed="true">Toutes</button>`+top.slice(0,14).map(k=>`<button class="chip" data-g="${k}" aria-pressed="false">${esc(TEAMS[k][0])}</button>`).join('');
  $('#fG').insertAdjacentHTML('beforeend',top.map(k=>`<option value="${k}">${esc(TEAMS[k][0])}</option>`).join(''));
  if(!window.d3){$('#gStat').textContent="Le graphe n'a pas pu se charger (bibliothèque d3 indisponible). Les fiches d'équipe ci-dessous restent complètes.";return}
  const gsv=d3.select('#graph'),W=$('#graph').clientWidth||900,H=600;gsv.attr('viewBox',`0 0 ${W} ${H}`);
  const nodes=[],links=[];Object.entries(TEAMS).forEach(([k,t])=>nodes.push({id:'T'+k,k,team:1,label:t[0],col:t[3],r:10+Math.sqrt(cnt(k))*3}));
- CH.filter(c=>c.g.length).forEach(c=>{nodes.push({id:c.s,label:c.n,col:TC[c.t],r:c.g.length>1?6:4,c});c.g.forEach(g=>links.push({source:c.s,target:'T'+g}))});
+ CH.filter(c=>c.g.length).forEach(c=>{nodes.push({id:c.s,label:nomC(c),col:TC[c.t],r:c.g.length>1?6:4,c});c.g.forEach(g=>links.push({source:c.s,target:'T'+g}))});
  $('#gStat').textContent=`${nodes.length-Object.keys(TEAMS).length} personnages, ${Object.keys(TEAMS).length} équipes, ${links.length} liens.`;
  const zg=gsv.append('g');
  const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.target.team?42:30).strength(.35)).force('charge',d3.forceManyBody().strength(d=>d.team?-260:-22)).force('center',d3.forceCenter(W/2,H/2)).force('collide',d3.forceCollide(d=>d.r+2)).force('x',d3.forceX(W/2).strength(.04)).force('y',d3.forceY(H/2).strength(.06));
@@ -2736,15 +2760,15 @@ function charts(){const dr=decRows(CH,d=>'#x-dec-'+d),mx=Math.max(...dr.map(r=>r
 /* ---------- FICHES « EN CHIFFRES » ---------- */
 const pct=n=>`${(n/CH.length*100).toFixed(1).replace('.',',')} %`;
 const rankOf=(list,k)=>{const i=list.findIndex(x=>x[0]===k),r=list.filter(x=>x[1]>list[i][1]).length+1;return r===1?'1er':r+'e'};
-const byYear=L=>[...L].sort((a,b)=>a.y-b.y||a.n.localeCompare(b.n,'fr'));
-const charBox=L=>`<div class="lbox">${links(byYear(L).map(c=>['#p-'+c.s,c.n,String(c.y)]))}</div>`;
+const byYear=L=>[...L].sort((a,b)=>a.y-b.y||parNom(a,b));
+const charBox=L=>`<div class="lbox">${links(byYear(L).map(c=>['#p-'+c.s,nomL(c),String(c.y)]))}</div>`;
 const listBtn=(f,label)=>`<p><button type="button" class="chip" data-list='${JSON.stringify(f)}'>${label||'Voir dans la liste des personnages'}</button></p>`;
 const barSec=(t,rows,max)=>sec(t,rows.length?`<div class="bsec">${barsHTML(rows,max)}</div>`:'');
 const xtable=(head,rows)=>`<div class="scroll"><table class="xt"><thead><tr><td></td>${head.map(([l,h])=>`<th scope="col">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,h,cells])=>`<tr><th scope="row">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>${cells.map(([v,u])=>`<td>${v&&u?`<a href="${u}">${v}</a>`:v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* Personnages et lieux les plus présents dans un ensemble d'œuvres */
-const onScreen=(works,n)=>tally(works,cast).filter(([p])=>charBy(p)).slice(0,n).map(([p,v])=>{const c=charBy(p);return[p,v,TC[c.t],'#p-'+c.s]});
+const onScreen=(works,n)=>tally(works,cast).filter(([p])=>charBy(p)).slice(0,n).map(([p,v])=>{const c=charBy(p);return[nomL(c),v,TC[c.t],'#p-'+c.s,c]});
 const placesIn=i=>[...new Set(pList(OE[i][0]).flatMap(([,G])=>G.flatMap(([,l])=>l)))];
-const placeRows=(works,n)=>tally(works,placesIn).slice(0,n).map(([p,v])=>[p,v,'var(--tea)',placeHref(p)]);
+const placeRows=(works,n)=>tally(works,placesIn).slice(0,n).map(([p,v])=>[lieuL(p),v,'var(--tea)',placeHref(p)]);
 const blue='#1d5bd0',purple='#6a3fc9';
 
 XF.dec=k=>{const d=+k,L=CH.filter(c=>decOf(c)===d);if(!L.length)return;const D=decades(),rank=tally(CH,decOf),years=[...Array(10)].map((_,i)=>d+i),inD=y=>y>=d&&y<d+10,best=tally(L,c=>c.y)[0];
@@ -2757,7 +2781,7 @@ XF.annee=k=>{const y=+k,L=CH.filter(c=>c.y===y),hi=HIST.filter(x=>x[0]===y),sg=S
 
 XF.type=k=>{if(!Object.hasOwn(TP,k))return;const L=CH.filter(c=>c.t===k),T=Object.keys(TP),works=W_.filter(i=>!isAlt(i));
  const lv=COSMO.map((c,i)=>{const v=L.filter(x=>(x.l??COSMO.length-1)===i).length;return[c[0],v,c[1]==='#111'?'#555':c[1],v?'#x-cosmo-'+slug(c[0]):'']}).filter(r=>r[1]);
- const scr=onScreen(works,400).filter(r=>charBy(r[0]).t===k).slice(0,10);
+ const scr=onScreen(works,400).filter(r=>r[4].t===k).slice(0,10);
  const uni=tally(L,c=>c.u).slice(0,8).map(([u,v])=>[uName(u),v,blue,uHref(u.split(' → ')[0])]);
  return{title:TP[k],sub:`${L.length} fiches · ${pct(L.length)} du total`,bg:TC[k],html:rich(XD.typ?.[k],'Qui sont-ils ?')+barSec('Par décennie d’apparition',decRows(L,d=>`#x-croise-${d}-${k}`))+barSec('Les plus présents à l’écran (nombre d’œuvres)',scr)+barSec('Créateurs les plus présents',creRows(L,8))+barSec('Équipes',teamRows(L,8))+barSec('Niveau cosmique',lv)+barSec('Univers d’origine',uni)+sec(`Les ${L.length} personnages`,charBox(L))+listBtn({t:k},'Voir ces personnages dans la liste')+around(T,T.indexOf(k),x=>'#x-type-'+x,x=>TP[x])}};
 
@@ -2792,21 +2816,21 @@ const STATS={
  'sony-fox':['Les films hors MCU en chiffres',()=>{const year=i=>+OE[i][1].slice(0,4),dec=i=>Math.floor(year(i)/10)*10,D=[...new Set(HF.map(dec))].sort((a,b)=>a-b),studio=i=>HSTU[OE[i][0]]||HGR[OE[i][3]][1].split(',')[0];
   return `<p>Les longs métrages Marvel hors MCU (Sony, Fox, New Line et d’autres studios), films annoncés compris. Touchez une barre ou le nom d’une série pour sa fiche.</p>`+barSec('Films par série',horsRows())+sec('Séries et décennies de sortie',xtable(D.map(d=>[`Années ${d}`,'']),hgKeys.map(k=>[HGR[k][0],'#x-franchise-'+k,D.map(d=>[horsOf(k).filter(i=>dec(i)===d).length,''])])))+sec('Studios et formats',xtable([['Prises de vues réelles',''],['Animation','']],tally(HF,studio).map(([s])=>[s,'',['F','A'].map(f=>[HF.filter(i=>studio(i)===s&&OE[i][2]===f).length,''])])))+barSec('Sorties par année',tally(HF,year).sort((a,b)=>a[0]-b[0]).map(([y,v])=>[String(y),v,blue,'#x-annee-'+y]))+barSec('Films par univers',tally(HF,fUniv).map(([u,v])=>[wName(u),v,purple,uHref(u)]))+barSec('Personnages les plus présents (nombre de films)',onScreen(HF,20))+barSec('Lieux les plus vus',placeRows(HF,15))}],
  equipes:['Toutes les équipes',()=>{const all=Object.keys(TEAMS).map(g=>[g,teamN(g)]).sort((a,b)=>b[1]-a[1]),T=Object.keys(TP);
-  return barSec('Classement complet',all.map(([g,v])=>[TEAMS[g][0],v,TEAMS[g][3],'#x-team-'+g]))+sec('Composition par type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),all.map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))+barSec('Personnages passés par le plus d’équipes',[...CH].sort((a,b)=>b.g.length-a.g.length||a.n.localeCompare(b.n,'fr')).slice(0,12).map(c=>[c.n,c.g.length,TC[c.t],'#p-'+c.s]))}]};
+  return barSec('Classement complet',all.map(([g,v])=>[TEAMS[g][0],v,TEAMS[g][3],'#x-team-'+g]))+sec('Composition par type',xtable(T.map(t=>[TP[t],'#x-type-'+t]),all.map(([g])=>[TEAMS[g][0],'#x-team-'+g,T.map(t=>[CH.filter(c=>c.g.includes(g)&&c.t===t).length,''])])))+barSec('Personnages passés par le plus d’équipes',[...CH].sort((a,b)=>b.g.length-a.g.length||parNom(a,b)).slice(0,12).map(c=>[nomL(c),c.g.length,TC[c.t],'#p-'+c.s]))}]};
 XF.stats=k=>{if(!Object.hasOwn(STATS,k))return;const [title,f]=STATS[k];return{title,sub:'En chiffres · calculé à partir des fiches de cette page',bg:'#3b2a6e',html:f()}};
 
 /* ---------- TROUS NOIRS (liste) ---------- */
-function bhList(){const items=[];VERSES.filter(v=>v.b).forEach(v=>items.push([`Multivers · ${v.n}`,v.b,'#u-'+v.id]));COSMO.filter(c=>c[3]).forEach(c=>items.push([`Cosmologie · ${c[0]}`,c[3],'#cosmologie']));SAGAS.filter(s=>s[6]).forEach(s=>items.push([`Saga · ${s[1]}`,s[6],'#sagas']));MCU.filter(m=>m[5]).forEach(m=>items.push([`MCU · ${m[0]}`,m[5],'#mcu']));HORS.forEach(x=>{const n=FILMS[x[0]][6];if(n)items.push([`Hors MCU · ${x[0]}`,n,'#f-'+slug(x[0])])});CH.filter(c=>c.b).forEach(c=>items.push([`Personnage · ${c.n}`,c.b,'#p-'+c.s]));CH.filter(c=>/vérifier/.test(c.a)).forEach(c=>items.push([`Donnée · ${c.n}`,'Numéro de première apparition à confirmer.','#p-'+c.s]));
+function bhList(){const items=[];VERSES.filter(v=>v.b).forEach(v=>items.push([`Multivers · ${v.n}`,v.b,'#u-'+v.id]));COSMO.filter(c=>c[3]).forEach(c=>items.push([`Cosmologie · ${c[0]}`,c[3],'#cosmologie']));SAGAS.filter(s=>s[6]).forEach(s=>items.push([`Saga · ${s[1]}`,s[6],'#sagas']));MCU.filter(m=>m[5]).forEach(m=>items.push([`MCU · ${m[0]}`,m[5],'#mcu']));HORS.forEach(x=>{const n=FILMS[x[0]][6];if(n)items.push([`Hors MCU · ${x[0]}`,n,'#f-'+slug(x[0])])});CH.filter(c=>c.b).forEach(c=>items.push([`Personnage · ${nomL(c)}`,c.b,'#p-'+c.s]));CH.filter(c=>/vérifier/.test(c.a)).forEach(c=>items.push([`Donnée · ${nomL(c)}`,'Numéro de première apparition à confirmer.','#p-'+c.s]));
  $('#bhList').innerHTML=items.map(i=>`<li><a href="${i[2]}"><b>${esc(i[0])}</b></a> : ${esc(i[1])}</li>`).join('');$('#trous-noirs .lead').insertAdjacentHTML('beforeend',` ${items.length} trous noirs recensés.`)}
 
 /* ---------- RECHERCHE GLOBALE ---------- */
 /* Tout ce qui a une fiche (et le glossaire) ; recherche.js s'occupe de l'affichage */
-function searchIndex(){const L=[],add=(group,href,title,sub,keys,text)=>L.push({group,href,title,sub,keys:keys||[],text:text||''});
- CH.forEach(c=>add('Personnages','#p-'+c.s,c.n,/inconnu/i.test(c.r)||c.r===c.n?'':c.r,[c.r,...(BIO[c.n]?.ali||[])],c.o+' '+c.p));
+function searchIndex(){const L=[],add=(group,href,title,sub,keys,text,noms)=>L.push({group,href,title,sub,keys:keys||[],text:text||'',noms:noms||[]});
+ CH.forEach(c=>add('Personnages','#p-'+c.s,nomL(c),/inconnu/i.test(c.r)||c.r===c.n?'':c.r,[c.r,...(BIO[c.n]?.ali||[])],c.o+' '+c.p,[c.n,nomC(c),c.vo].filter(Boolean)));
  W_.forEach(i=>{const m=OE[i];add('Films et séries','#f-'+fSlug(i),m[0],`${KL[m[2]]}${isH(i)?' '+HGR[m[3]][1].split(',')[0]:isT(i)?' '+TGR[m[3]][1]:''} · ${m[1].slice(0,4)}`,[FILMS[m[0]][1]],FILMS[m[0]][2])});
  Object.entries(TEAMS).forEach(([k,t])=>add('Équipes','#x-team-'+k,t[0],'Équipe',[],t[2]));
- Object.entries(PLACES).forEach(([t,[l,kind,,di]])=>l.forEach(p=>add('Lieux et mondes',`#x-${t}-${slug(p[0])}`,p[0],kind,[],p[di])));
- LIEUX.forEach(p=>add('Lieux et mondes',placeHref(p.n),p.n,LK[p.k][0],[],pDesc(p.n)));
+ Object.entries(PLACES).forEach(([t,[l,kind,,di]])=>l.forEach(p=>add('Lieux et mondes',`#x-${t}-${slug(p[0])}`,lieuL(p[0]),kind,[],p[di],[p[0],VOL[p[0]]].filter(Boolean))));
+ LIEUX.forEach(p=>add('Lieux et mondes',placeHref(p.n),lieuL(p.n),LK[p.k][0],[],pDesc(p.n),[p.n,VOL[p.n]].filter(Boolean)));
  VERSES.forEach(v=>add('Univers','#x-verse-'+v.id,v.n,vNum(v),[v.num,'Terre '+v.num,SH[v.id]],v.d));
  SAGAS.forEach(x=>add('Sagas des comics','#x-saga-'+slug(x[0]+' '+x[1]),x[1],String(x[0]),[x[3]],x[4]));
  HIST.forEach(h=>add('Grandes dates','#x-hist-'+slug(h[0]+' '+h[1]),h[1],String(h[0]),[String(h[0])],h[2]));
@@ -2840,6 +2864,6 @@ fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r
  /* La page vient de s'allonger : le navigateur, qui défilait vers la section demandée, s'est arrêté trop tôt */
  /* Différé d'une micro-tâche : les boutons des listes repliées, qui allongent aussi la page, sont alors affichés */
  const cible=document.getElementById(location.hash.slice(1));queueMicrotask(()=>{if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'})});
- addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:c.n,'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
+ addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:nomL(c),'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
 }

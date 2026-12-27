@@ -279,8 +279,8 @@ test('un autre nom mène à la fiche, sans confondre deux personnes', async () =
   };
   for (const [adresse, texte, cible] of [
     ['p-la-guepe', 'Hank Pym', '#p-ant-man-hank-pym'],
-    ['p-havok', 'Cyclope', '#p-cyclope'],
-    ['x-lieu-etoile-a-neutrons', 'Femme invisible', '#p-la-femme-invisible'],
+    ['p-havok', 'Cyclope \\(Cyclops\\)', '#p-cyclope'],
+    ['x-lieu-etoile-a-neutrons', 'La Femme invisible \\(Invisible Woman\\)', '#p-la-femme-invisible'],
     ['x-team-GG', 'Les Badoon', '#x-species-badoon'],
     ['x-team-NM', 'Le Club des Damnés', '#x-team-HC']
   ]) {
@@ -290,6 +290,33 @@ test('un autre nom mène à la fiche, sans confondre deux personnes', async () =
   /* La femme du Caïd n'est pas la Vanessa de Deadpool */
   const caid = await fiche('p-le-caid');
   assert.equal(await caid.locator('.xchips a.chip', {hasText: /^Vanessa Fisk/}).first().getAttribute('href'), '#p-vanessa-fisk');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('noms : original entre parenthèses partout, sauf dans les diagrammes', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h3'); return page.locator('dialog[open] h3').first().innerText(); };
+  assert.equal(await fiche('p-black-widow'), 'La Veuve noire (Black Widow)');
+  assert.equal(await fiche('p-hawkeye-kate-bishop'), 'Œil-de-Faucon (Hawkeye, Kate Bishop)');
+  assert.equal(await fiche('p-thor'), 'Thor');
+  /* Deux fiches fusionnées : l'ancienne adresse reste bonne */
+  assert.equal(await fiche('p-grim-reaper'), 'Le Faucheur (Grim Reaper)');
+  assert.equal(await fiche('x-earth-latverie'), 'Latvérie (Latveria)');
+  assert.equal(await fiche('x-lieu-chambre-rouge'), 'Chambre rouge (Red Room)');
+  await fiche('x-team-AV');
+  assert.ok((await page.locator('dialog[open] .chip').allTextContents()).includes('La Sorcière rouge (Scarlet Witch)'));
+  await fiche('f-avengers');
+  const noms = await page.locator('dialog[open] svg .fgl').allTextContents();
+  assert.ok(noms.includes('La Veuve noire') && noms.includes('Œil-de-Faucon'), noms.join(', '));
+  assert.ok(!noms.some(n => n.includes('(Black Widow)')), noms.join(', '));
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await page.click('#rechBtn');
+  /* Les deux noms trouvent la fiche, en tête */
+  for (const [q, titre] of [['black widow', 'La Veuve noire (Black Widow)'], ['tornade', 'Tornade (Storm)'], ['storm', 'Tornade (Storm)'], ['latveria', 'Latvérie (Latveria)']]) {
+    await page.fill('#rech input', q);
+    assert.equal(await page.locator('#rech [role=option] b').first().innerText(), titre, q);
+  }
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

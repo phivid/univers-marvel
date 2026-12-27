@@ -14,12 +14,12 @@ const full=new Set();
 
 document.addEventListener('um:index',e=>{
  index=e.detail.map(x=>{const t=norm(x.title),k=(x.keys||[]).map(norm).filter(Boolean),all=[t,...k].join(' ');
-  return{...x,t,tc:tight(t),k:k.map(tight),all:' '+all,long:' '+all+' '+norm(x.text)}});
+  return{...x,t,tc:tight(t),k:k.map(tight),x:(x.noms||[]).map(n=>tight(norm(n))),all:' '+all,long:' '+all+' '+norm(x.text)}});
  if(dlg.open)render()});
 
 /* Plus le score est petit, plus le résultat est pertinent ; -1 : écarté */
 function score(e,s,sc,words){
- if(e.t===s||e.tc===sc)return 0;
+ if(e.t===s||e.tc===sc||e.x.includes(sc))return 0;
  if(e.k.includes(sc))return 1;
  if(e.tc.startsWith(sc))return 2;
  if(words.every(w=>(' '+e.t).includes(' '+w)))return 3;
