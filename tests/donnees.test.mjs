@@ -322,3 +322,9 @@ test('noms : français en principal, original entre parenthèses quand il diffè
   const reste = code.replace(/\nconst VOL=\{[\s\S]*?\};\n/, '\n');
   for (const n of lieux) assert.ok(reste.includes(n) || reste.includes(n.replaceAll("'", "\\'")), n);
 });
+
+test('le journal des vérifications reste hors des consignes', () => {
+  assert.doesNotMatch(lire('AGENTS.md'), /^- (Vérifié|Relecture)[^\n]*\b20\d\d\b/m, 'une vérification s’ajoute à VERIFICATIONS.md');
+  assert.match(lire('AGENTS.md'), /VERIFICATIONS\.md/);
+  assert.match(lire('VERIFICATIONS.md'), /^- Vérifié/m);
+});
