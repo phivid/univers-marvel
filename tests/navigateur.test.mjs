@@ -691,6 +691,12 @@ test('une fiche se partage : feuille du téléphone, sinon lien copié', async (
   const {contexte, page, erreurs} = await ouvrir({largeur: 360, url: site.url + '#p-iron-man'});
   await contexte.grantPermissions(['clipboard-read', 'clipboard-write']);
   const bouton = page.locator('#dlg[open] .partage button');
+  // Une icône seule : le nom reste donné aux lecteurs d'écran, et la cible fait 44 px
+  await page.getByRole('button', {name: 'Partager cette fiche'}).waitFor();
+  assert.equal((await bouton.textContent()).trim(), '');
+  assert.equal(await bouton.locator('svg').count(), 1);
+  const t = await bouton.boundingBox();
+  assert.ok(t.width >= 44 && t.height >= 44);
   await page.evaluate(() => { navigator.share = undefined; });
   await bouton.click();
   await page.waitForFunction(() => document.querySelector('#dlg .partage span').textContent === 'Lien copié.');

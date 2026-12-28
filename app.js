@@ -11,7 +11,7 @@ const bh=n=>{BHN.push(n);return `<button class="bhb" data-note="${esc(n)}" aria-
 const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16),l=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
  return 1.05/(.2126*l(n>>16&255)+.7152*l(n>>8&255)+.0722*l(n&255)+.05)>=4.5?'#fff':'#000'};
 /* Les fiches qui ont une adresse se partagent : feuille de partage du téléphone, sinon lien copié */
-const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip">Partager cette fiche</button> <span role="status"></span></p>')};
+const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button> <span role="status"></span></p>')};
 document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b)return;
  const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling;
  if(navigator.share)try{await navigator.share({title:document.title,url});return}catch(x){if(x.name==='AbortError')return}
