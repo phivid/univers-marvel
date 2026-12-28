@@ -1018,6 +1018,43 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   await contexte.close();
 });
 
+test('les cases « vu » s’exportent dans un fichier et s’importent sur un autre appareil', async () => {
+  const premier = await ouvrir({largeur: 360});
+  await premier.page.locator('.deplier[aria-controls="pvList"]').click();
+  await premier.page.locator('#pvList input[data-s="iron-man"]').check();
+  const [dl] = await Promise.all([premier.page.waitForEvent('download'), premier.page.click('#pvExporter')]);
+  assert.match(dl.suggestedFilename(), /^univers-marvel-vu-\d{4}-\d{2}-\d{2}\.json$/);
+  const fichier = await dl.path(), contenu = JSON.parse(readFileSync(fichier, 'utf8'));
+  assert.deepEqual(contenu, {application: 'univers-marvel', vu: ['iron-man']});
+
+  const autre = await ouvrir({largeur: 360});
+  const {page} = autre, message = () => page.textContent('#pvSauve');
+  const importer = async (f, attendu) => {
+    const [choix] = await Promise.all([page.waitForEvent('filechooser'), page.click('#pvImporter')]);
+    await choix.setFiles(f);
+    await page.waitForFunction(t => document.querySelector('#pvSauve').textContent.includes(t), attendu);
+  };
+  const faux = (name, texte) => ({name, mimeType: 'application/json', buffer: Buffer.from(texte)});
+  await page.locator('.deplier[aria-controls="pvList"]').click();
+  const deja = page.locator('#pvList input[data-s]').nth(1);
+  await deja.check();
+  await importer(fichier, '1 œuvre ajoutée');
+  assert.ok(await page.locator('#pvList input[data-s="iron-man"]').isChecked());
+  assert.ok(await deja.isChecked(), 'l’import ne décoche rien');
+  assert.match(await page.textContent('#pvCompte'), /^2 vus sur \d+$/);
+  await importer(fichier, 'Rien à ajouter');
+  await importer(faux('a.json', 'pas du JSON'), 'Rien n’a changé'.replace('’', "'"));
+  await importer(faux('b.json', '{"vu":["thor"]}'), 'pas une liste');
+  await importer(faux('c.json', '{"application":"univers-marvel","vu":["<img>", 3, "inconnue"]}'), 'Rien à ajouter');
+  assert.match(await message(), /Rien à ajouter/);
+  await page.reload();
+  await pret(page);
+  assert.match(await page.textContent('#pvCompte'), /^2 vus sur \d+$/);
+  assert.deepEqual([...premier.erreurs, ...autre.erreurs], []);
+  await premier.contexte.close();
+  await autre.contexte.close();
+});
+
 test('une section demandée par son adresse reste atteinte quand les fiches arrivent tard', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   await contexte.route('**/chars.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue(); });

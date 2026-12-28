@@ -2335,6 +2335,18 @@ const LIGNES=[
    return (titre?`<h3>${esc(titre)}</h3>`:'')+(note?`<p class="small">${esc(note)}</p>`:'')+l.map(t=>ligne(t,++n)).join('')}).join('');compte()};
  ['s','c','l'].forEach(o=>{$('#pv'+o.toUpperCase()).onclick=()=>{ord=o;['s','c','l'].forEach(k=>$('#pv'+k.toUpperCase()).setAttribute('aria-pressed',k===o));draw()}});
  $$('#pvFiltres button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;montre[k]=!montre[k];b.setAttribute('aria-pressed',montre[k]);draw()});
+ /* Les cases voyagent d'un appareil à l'autre dans un fichier. L'import ajoute, il ne décoche jamais */
+ $('#pvExporter').onclick=()=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({application:'univers-marvel',vu:[...vus]})],{type:'application/json'}));
+  a.download=`univers-marvel-vu-${new Date().toLocaleDateString('sv')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('#pvSauve').textContent=`Fichier préparé avec ${vus.size} œuvre${vus.size>1?'s':''} vue${vus.size>1?'s':''} : voyez vos téléchargements.`};
+ $('#pvImporter').onclick=()=>$('#pvFichier').click();
+ $('#pvFichier').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=f.size<1e6&&JSON.parse(await f.text())}catch(x){}
+  if(d?.application!=='univers-marvel'||!Array.isArray(d.vu)){$('#pvSauve').textContent='Ce fichier n\'est pas une liste exportée par Univers Marvel. Rien n\'a changé.';return}
+  const connues=new Set(OE.map(m=>slug(m[0]))),avant=vus.size;
+  d.vu.forEach(s=>{if(connues.has(s))vus.add(s)});garder();draw();
+  const n=vus.size-avant;$('#pvSauve').textContent=n?`${n} œuvre${n>1?'s':''} ajoutée${n>1?'s':''} à vos « vu ».`:'Rien à ajouter : ces cases étaient déjà cochées.'};
  box.onchange=e=>{const c=e.target.closest('input[data-s]');if(!c)return;c.checked?vus.add(c.dataset.s):vus.delete(c.dataset.s);c.closest('.pv').classList.toggle('vu',c.checked);garder();compte()};
  draw()}
 /* ---------- FICHES FILMS ET SÉRIES ---------- */

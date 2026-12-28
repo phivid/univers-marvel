@@ -126,7 +126,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 
 ## Parcours de visionnage
 
-- Section `#parcours` : toutes les œuvres, dans trois ordres (par sortie, parcours conseillé, par ligne temporelle), avec des filtres (séries et spéciaux, animation, facultatifs) et des cases « vu » gardées sur l'appareil seulement (`localStorage`, clé `um-vu`).
+- Section `#parcours` : toutes les œuvres, dans trois ordres (par sortie, parcours conseillé, par ligne temporelle), avec des filtres (séries et spéciaux, animation, facultatifs) et des cases « vu » gardées sur l'appareil seulement (`localStorage`, clé `um-vu`). Elles s'exportent dans un fichier JSON (`application`, `vu` : adresses des œuvres) et s'importent sur un autre appareil ; l'import ajoute sans jamais décocher.
 - Toute nouvelle œuvre doit apparaître dans les trois ordres. Les univers n'ont pas de chronologie commune : ne pas les mélanger dans une seule frise.
 - `MSTORY` : ordre de l'histoire du MCU, repris de l'article « MCU Complete Timeline » de marvel.com (mis à jour le 22 octobre 2026). Y insérer une nouvelle œuvre à la place que marvel.com lui donne ; sans place officielle, elle suit les autres par date de sortie. `CHRONO` (Infinity Saga) suit le même ordre.
 - `PARCOURS` : avant un film du MCU qui réunit des univers, ce qu'il faut voir et ce qui est facultatif. `VOIR` : les séries dont des films dépendent ; les autres séries et l'animation du MCU sont facultatives. `LIGNES` : les lignes temporelles distinctes.

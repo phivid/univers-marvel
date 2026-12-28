@@ -596,6 +596,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 .pv .n{font-family:Anton,sans-serif;color:var(--redt);font-size:18px}
 .pv a{font-weight:700;color:inherit}.pv.vu a,.pv.vu b{text-decoration:line-through;color:var(--mut)}
 #pvFiltres{margin-top:14px;align-items:center}
+#pvSauve:empty{margin:0}
 #pvList h3{margin:22px 0 4px;font-size:22px}
 </style>
 <section id="mcu" class="band">
@@ -657,10 +658,12 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 <section id="parcours" class="band">
  <div class="wrap">
   <h2>Parcours de visionnage</h2>
-  <p class="lead">Films, séries et animation dans l'ordre de votre choix. Cochez ce que vous avez vu : la liste est gardée sur cet appareil.</p>
+  <p class="lead">Films, séries et animation dans l'ordre de votre choix. Cochez ce que vous avez vu : la liste est gardée sur cet appareil. Pour la retrouver sur un autre, exportez-la dans un fichier, puis importez-le là-bas.</p>
   <div class="row"><button class="chip" id="pvS" aria-pressed="true">Par sortie</button><button class="chip" id="pvC" aria-pressed="false">Parcours conseillé</button><button class="chip" id="pvL" aria-pressed="false">Par ligne temporelle</button></div>
   <div class="row" id="pvFiltres" role="group" aria-labelledby="pvAff"><span class="small" id="pvAff">Afficher :</span><button class="chip" data-k="S" aria-pressed="true">Séries, spéciaux et courts</button><button class="chip" data-k="A" aria-pressed="true">Animation</button><button class="chip" data-k="O" aria-pressed="true">Facultatifs</button></div>
   <p class="small" id="pvCompte" role="status"></p>
+  <div class="row" role="group" aria-label="Sauvegarde des cases « vu »"><button type="button" class="chip" id="pvExporter">Exporter mes « vu »</button><button type="button" class="chip" id="pvImporter">Importer</button><input type="file" id="pvFichier" accept=".json,application/json" hidden></div>
+  <p class="small" id="pvSauve" role="status"></p>
   <div class="plie p12" id="pvList"></div>
   <button type="button" class="chip deplier" aria-controls="pvList" aria-expanded="false" data-quoi="œuvres" data-un=".pv"></button>
  </div>
