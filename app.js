@@ -10,8 +10,17 @@ const bh=n=>{BHN.push(n);return `<button class="bhb" data-note="${esc(n)}" aria-
 /* Couleur de texte lisible sur un fond : blanc si le contraste atteint 4,5 (WCAG AA), sinon noir */
 const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16),l=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
  return 1.05/(.2126*l(n>>16&255)+.7152*l(n>>8&255)+.0722*l(n&255)+.05)>=4.5?'#fff':'#000'};
+/* Les fiches qui ont une adresse se partagent : feuille de partage du téléphone, sinon lien copié */
+const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip">Partager cette fiche</button> <span role="status"></span></p>')};
+document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b)return;
+ const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling;
+ if(navigator.share)try{await navigator.share({title:document.title,url});return}catch(x){if(x.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);etat.textContent='Lien copié.'}catch{etat.textContent=url}});
+/* L'en-tête d'une fiche de personnage reste collé en haut et se replie au défilement : jamais au point de rogner le nom */
+const enTete=new ResizeObserver(l=>l.forEach(({target:h})=>{const t=h.querySelector(':scope>div');if(!t||!h.offsetHeight)return;
+ h.style.top=Math.min(0,Math.max(t.offsetHeight,44)+2*parseFloat(getComputedStyle(h).paddingBottom)-h.offsetHeight)+'px'}));
 /* Fiche : à l'ouverture le navigateur place le focus ; quand son contenu est remplacé, on le remet sur le titre */
-function showSheet(d){const t=d.querySelector('h3');if(!d.open)d.showModal();else if(t){t.tabIndex=-1;t.focus({preventScroll:true})}
+function showSheet(d){const t=d.querySelector('h3');boutonPartage(d);if(!d.open)d.showModal();else if(t){t.tabIndex=-1;t.focus({preventScroll:true})}
  if(t)document.title=t.textContent+' — Univers Marvel';d.scrollTop=0}
 /* Retour et fermeture des fiches. Sur Android, le bouton Retour envoie à la fiche la même demande « cancel » que la touche Échap.
    Retour remonte d'une fiche ; la croix et le fond ferment toute la pile et reviennent à la page d'en dessous.
@@ -2626,7 +2635,7 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
  ${sec('Le saviez-vous ?',text(b.fait))}
  ${c.i?`<p class="small" style="margin-top:22px">${c.v?'Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.':`Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':c.i.includes('wikia')?'la Marvel Database':'Marvel.com'}.`}</p>`:''}
  <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="${/^https:\/\/www\.marvel\.com\/(characters|teams-and-groups)\/[\w-]+(\/[\w-]+)?$/.test(c.w||'')?c.w:'https://www.marvel.com/characters'}">Marvel.com (officiel)</a></p></div>`;
- $('#dlgC .xbtn').onclick=closeC;showSheet(dlg)}
+ $('#dlgC .xbtn').onclick=closeC;showSheet(dlg);enTete.disconnect();enTete.observe($('#dlgC .mh'))}
 
 /* ----- Autres fiches : équipes, dates, sagas, univers, lieux, gemmes, espèces, cosmologie, époques ----- */
 const PLACES={realm:[REALMS,"Royaume d'Yggdrasil",'#8a5f0c',3,4],space:[SPACE,"Planète ou lieu de l'espace",'#1d5bd0',1,2],earth:[EARTH,'Lieu de la Terre','#0b8a7c',1,2],dim:[DIMS,'Dimension ou plan d’existence','#a3359f',1,2]};

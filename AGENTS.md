@@ -40,6 +40,8 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 
 - Retour d'Android (même demande « cancel » que la touche Échap) : remonte d'une fiche, puis la ferme. La croix et le fond ferment toute la pile et reviennent à la page, à l'endroit d'où l'on est parti, sans rien laisser que Retour puisse rouvrir.
 - Toute nouvelle fiche passe par `stepBack()` pour « cancel » et `quit()` pour la fermeture ; `stay()` ferme sans revenir en arrière quand on reste sur la page pour y faire autre chose. Sans l'API Navigation, fermer remplace seulement l'adresse.
+- Les fiches qui ont une adresse (`#p-`, `#f-`, `#x-`) ont un bouton « Partager cette fiche » (`boutonPartage`, ajouté par `showSheet()`) : feuille de partage du téléphone, sinon lien copié. Il est dans le corps de la fiche : en 360 px, l'en-tête n'a pas la place.
+- L'en-tête d'une fiche de personnage se replie au défilement sans jamais rogner le nom : son `top` est calculé par `enTete`, pas fixé en CSS.
 - Diagramme des relations sous 640 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
 - À toute largeur, un trait entre deux personnages secondaires ne passe pas sous le personnage central (`fGraph` le courbe) : on le lui attribuerait.
 - Aucune animation sans fin hors de l'écran ou derrière une fiche : les boucles JavaScript testent `inView()` et s'inscrivent dans `wakers` ; les animations CSS s'arrêtent sous la classe `fige`, posée sur les seules sections animées (la poser sur toute la page ralentit l'ouverture des fiches).

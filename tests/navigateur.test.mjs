@@ -687,6 +687,46 @@ test('Retour remonte d’une fiche à la fois ; la croix revient à la page', as
   await contexte.close();
 });
 
+test('une fiche se partage : feuille du téléphone, sinon lien copié', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, url: site.url + '#p-iron-man'});
+  await contexte.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const bouton = page.locator('#dlg[open] .partage button');
+  await page.evaluate(() => { navigator.share = undefined; });
+  await bouton.click();
+  await page.waitForFunction(() => document.querySelector('#dlg .partage span').textContent === 'Lien copié.');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), site.url + '#p-iron-man');
+  await page.evaluate(() => { navigator.share = async d => { window.__partage = d; }; location.hash = 'f-iron-man'; });
+  await page.locator('#fdlg[open] .partage button').click();
+  assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', url: site.url + '#f-iron-man'});
+  /* Une seule barre par fiche, y compris après un passage à une autre */
+  await page.evaluate(() => { location.hash = 'p-iron-man'; });
+  await page.locator('#dlg[open] a[href^="#x-team-"]').first().click();
+  await page.waitForSelector('#xdlg[open] .partage');
+  assert.equal(await page.locator('#xdlg .partage').count(), 1);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+for (const largeur of [360, 1280]) {
+  test(`le nom reste entier quand on fait défiler une fiche de personnage (${largeur} px)`, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur});
+    const noms = json('chars.json').map(c => c.n).sort((a, b) => b.length - a.length).slice(0, 8);
+    for (const n of [...noms, 'Iron Man']) {
+      await page.evaluate(h => { location.hash = h; }, 'p-' + slug(n));
+      await page.waitForFunction(() => document.querySelector('#dlg[open] .mh').style.top);
+      const coupe = await page.evaluate(async () => {
+        const d = document.querySelector('#dlg');
+        d.scrollTop = d.scrollHeight;
+        await new Promise(requestAnimationFrame);
+        return d.getBoundingClientRect().top - d.querySelector('h3').getBoundingClientRect().top;
+      });
+      assert.ok(coupe <= 0.5, `${n} : ${coupe} px du nom sont rognés`);
+    }
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+}
+
 test('une fiche ouverte par son adresse se ferme sur sa section', async () => {
   const {contexte, page, erreurs} = await ouvrir({url: site.url + '#f-deadpool'});
   await page.waitForSelector('#fdlg[open] h4');
