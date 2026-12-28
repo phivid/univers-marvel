@@ -10,6 +10,8 @@ const bh=n=>{BHN.push(n);return `<button class="bhb" data-note="${esc(n)}" aria-
 /* Couleur de texte lisible sur un fond : blanc si le contraste atteint 4,5 (WCAG AA), sinon noir */
 const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16),l=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
  return 1.05/(.2126*l(n>>16&255)+.7152*l(n>>8&255)+.0722*l(n&255)+.05)>=4.5?'#fff':'#000'};
+/* L'année suit la première apparition, sauf quand le texte la donne déjà */
+const premiere=c=>String(c.a).includes(c.y)?c.a:`${c.a} (${c.y})`;
 /* Les fiches qui ont une adresse se partagent : feuille de partage du téléphone, sinon lien copié */
 const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button> <span role="status"></span></p>')};
 document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b)return;
@@ -2617,7 +2619,7 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
  const lvl=COSMO[c.l??COSMO.length-1],sp=SPCH.map((x,i)=>x.f.includes(c.n)?i:-1).filter(i=>i>=0);
  const inS=SAGAS.filter(x=>XD.saga?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c)),inH=HIST.filter(x=>XD.hist?.[slug(x[0]+' '+x[1])]?.pers?.some(p=>resolve(p).c===c));
  $('#dlgC').innerHTML=headHTML('dlgT',nomL(c),esc(c.r),'#e62429',emb(c))+`<div class="mb">
- <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(c.a)} (${c.y}) ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
+ <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(premiere(c))} ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
  ${reps(c)}
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
@@ -2873,6 +2875,6 @@ fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r
  /* La page vient de s'allonger : le navigateur, qui défilait vers la section demandée, s'est arrêté trop tôt */
  /* Différé d'une micro-tâche : les boutons des listes repliées, qui allongent aussi la page, sont alors affichés */
  const cible=document.getElementById(location.hash.slice(1));queueMicrotask(()=>{if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'})});
- addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:nomL(c),'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':`${c.a} (${c.y})`,'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
+ addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:nomL(c),'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':premiere(c),'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
 }

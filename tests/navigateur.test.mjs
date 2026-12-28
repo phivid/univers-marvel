@@ -687,6 +687,18 @@ test('Retour remonte d’une fiche à la fois ; la croix revient à la page', as
   await contexte.close();
 });
 
+test('l’année de la première apparition n’est écrite qu’une fois', async () => {
+  const {page} = await ouvrir(1280);
+  const lu = async id => {
+    await page.evaluate(h => { location.hash = h; }, id);
+    await page.waitForFunction(h => document.querySelector('#dlg[open]') && location.hash === '#' + h, id);
+    return (await page.locator('#dlg dt:text-is("1re apparition") + dd').textContent()).trim();
+  };
+  assert.equal(await lu('p-black-dwarf-cull-obsidian'), 'Saga Infinity (2013)');
+  assert.match(await lu('p-iron-man'), /\(\d{4}\)$/);
+  await page.close();
+});
+
 test('une fiche se partage : feuille du téléphone, sinon lien copié', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360, url: site.url + '#p-iron-man'});
   await contexte.grantPermissions(['clipboard-read', 'clipboard-write']);
