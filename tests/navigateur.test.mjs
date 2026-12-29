@@ -694,7 +694,8 @@ test('l’année de la première apparition n’est écrite qu’une fois', asyn
     await page.waitForFunction(h => document.querySelector('#dlg[open]') && location.hash === '#' + h, id);
     return (await page.locator('#dlg dt:text-is("1re apparition") + dd').textContent()).trim();
   };
-  assert.equal(await lu('p-black-dwarf-cull-obsidian'), 'Saga Infinity (2013)');
+  assert.equal(await lu('p-corvus-glaive'), 'Free Comic Book Day 2013 (Infinity) #1');
+  assert.equal(await lu('p-black-dwarf-cull-obsidian'), 'New Avengers vol. 3 #8 (2013)');
   assert.match(await lu('p-iron-man'), /\(\d{4}\)$/);
   await page.close();
 });
