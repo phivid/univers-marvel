@@ -47,6 +47,14 @@ test('chars.json : noms uniques et champs valides', () => {
   assert.deepEqual(erreurs, []);
 });
 
+test('chaque libellé d’image est rattaché à une œuvre par app.js', () => {
+  const app = lire('app.js'), regles = app.slice(app.indexOf('const IMG_MCU='), app.indexOf('const vues='));
+  const libelles = new Set(persos.filter(c => c.v).flatMap(c => [c.il, ...c.v.map(([l]) => l)]).filter(l => l !== 'Comics'));
+  const connus = new Set([...regles.matchAll(/"([^"]*)"/g)].map(m => m[1].split('>').pop()).filter(l => / · /.test(l)));
+  assert.deepEqual([...libelles].filter(l => !connus.has(l)), [], 'libellés sans règle');
+  assert.deepEqual([...connus].filter(l => !libelles.has(l)), [], 'règles sans image');
+});
+
 test('le hors-ligne garde les images de tous les hébergeurs autorisés', () => {
   const hotes = lire('sw.js').match(/HOTES=\[(.*?)\]/)[1];
   for (const h of directive('img-src').filter(s => s.startsWith('https://'))) assert.ok(hotes.includes(`'${h.slice(8)}'`), `${h} absent de HOTES`);

@@ -132,6 +132,36 @@ test('les portraits s’affichent, y compris dans le diagramme d’un film', asy
   await contexte.close();
 });
 
+test('l’image d’un personnage suit l’œuvre ; ailleurs, c’est la plus récente à l’écran', async () => {
+  const {contexte, page, erreurs} = await ouvrir();
+  const persos = json('chars.json');
+  const image = (n, libelle) => { const c = persos.find(x => x.n === n); return [[c.il, c.i], ...c.v].find(([l]) => l === libelle)[1]; };
+  const dans = async (adresse, zone, slug) => {
+    await page.evaluate(h => { location.hash = h; }, adresse);
+    /* L'image est lue dans le code source de la fiche : le chargement ne compte pas */
+    const lien = page.locator(`${zone} svg a[href="#p-${slug}"] image`).first();
+    await lien.waitFor({state: 'attached'});
+    return lien.getAttribute('href');
+  };
+  for (const [adresse, zone, nom, slug, libelle] of [
+    ['f-captain-america-1990', '#fdC', 'Captain America', 'captain-america', 'Film · Captain America (1990)'],
+    ['f-captain-america-first-avenger', '#fdC', 'Captain America', 'captain-america', 'Film · MCU'],
+    ['f-daredevil', '#fdC', 'Daredevil', 'daredevil', 'Film · Daredevil (Fox)'],
+    ['f-daredevil-saison-1', '#fdC', 'Daredevil', 'daredevil', 'Série · MCU'],
+    ['f-hulk', '#fdC', 'Hulk', 'hulk', 'Film · Hulk (2003)'],
+    ['f-the-marvel-super-heroes', '#fdC', 'Captain America', 'captain-america', 'Comics'],
+    ['x-conflit-civil-war', '#xdC', 'Captain America', 'captain-america', 'Comics'],
+  ]) assert.equal(await dans(adresse, zone, slug), image(nom, libelle), adresse);
+  /* Sujet général : Daredevil est plus récent en série qu'au cinéma ; un dessin animé ne passe pas devant une actrice */
+  for (const [nom, slug, libelle] of [['Daredevil', 'daredevil', 'Série · MCU'], ['Black Widow', 'black-widow', 'Film · MCU'], ['Docteur Fatalis', 'docteur-fatalis', 'Film · Les 4 Fantastiques : Premiers pas']]) {
+    await page.evaluate(h => { location.hash = h; }, `p-${slug}`);
+    await page.waitForFunction(h => document.querySelector('#dlg[open]') && location.hash === h, `#p-${slug}`);
+    await page.waitForFunction(src => document.querySelector('#dlg .mh img[data-pt]')?.getAttribute('src') === src, image(nom, libelle), {timeout: 5000}).catch(() => assert.fail(nom));
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('la fiche montre les représentations à l’écran, film d’abord et comics en dernier', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   await page.evaluate(() => { location.hash = 'p-wolverine'; });

@@ -31,8 +31,8 @@ function contenuCarte(d){const h=d.querySelector('.mh'),titre=h.querySelector('h
  while(p?.matches('p:not(.small,.links)')&&texte.length<120){texte=(texte+' '+lire(p)).trim();if(type==='f'||cf)break;p=p.nextElementSibling}
  if(texte.length>210)texte=texte.slice(0,210).replace(/[\s,;:.]+\S*$/,'')+'…';
  const sous=lire(h.querySelector('h3+span')),gemme=type==='x'&&cle.startsWith('gem-');
- if(type==='p'&&noms[0]){const c=noms[0];return{titre:nomC(c),sous:[...new Set([c.vo,c.r])].filter(v=>v&&v!==nomC(c)).join(' · '),texte,visages:c.i?[c]:[],fond:'#e62429'}}
- return{titre,sous:sous===titre?'':sous,texte,vs:!!cf,gemme,fond:getComputedStyle(h).backgroundColor,visages:gemme?[]:[...new Set(noms)].filter(c=>c?.i).slice(0,type==='p'?1:cf?2:4)}}
+ if(type==='p'&&noms[0]){const c=noms[0];return{titre:nomC(c),sous:[...new Set([c.vo,c.r])].filter(v=>v&&v!==nomC(c)).join(' · '),texte,visages:c.i?[enVue(c)]:[],fond:'#e62429'}}
+ return{titre,sous:sous===titre?'':sous,texte,vs:!!cf,gemme,fond:getComputedStyle(h).backgroundColor,visages:gemme?[]:[...new Set(noms)].filter(c=>c?.i).slice(0,cf?2:4).map(c=>enVue(c,cf?sujetCf(cf):type==='f'?titre:''))}}
 async function dessineCarte(k){const {w,h}=CARTE,cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=w;cv.height=h;
  const [im]=await Promise.all([Promise.all(k.visages.map(portraitCarte)),...['90px Anton','36px "Source Sans 3"','700 36px "Source Sans 3"'].map(f=>document.fonts.load(f,'Aé’…').catch(()=>{}))]),F=im.filter(v=>v.img),n=F.length;
  const lignes=(t,max)=>{const L=[];let l='';for(const m of t.replace(/ ([:;?!»·])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ')){const e=l?l+' '+m:m;if(l&&x.measureText(e).width>max){L.push(l);l=m}else l=e}if(l)L.push(l);return L};
@@ -2495,12 +2495,12 @@ const fdlg=$('#fdlg');
 const inStory=l=>{const o=HSTORY[fUniv(l[0])]||HSTORY[OE[l[0]]?.[3]];return o?[...l].sort((a,b)=>o.indexOf(OE[a][0])-o.indexOf(OE[b][0])):l};
 /* Un personnage dans un diagramme : portrait rond (initiales en attendant l'image), nom français dessous, lien vers sa fiche.
    « id » distingue les découpes d'image de deux diagrammes présents dans la page */
-function noeud(p,[x,y],r,nar,id,cercle){const c=CH.find(x=>x.n===p),col=cercle||(c?TC[c.t]:'#77757d'),nm=c?nomC(c):p,two=nm.length>(nar?18:22)&&(nm.match(/^(.+?) (\(.+\)|\/ .+)$/)||nm.length>22&&nm.match(/^(.{1,20}) (.+)$/)),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(nm),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(nm)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${r<30?14:19}px Anton,sans-serif;fill:#fff">${esc(ini(nm))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${id}clip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}clip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(nm)} : fiche">${g}</a>`:g}
+function noeud(p,[x,y],r,nar,id,cercle,sujet){const c0=CH.find(x=>x.n===p),c=c0&&enVue(c0,sujet),col=cercle||(c?TC[c.t]:'#77757d'),nm=c?nomC(c):p,two=nm.length>(nar?18:22)&&(nm.match(/^(.+?) (\(.+\)|\/ .+)$/)||nm.length>22&&nm.match(/^(.{1,20}) (.+)$/)),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(nm),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(nm)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${r<30?14:19}px Anton,sans-serif;fill:#fff">${esc(ini(nm))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${id}clip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}clip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(nm)} : fiche">${g}</a>`:g}
 const decoupes=id=>`<clipPath id="${id}clip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="${id}clip24"><circle r="24"/></clipPath><clipPath id="${id}clip34"><circle r="34"/></clipPath>`;
 /* Images SVG : Chrome ne signale leur chargement qu'à un écouteur posé sur l'image elle-même */
 const imagesSVG=el=>el.querySelectorAll('image[data-pt]').forEach(i=>{i.addEventListener('load',()=>i.parentNode.classList.add('ok'));i.addEventListener('error',()=>i.remove())});
 /* « seul » : diagramme sans légende ni version en texte, données à côté par l'appelant */
-function fGraph(f,id='f',seul=''){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
+function fGraph(f,id='f',seul='',sujet){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
  if(!P.length)return '<p class="small">Pas encore de distribution connue.</p>';
  /* Grand écran : ellipse autour du personnage central. Petit écran : deux colonnes et le personnage central au milieu, sans défilement */
  const nar=matchMedia('(max-width:640px)').matches,rows=Math.ceil((P.length-1)/2),mid=Math.floor(rows/2),yr=r=>36+r*100;
@@ -2517,7 +2517,7 @@ function fGraph(f,id='f',seul=''){const P=f[3],E=f[4].split(' ').filter(Boolean)
   const [hx,hy]=pos[0],sous=(px,py)=>{for(let i=1;i<24;i++){const u=i/24,v=1-u;if(Math.hypot(v*v*x1+2*u*v*px+u*u*x2-hx,v*v*y1+2*u*v*py+u*u*y2-hy-6)<48)return true}return false};
   for(let d=24;a&&b&&d<=480&&sous(qx,qy);d+=24)for(const s of [d,-d]){const e=s+Math.sign(s)*Math.abs(o);qx=mx-dy/l*e;qy=my+dx/l*e;if(!sous(qx,qy))break}
   ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0]}</title></path>`});
- const nd=P.map((p,k)=>noeud(p,pos[k],k?24:34,nar,id)).join('');
+ const nd=P.map((p,k)=>noeud(p,pos[k],k?24:34,nar,id,'',sujet)).join('');
  return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(seul||'Diagramme des relations entre les personnages')}"><defs>${decoupes(id)}</defs>${ed}${nd}</svg></div>${seul?'':`
  <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
  <p class="small">Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.</p>
@@ -2601,7 +2601,7 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  ${sec('Ce qui se passe (avec révélations)',paras(d?.txt))}
  <h4>Chronologie</h4>
  ${chrono}
- <h4>Relations entre les personnages</h4>${f[3].length||film?fGraph(f):'<p class="small">Pas de personnage récurrent à relier.</p>'}
+ <h4>Relations entre les personnages</h4>${f[3].length||film?fGraph(f,'f','',m[0]):'<p class="small">Pas de personnage récurrent à relier.</p>'}
  ${sec('Aussi à l\'écran',chips(f[7]))}
  ${sec('Ça chauffe : l’affrontement en diagramme',conflLinks(CONFL.filter(x=>x[8]===m[0])))}
  <h4>Lieux, univers et dimensions</h4>${fMap(i)}
@@ -2668,9 +2668,106 @@ const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|l
 /* Portrait distant (champ "i") posé sur l'icône, qui reste visible si l'image ne charge pas.
    "ix" : position horizontale du cadrage, en %, quand le sujet d'une image large n'est pas au centre */
 const cadre=x=>x==null?'':` style="object-position:${+x}% 15%"`;
-/* Représentations d'un personnage qui en a plusieurs : le portrait (libellé "il"), puis les autres ("v") */
-const reps=c=>c.v?`<h4>Ses représentations</h4><ul class="reps">${[[c.il||'Comics',c.i],...c.v].map(([l,u])=>`<li><figure><span class="pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(u)}" alt="${esc(nomL(c))} : ${esc(l)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span><figcaption>${esc(l)}</figcaption></figure></li>`).join('')}</ul>`:'';
-const emb=c=>c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}></span>`:hex(c);
+/* Quelle image d'un personnage selon le sujet. Les libellés de « il » et « v » (chars.json) sont rangés par univers (6e élément de FILMS), et par titre pour les
+   exceptions, du plus juste au moins juste. « Nom>libellé » ne vaut que pour ce personnage ; dans une liste imbriquée, l'ordre de chars.json décide */
+const IMG_MCU=["Film · MCU","Série · MCU","Série · Loki (MCU)","Film · Les 4 Fantastiques : Premiers pas","Film · Terre-838 (MCU)","Film · Deadpool & Wolverine","Deadpool>Film · Deadpool 2 (Fox)","Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite",["Film · Spider-Man de Sam Raimi","Film · The Amazing Spider-Man"],"Film · Blade (New Line)"];
+const IMG_U={
+ "828":["Film · Les 4 Fantastiques : Premiers pas","Film · Les 4 Fantastiques (2005)"],
+ "10005":["Film · X-Men (Fox), chronologie réécrite","Film · X-Men (Fox)","Film · Deadpool 2 (Fox)"],
+ "600001":["Film · Captain America (1944)"],
+ "697064":["Film · Captain America (1990)"],
+ "600043":["Film · Captain America (1979)"],
+ "58470":["Film · Howard the Duck"],
+ "58627":["Film · Punisher (1989)"],
+ "58732":["Film · The Punisher (2004)"],
+ "47281":["Film · Punisher : Zone de guerre"],
+ "26320":["Film · Blade (New Line)"],
+ "raimi":["Film · Spider-Man de Sam Raimi"],
+ "webb":["Film · The Amazing Spider-Man"],
+ "ssu":["Film · Univers Sony de Venom","Film · MCU"],
+ "sv":["Animation · Spider-Verse"],
+ "dfox":["Film · Daredevil (Fox)"],
+ "400083":["Film · Hulk (2003)"],
+ "58460":["Film · Man-Thing"],
+ "ffox":["Film · Les 4 Fantastiques (2005)"],
+ "ff2015":["Film · Les 4 Fantastiques (2015)"],
+ "grfilms":["Film · Ghost Rider (Sony)"],
+ "730911":["Série · The Amazing Spider-Man"],
+ "400005":["Série · L'Incroyable Hulk","Film · Téléfilm Hulk"],
+ "96173":["Film · Docteur Strange (1978)"],
+ "635972":["Film · Power Pack (1991)"],
+ "700029":["Film · Generation X"],
+ "5724":["Film · Nick Fury (1998)"],
+ "16828":["Film · Team Thor","Film · MCU"],
+ "17040":["Série · Legion"],
+ "17372":["Série · The Gifted"],
+ "helstrom":["Série · Helstrom"],
+ "62533":["Série · Spider-Noir"],
+ "800801":["Animation · Dracula : Sovereign of the Damned","Animation · Frankenstein : Legend of Terror"],
+ "3488":["Animation · Les Vengeurs Ultimate 2"],
+ "199673":["Animation · The Invincible Iron Man"],
+ "10022":["Animation · Planète Hulk"],
+ "101001":["Animation · Iron Man : L’Attaque des technovores","Animation · Marvel Anime : X-Men"],
+ "heroes":["Animation · Iron Man et Hulk : Heroes United"],
+ "frost":["Animation · Frost Fight!"],
+ "14123":["Animation · Les Nouveaux Héros"],
+ "18878":["Animation · Marvel Rising"],
+ "600026":["Animation · The Marvel Super Heroes"],
+ "700089":["Animation · Les 4 Fantastiques (1967)"],
+ "78909":["Animation · Les 4 Fantastiques (1978)"],
+ "8107":["Animation · Spider-Man et ses amis (1981)","Animation · Spider-Man (1981)"],
+ "x97":["Animation · X-Men, la série animée","Animation · Spider-Man (1994)","Animation · Séries animées des années 1990","Animation · X-Men '97"],
+ "Univers de X-Men '97":["Animation · X-Men '97","Animation · X-Men, la série animée","Animation · Séries animées des années 1990"],
+ "534834":["Animation · Série animée des années 1990","Animation · Iron Man (1994)","Animation · Hulk (1996)"],
+ "634962":["Animation · Silver Surfer (1998)"],
+ "11052":["Animation · X-Men : Evolution"],
+ "135263":["Animation · Les 4 Fantastiques (2006)"],
+ "26496":["Animation · Spectacular Spider-Man"],
+ "904913":["Animation · Iron Man : Armored Adventures"],
+ "8096":["Animation · Avengers : L’Équipe des super-héros","Animation · Thor : Légendes d’Asgard","Animation · Wolverine et les X-Men"],
+ "12041":["Animation · Ultimate Spider-Man","Animation · Avengers Assemble","Animation · Hulk : Le Royaume des cauchemars"],
+ "17628":["Animation · Spider-Man (2017)","Animation · Guardians of the Galaxy (2015)"],
+ "21127":["Animation · Black Panther (2010)","Animation · Marvel Knights Animation"],
+ "1226":["Animation · Hit-Monkey"],
+ "13122":["Animation · LEGO Marvel"],
+ "21642":["Animation · Spidey et ses amis extraordinaires"],
+ "Univers alternatif":[]};
+const IMG_T={
+ "X-Men":["Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "X-Men 2":["Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "X-Men : L'Affrontement final":["Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "X-Men Origins: Wolverine":["Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "Wolverine : Le Combat de l'Immortel":["Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "Logan":["Film · Logan (Fox)","Film · X-Men (Fox), chronologie réécrite","Film · X-Men (Fox)"],
+ "Deadpool":["Film · Deadpool (Fox)","Film · Deadpool 2 (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "Deadpool 2":["Film · Deadpool 2 (Fox)","Film · X-Men (Fox), chronologie réécrite","Film · X-Men (Fox)"],
+ "No Good Deed":["Film · Deadpool 2 (Fox)"],
+ "Blade, la série":[],
+ "Deadpool & Wolverine":["Film · Deadpool & Wolverine","Film · MCU","Deadpool>Film · Deadpool 2 (Fox)","Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite"],
+ "Doctor Strange in the Multiverse of Madness":["Film · MCU","Film · Terre-838 (MCU)"],
+ "Wolverine et les X-Men":["Animation · Wolverine et les X-Men"],
+ "Thor : Légendes d’Asgard":["Animation · Thor : Légendes d’Asgard"],
+ "Hulk : Le Royaume des cauchemars":["Animation · Hulk : Le Royaume des cauchemars","Animation · Ultimate Spider-Man"]};
+const vues=c=>c.v?[[c.il,c.i],...c.v]:[],distrib=t=>[...(FILMS[t]?.[3]||[]),...(FILMS[t]?.[7]||[])];
+/* L'image d'une œuvre précise ; rien si le personnage n'y a pas la sienne */
+function vueDans(c,t){const m=OE.find(x=>x[0]===t),u=FILMS[t]?.[5]||'199999';if(!m)return;
+ let L=IMG_T[t]||IMG_U[u]||(MCU.includes(m)||u==='199999'?IMG_MCU:[]);if(L===IMG_MCU&&m[2]==='S')L=[L[1],L[0],...L.slice(2)];
+ for(const x of L){const [n,l]=typeof x==='string'&&x.includes('>')?x.split('>'):[c.n,x],r=n===c.n&&vues(c).find(v=>Array.isArray(l)?l.includes(v[0]):v[0]===l);if(r)return r}}
+/* Sujet général : l'image de l'apparition la plus récente parmi les œuvres sorties ; un dessin animé ne passe jamais devant un acteur.
+   Les distributions des séries animées sont incomplètes : un dessin est daté par la dernière série ou le dernier film de son univers */
+let parDate;const recentes=new Map(),dateDessin=l=>Object.entries(IMG_U).filter(([,L])=>L.includes(l)).map(([u])=>parDate.find(([,,m])=>m[2]==='A'&&FILMS[m[0]][5]===u)?.[2][1]||'').sort()[0]||'';
+function vueRecente(c){if(!c.v)return[c.il||'',c.i];if(!recentes.has(c.n)){const j=new Date().toISOString().slice(0,10);parDate??=OE.filter(m=>m[1]<=j&&FILMS[m[0]]).sort((a,b)=>a[1]<b[1]?1:-1).map(m=>[m[0],new Set(distrib(m[0])),m]);
+  const dessin=v=>v[0].startsWith('Animation');let r;
+  if(dessin([c.il]))r=vues(c).filter(dessin).map(v=>[v,dateDessin(v[0])]).sort((a,b)=>b[1]>a[1]?1:b[1]<a[1]?-1:0)[0][0];
+  else for(const [t,d] of parDate){const v=d.has(c.n)&&vueDans(c,t);if(v&&!dessin(v)){r=v;break}}
+  recentes.set(c.n,r||[c.il,c.i])}return recentes.get(c.n)}
+/* « t » : titre d'une œuvre, 'comics' pour une histoire des comics, rien pour un sujet général. Sans image de l'œuvre, celle des comics plutôt que celle d'un autre acteur */
+const vue=(c,t)=>{if(!c.v||!t)return vueRecente(c);return(t!=='comics'&&vueDans(c,t))||vues(c).find(v=>v[0]==='Comics')||vueRecente(c)};
+/* Le personnage avec l'image du sujet ; le cadrage « ix » ne vaut que pour l'image « i » */
+const enVue=(c,t)=>{const u=vue(c,t)[1];return u===c.i?c:{...c,i:u,ix:undefined}};
+/* Représentations d'un personnage qui en a plusieurs : celle de l'icône (la plus récente), puis les autres, comics en dernier */
+const reps=c=>c.v?`<h4>Ses représentations</h4><ul class="reps">${[vue(c),...vues(c).filter(v=>v[1]!==vue(c)[1])].map(([l,u])=>`<li><figure><span class="pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(u)}" alt="${esc(nomL(c))} : ${esc(l)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt></span><figcaption>${esc(l)}</figcaption></figure></li>`).join('')}</ul>`:'';
+const emb=(c0,t)=>{const c=enVue(c0,t);return c.i?`<span class="em pt-img" style="--c:${TC[c.t]}">${hex(c)}<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}></span>`:hex(c)};
 const hex=c=>{const col=TC[c.t];return `<svg class="em" viewBox="0 0 52 52" aria-hidden="true"><polygon points="26,2 48,14 48,38 26,50 4,38 4,14" fill="${col}"/><polygon points="26,8 42,17 42,35 26,44 10,35 10,17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text x="26" y="33" text-anchor="middle" style="font:400 18px Anton,sans-serif;fill:#fff">${esc(ini(nomC(c)))}</text></svg>`};
 const parPage=()=>matchMedia('(max-width:639px)').matches?20:60;
 let shown=parPage(),FL=[];
@@ -2866,7 +2963,7 @@ function cGraph(x,due){const nar=matchMedia('(max-width:640px)').matches,W=nar?3
   /* Le numéro est un bouton ; répété pour un combat à plusieurs, un seul des boutons est au clavier. La zone du doigt (zn) passe sous les portraits */
   zn+=`<circle data-k="${e.k}" cx="${f(q[0])}" cy="${f(q[1])}" r="19" fill="transparent"/>`;
   nb+=`<g transform="translate(${f(q[0])},${f(q[1])})" data-k="${e.k}" class="cnb" ${dits.has(e.k)?'aria-hidden="true"':`role="button" tabindex="0" aria-pressed="false" aria-label="Combat ${e.k+1} : ${esc(noms(due[e.k][0]))} contre ${esc(noms(due[e.k][1]))}"`}><circle r="11" fill="#141416" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" class="cn">${e.k+1}</text></g>`;dits.add(e.k)});
- const nd=Object.entries(pos).map(([p,xy])=>noeud(p,xy,R,nar,'c',CAMP[col[p]])).join('');
+ const nd=Object.entries(pos).map(([p,xy])=>noeud(p,xy,R,nar,'c',CAMP[col[p]],sujetCf(x))).join('');
  return `<div class="cvs"><b style="background:${CAMP[0]}">${esc(camps[0][0])}</b><i aria-hidden="true">VS</i><b style="background:${CAMP[1]}">${esc(camps[1][0])}</b></div>
  <p class="small">Touchez un numéro pour lire le combat, un portrait pour ouvrir sa fiche.</p>
  <div class="cfz" data-c="${x[0]}"><svg class="fgraph nar cgraph" style="max-width:${nar?440:760}px" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme de l’affrontement : les camps face à face, un trait numéroté par combat"><defs>${decoupes('c')}<marker id="cfl" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cfl"/></marker></defs>${T?`<text x="${W/2}" y="${yT+72}" text-anchor="middle" class="c3">${esc(T[0])}</text>`:''}${ed}${zn}${nd}${nb}</svg>
@@ -2893,10 +2990,10 @@ XF.conflit=k=>{const i=CONFL.findIndex(x=>x[0]===k),x=CONFL[i];if(!x)return;cons
 /* Cartes : dessinées avant l'arrivée des personnages, à hauteur fixe, puis illustrées */
 let cfF='';
 const CFT=[['','Tous'],...Object.entries(CG).map(([k,[n]])=>[k,{G:'Grandes batailles',H:'Héros contre héros',D:'Duels',R:'Rivalités'}[k]||n]),['C','Comics'],['E','À l’écran']];
-const ecranCf=x=>OE.some(m=>m[0]===x[8]),cfOk=(x,f)=>!f||(f==='E'?ecranCf(x):f==='C'?!ecranCf(x):x[3]===f);
+const ecranCf=x=>OE.some(m=>m[0]===x[8]),sujetCf=x=>ecranCf(x)?x[8]:'comics',cfOk=(x,f)=>!f||(f==='E'?ecranCf(x):f==='C'?!ecranCf(x):x[3]===f);
 $('#cfF').innerHTML=CFT.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${!k}">${n} (${CONFL.filter(x=>cfOk(x,k)).length})</button>`).join('');
-function drawCf(){const tete=l=>l.slice(0,3).map(p=>{const c=charBy(p);return `<span class="cff">${c?emb(c):''}</span>`}).join('');
- $('#cfGrid').innerHTML=CONFL.filter(x=>cfOk(x,cfF)).map(x=>`<a class="card cfc" href="#x-conflit-${x[0]}" style="--c:${CG[x[3]][1]}"><span class="cfy"><b>${x[1]}</b><span class="tag" style="background:var(--c);color:#fff">${CG[x[3]][0]}</span></span><span class="cfv" aria-hidden="true"><span>${tete(x[9][0][1])}</span><i>VS</i><span>${tete(x[9][1][1])}</span></span><strong>${esc(x[2])}</strong><span>${esc(x[7])}</span><span class="small">${ecranCf(x)?'À l’écran':'Comics'} · ${esc(x[4])}</span></a>`).join('')}
+function drawCf(){const tete=(l,x)=>l.slice(0,3).map(p=>{const c=charBy(p);return `<span class="cff">${c?emb(c,sujetCf(x)):''}</span>`}).join('');
+ $('#cfGrid').innerHTML=CONFL.filter(x=>cfOk(x,cfF)).map(x=>`<a class="card cfc" href="#x-conflit-${x[0]}" style="--c:${CG[x[3]][1]}"><span class="cfy"><b>${x[1]}</b><span class="tag" style="background:var(--c);color:#fff">${CG[x[3]][0]}</span></span><span class="cfv" aria-hidden="true"><span>${tete(x[9][0][1],x)}</span><i>VS</i><span>${tete(x[9][1][1],x)}</span></span><strong>${esc(x[2])}</strong><span>${esc(x[7])}</span><span class="small">${ecranCf(x)?'À l’écran':'Comics'} · ${esc(x[4])}</span></a>`).join('')}
 $('#cfF').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfF=b.dataset.f;$$('#cfF button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCf()};
 drawCf();
 /* Adversaires d'un personnage, réunis à partir de tous les combats racontés */
