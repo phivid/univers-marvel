@@ -700,6 +700,31 @@ test('l’année de la première apparition n’est écrite qu’une fois', asyn
   await page.close();
 });
 
+test('l’en-tête : une maison pour l’accueil, les autres sections dans le menu', async () => {
+  for (const largeur of [320, 360, 1280]) {
+    const {contexte, page, erreurs} = await ouvrir({largeur});
+    const nav = page.getByRole('navigation', {name: 'Sections'});
+    const maison = nav.getByRole('link', {name: 'Accueil'}), menu = nav.getByRole('button', {name: 'Menu'}), liste = page.locator('#navDrop');
+    assert.equal((await maison.textContent()).trim(), '');
+    for (const b of [maison, menu]) { const t = await b.boundingBox(); assert.ok(t.width >= 44 && t.height >= 44); }
+    assert.equal(await nav.locator('a:visible').count(), 1);
+    await menu.click();
+    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    /* Chaque section de la page est dans le menu, visible sans défiler ni déborder */
+    assert.deepEqual(await liste.evaluate(d => [...d.querySelectorAll('a')].filter(a => !document.querySelector(a.getAttribute('href'))).map(a => a.textContent)), []);
+    assert.ok(await liste.locator('a').count() >= 19);
+    assert.ok(await liste.evaluate(d => { const r = d.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1; }), `${largeur} px`);
+    await page.keyboard.press('Escape');
+    assert.ok(await liste.isHidden());
+    await menu.click();
+    await liste.getByRole('link', {name: 'Personnages'}).click();
+    assert.ok(await liste.isHidden());
+    assert.equal(await page.evaluate(() => location.hash), '#personnages');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+});
+
 test('toute sorte de fiche donne une carte de partage, avec ou sans portrait', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async d => { window.__partage = d; }; });
