@@ -84,6 +84,18 @@ test('la filiation de Diablo concorde entre les fiches', () => {
   for (const t of textes) assert.doesNotMatch(t, /(est présenté comme le|, )père de Diablo|mère de Diablo/);
 });
 
+test('une fiche des comics ne donne pas sans le dire un personnage créé pour le MCU', () => {
+  const parNom = new Map(persos.map(c => [c.n, c])), oublis = [];
+  for (const [nom, bio] of Object.entries(json('bios.json'))) {
+    if (parNom.get(nom)?.u !== '616') continue;
+    for (const lien of ['all', 'enn', 'fam'].flatMap(k => bio[k] || [])) {
+      const cible = parNom.get(lien) || parNom.get(lien.replace(/ \([^)]*\)/g, ''));
+      if (cible?.u === '199999' && !/film|série|MCU|écran|comics/.test(lien)) oublis.push(`${nom} : ${lien}`);
+    }
+  }
+  assert.deepEqual(oublis, []);
+});
+
 test('distributions complémentaires et fiches de film désignent des fiches existantes', () => {
   const source = lire('app.js').match(/\nconst FILMS=(\{[\s\S]*?\});\n/)[1];
   const oeuvres = new Function('return ' + source)();
