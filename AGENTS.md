@@ -131,8 +131,8 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Données courtes dans `CONFL` (`app.js`, dans l'ordre des années) ; récit dans la section `conflit` de `fiches.json` : `decl` déclencheur, `enj` enjeu, `due` combats, `tour` tournant, `fin` issue, `cons` conséquences, `pas` changements de camp.
 - Un combat s'écrit `[A, B, texte, issue]` : plusieurs personnages se joignent par `+` ; l'issue vaut `a` ou `b` (le vainqueur), `n` (sans vainqueur), `i` (interrompu), un court texte, ou reste vide quand la source ne la donne pas. Ne pas deviner un vainqueur.
 - Tout combattant a une fiche et figure dans un seul camp. Neuf personnages au plus pour les deux premiers camps, trois pour le troisième.
-- Un double (le Captain America d'Hydra, les Illuminati de la Terre-838, le Peter Parker de Miles, les habitants de la Terre-295) va dans `DOUBLES` (une liste par affrontement) : ses combats ne comptent pas pour le vrai personnage dans « Qui a affronté qui ? ».
-- Dans le diagramme, chaque numéro est un bouton (demandé le 29 décembre 2026) : il affiche sous le diagramme le texte du combat, repris de la liste « Combat par combat » (`combat()`), et met son trait en avant. Le panneau reste visible en bas de l'écran tant que le diagramme l'est.
+- Un double (le Captain America d'Hydra, les Illuminati de la Terre-838, le Peter Parker de Miles, les habitants de la Terre-295) va dans `DOUBLES` (une liste par affrontement, ou par combat avec la clé `affrontement#n`) : ses combats ne comptent pas pour le vrai personnage dans « Qui a affronté qui ? ».
+- Dans le diagramme, chaque numéro est un bouton (demandé le 29 décembre 2026) : il affiche sous le diagramme le texte du combat (`combat()`), et met son trait en avant. Il n'y a pas d'autre liste des combats dans la fiche. Le panneau reste visible en bas de l'écran tant que le diagramme l'est.
 - « Qui a affronté qui ? » ne se dessine qu'à l'approche de l'écran : les images d'un SVG se chargent toutes d'un coup, au contraire de `loading="lazy"`.
 - Les fiches des personnages, sagas et films y renvoient d'elles-mêmes (8ᵉ indice de `CONFL` : adresse de la saga ou titre du film).
 

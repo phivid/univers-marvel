@@ -951,7 +951,7 @@ test('« Ça chauffe » : un numéro du diagramme affiche le texte de son combat
   await page.evaluate(() => { location.hash = 'x-conflit-spider-verse'; });
   const numero = k => page.locator(`#xdC .cnb[role=button][data-k="${k}"]`), panneau = page.locator('#xdC .cfp');
   await numero(0).waitFor();
-  const recits = await page.locator('#xdC .cfd>li>p').allInnerTexts();
+  const recits = json('fiches.json').conflit['spider-verse'].due.map(d => d[2]);
   assert.equal(await page.locator('#xdC .cnb[role=button]').count(), recits.length);
   assert.ok(!(await panneau.isVisible()));
   for (const k of [0, recits.length - 1]) {
