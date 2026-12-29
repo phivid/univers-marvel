@@ -16,7 +16,7 @@ const premiere=c=>String(c.a).includes(c.y)?c.a:`${c.a} (${c.y})`;
 const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button> <span role="status"></span></p>')};
 document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b)return;
  const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling;
- if(navigator.share)try{await navigator.share({title:document.title,url});return}catch(x){if(x.name==='AbortError')return}
+ if(navigator.share)try{await navigator.share({title:document.title,text:`📖 ${document.title}\nOuvrir la fiche :`,url});return}catch(x){if(x.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);etat.textContent='Lien copié.'}catch{etat.textContent=url}});
 /* L'en-tête d'une fiche de personnage reste collé en haut et se replie au défilement : jamais au point de rogner le nom */
 const enTete=new ResizeObserver(l=>l.forEach(({target:h})=>{const t=h.querySelector(':scope>div');if(!t||!h.offsetHeight)return;

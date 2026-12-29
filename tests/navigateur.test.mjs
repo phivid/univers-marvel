@@ -716,7 +716,7 @@ test('une fiche se partage : feuille du téléphone, sinon lien copié', async (
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), site.url + '#p-iron-man');
   await page.evaluate(() => { navigator.share = async d => { window.__partage = d; }; location.hash = 'f-iron-man'; });
   await page.locator('#fdlg[open] .partage button').click();
-  assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', url: site.url + '#f-iron-man'});
+  assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', text: '📖 Iron Man — Univers Marvel\nOuvrir la fiche :', url: site.url + '#f-iron-man'});
   /* Une seule barre par fiche, y compris après un passage à une autre */
   await page.evaluate(() => { location.hash = 'p-iron-man'; });
   await page.locator('#dlg[open] a[href^="#x-team-"]').first().click();

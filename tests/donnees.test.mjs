@@ -203,6 +203,16 @@ test('aucune première apparition n’est laissée « à vérifier »', () => {
   assert.deepEqual(persos.filter(c => /à vérifier/i.test(c.a)).map(c => c.n), []);
 });
 
+test('un lien partagé a une image et un texte d’aperçu', () => {
+  const og = n => html.match(new RegExp(`<meta property="og:${n}" content="([^"]+)">`))?.[1];
+  assert.ok(og('title') && og('description'));
+  const base = 'https://phivid.github.io/univers-marvel/';
+  assert.ok(og('image').startsWith(base), 'l’adresse de l’image doit être complète');
+  const image = readFileSync(join(RACINE, og('image').slice(base.length)));
+  assert.equal(image.readUInt16BE(0), 0xffd8);
+  assert.ok(image.length < 300_000, 'au-delà, des messageries n’affichent pas l’image');
+});
+
 test('la description de la page annonce le bon nombre de personnages', () => {
   const annonce = html.match(/name="claude:search"[^>]*?(\d+) fiches personnages/)?.[1];
   assert.equal(Number(annonce), persos.length);
