@@ -902,6 +902,10 @@ test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis
   await page.waitForSelector('#cfR svg');
   /* Le chef d’Hydra de Secret Empire n’est pas le vrai Captain America */
   assert.ok(!(await page.locator('#cfR').innerHTML()).includes('Rick Jones'));
+  /* Ni le Xavier de la Terre-838, tué par Wanda, le vrai Professeur X */
+  await page.selectOption('#cfS', 'Professeur X');
+  assert.ok((await page.locator('#cfR').innerHTML()).includes('Magn'));
+  assert.ok(!(await page.locator('#cfR').innerHTML()).includes('La Sorcière rouge'));
   await page.selectOption('#cfS', 'Knull');
   assert.equal(await page.locator('#cfR svg a').count(), 5);
   for (const [fiche, attendu] of [['p-knull', 'king-in-black'], ['x-saga-2006-civil-war', 'civil-war'], ['f-avengers-infinity-war', 'ecran-infinity-war']]) {
