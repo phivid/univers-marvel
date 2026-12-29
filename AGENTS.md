@@ -125,6 +125,16 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Une série liée à un jeu : l'image d'un personnage vient des épisodes de la série, jamais du jeu.
 - Les séries courtes sans numéro de Terre établi partagent l'univers `courts` (numéro `?`), comme les motion comics de Marvel HQ partagent `mhq` : ce n'est pas une réalité commune, et la fiche le dit.
 
+## Ça chauffe !
+
+- Section `#ca-chauffe` (demandée le 29 décembre 2026) : les grandes batailles, duels et rivalités des comics et des films. Chaque affrontement a une fiche `#x-conflit-<clé>` avec un diagramme des camps face à face et chaque combat raconté.
+- Données courtes dans `CONFL` (`app.js`, dans l'ordre des années) ; récit dans la section `conflit` de `fiches.json` : `decl` déclencheur, `enj` enjeu, `due` combats, `tour` tournant, `fin` issue, `cons` conséquences, `pas` changements de camp.
+- Un combat s'écrit `[A, B, texte, issue]` : plusieurs personnages se joignent par `+` ; l'issue vaut `a` ou `b` (le vainqueur), `n` (sans vainqueur), `i` (interrompu), un court texte, ou reste vide quand la source ne la donne pas. Ne pas deviner un vainqueur.
+- Tout combattant a une fiche et figure dans un seul camp. Neuf personnages au plus pour les deux premiers camps, trois pour le troisième.
+- Un double (le Captain America d'Hydra) va dans `DOUBLES` : ses combats ne comptent pas pour le vrai personnage dans « Qui a affronté qui ? ».
+- « Qui a affronté qui ? » ne se dessine qu'à l'approche de l'écran : les images d'un SVG se chargent toutes d'un coup, au contraire de `loading="lazy"`.
+- Les fiches des personnages, sagas et films y renvoient d'elles-mêmes (8ᵉ indice de `CONFL` : adresse de la saga ou titre du film).
+
 ## Parcours de visionnage
 
 - Section `#parcours` : toutes les œuvres, dans trois ordres (par sortie, parcours conseillé, par ligne temporelle), avec des filtres (séries et spéciaux, animation, facultatifs) et des cases « vu » gardées sur l'appareil seulement (`localStorage`, clé `um-vu`). Elles s'exportent dans un fichier JSON (`application`, `vu` : adresses des œuvres) et s'importent sur un autre appareil ; l'import ajoute sans jamais décocher.
@@ -217,7 +227,7 @@ npm test
 ## Limites connues (au 26 décembre 2026)
 
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
-- Beaucoup de biographies détaillées sont courtes (138 sur 946 font moins de 300 caractères), et des équipes et des proches cités dans les relations n'ont pas de fiche.
+- Beaucoup de biographies détaillées sont courtes (22 sur 946 font moins de 300 caractères, toutes déjà examinées : les sources consultées n'en disent pas plus), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 29 personnages sur 946 n'ont pas de portrait (initiales) : Kasius (aucune image dans sa fiche Marvel Database, 26 décembre 2026), Captain Carter, L'Être suprême, Colonel America (zombie), O.B., Joe McGillicuddy, Riot, Général Dreykov, M. Paradox. Cherchés le 25 décembre 2026 (marvel.com, Wikipédia, Marvel Database) : ne pas les redemander sans raison nouvelle. Aucune image trouvée non plus sur Marvel Database, le 26 décembre 2026, pour des personnages des films et séries anciens : Jake Berkowitz, Shake, Tom Kimball, Général Fleming, Julie Griffith, Amy Pratt, Bella Voshenko, Capitaine Barbera, Professeur Monster, Juzo Mamiya, Lou Brackett, Docteur Mobius, Kate Neville, Shen. Ni pour ceux des films d'animation : Emily Frankenstein, Cain (Leviathan), Docteur Cruller, Docteur Fump. Ni pour ceux des séries animées : Spike Hanrahan, Ogress.
 - Images à l'écran : celles de marvel.com sont vérifiées à l'œil avant d'être retenues, celles de la Marvel Database sont soumises à l'utilisateur sur une planche (détail dans `VERIFICATIONS.md`).
 - Films Sony et Fox : plusieurs personnages n'ont pas d'image tirée du film (surtout ceux de Deadpool et de l'univers Sony de Venom).

@@ -335,6 +335,31 @@ test('noms : français en principal, original entre parenthèses quand il diffè
   for (const n of lieux) assert.ok(reste.includes(n) || reste.includes(n.replaceAll("'", "\\'")), n);
 });
 
+test('« Ça chauffe » : camps, combats et références de chaque affrontement', () => {
+  const bloc = lire('app.js').match(/const CONFL=(\[[\s\S]*?\n?\]);\n\n/)[1];
+  const table = JSON.parse(bloc), recits = json('fiches.json').conflit, noms = new Set(persos.map(c => c.n)), defauts = [];
+  const sagas = json('fiches.json').saga, app = lire('app.js');
+  assert.deepEqual(table.map(x => x[0]).sort(), Object.keys(recits).sort());
+  assert.deepEqual(table.map(x => x[1]), table.map(x => x[1]).sort((a, b) => a - b), 'ordre chronologique');
+  for (const [cle, , , genre, echelle, ou, ref, resume, lien, camps] of table) {
+    const faux = m => defauts.push(`${cle} : ${m}`), tous = camps.flatMap(c => c[1]), d = recits[cle];
+    if (cle !== slug(cle)) faux('clé');
+    if (!'GHDR'.includes(genre) || !echelle || !ou || !ref || !resume) faux('champ vide');
+    if (camps.length < 2 || camps.length > 3 || camps.slice(0, 2).some(c => c[1].length > 9) || camps[2]?.[1].length > 3) faux('camps trop grands pour le diagramme');
+    if (new Set(tous).size !== tous.length) faux('personnage dans deux camps');
+    tous.filter(p => !noms.has(p)).forEach(p => faux(`${p} n’a pas de fiche`));
+    if (lien && !sagas[lien] && !app.includes(`["${lien}",`)) faux(`lien inconnu ${lien}`);
+    for (const k of ['decl', 'enj', 'tour', 'fin']) if (!d[k]) faux(`${k} manque`);
+    if (!d.due.length || !d.cons.length) faux('combats ou conséquences manquants');
+    for (const [a, b, texte, issue] of d.due) {
+      [...a.split('+'), ...b.split('+')].filter(p => !tous.includes(p)).forEach(p => faux(`${p} se bat sans être dans un camp`));
+      if (!texte || typeof issue !== 'string') faux(`combat ${a} / ${b} incomplet`);
+    }
+    (d.pas || []).filter(([p]) => !tous.includes(p)).forEach(([p]) => faux(`${p} change de camp sans en avoir`));
+  }
+  assert.deepEqual(defauts, []);
+});
+
 test('le journal des vérifications reste hors des consignes', () => {
   assert.doesNotMatch(lire('AGENTS.md'), /^- (Vérifié|Relecture)[^\n]*\b20\d\d\b/m, 'une vérification s’ajoute à VERIFICATIONS.md');
   assert.match(lire('AGENTS.md'), /VERIFICATIONS\.md/);

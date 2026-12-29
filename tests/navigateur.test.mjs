@@ -174,7 +174,7 @@ describe('recherche globale', () => {
     await page.waitForFunction(() => window.__index?.length);
     const index = await page.evaluate(() => window.__index.map(({href, group}) => ({href, group})));
     assert.equal(index.filter(e => e.group === 'Personnages').length, json('chars.json').length);
-    for (const debut of ['#p-', '#f-', '#x-team-', '#x-lieu-', '#x-verse-', '#x-saga-', '#x-hist-', '#x-gem-', '#x-species-', '#x-createur-', '#x-phase-', '#x-franchise-', '#g-']) {
+    for (const debut of ['#p-', '#f-', '#x-team-', '#x-lieu-', '#x-verse-', '#x-saga-', '#x-conflit-', '#x-hist-', '#x-gem-', '#x-species-', '#x-createur-', '#x-phase-', '#x-franchise-', '#g-']) {
       assert.ok(index.some(e => e.href.startsWith(debut)), `aucune entrée ${debut}`);
     }
     await contexte.close();
@@ -829,7 +829,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-conflit-civil-war', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -889,10 +889,63 @@ describe('accessibilité', () => {
   });
 });
 
+test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis les autres fiches', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  const total = await page.locator('#cfGrid>*').count();
+  assert.equal(await page.locator('#cfR svg').count(), 0, 'portraits chargés trop tôt');
+  await page.locator('#cfF [data-f=E]').click();
+  const ecran = await page.locator('#cfGrid>*').count();
+  assert.ok(ecran > 5 && ecran < total);
+  assert.equal(await page.locator('#cfGrid [href="#x-conflit-ecran-civil-war"]').count(), 1);
+  /* Le diagramme ne charge ses portraits qu’à l’approche de l’écran */
+  await page.locator('#cfS').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#cfR svg');
+  /* Le chef d’Hydra de Secret Empire n’est pas le vrai Captain America */
+  assert.ok(!(await page.locator('#cfR').innerHTML()).includes('Rick Jones'));
+  await page.selectOption('#cfS', 'Knull');
+  assert.equal(await page.locator('#cfR svg a').count(), 5);
+  for (const [fiche, attendu] of [['p-knull', 'king-in-black'], ['x-saga-2006-civil-war', 'civil-war'], ['f-avengers-infinity-war', 'ecran-infinity-war']]) {
+    await page.evaluate(h => { location.hash = h; }, fiche);
+    await page.waitForSelector(`dialog[open] a[href="#x-conflit-${attendu}"]`, {state: 'attached'});
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+for (const largeur of [1280, 360]) {
+  test(`« Ça chauffe » : aucun trait ni numéro ne couvre un autre portrait en ${largeur} px`, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur});
+    const {vus, defauts} = await page.evaluate(async () => {
+      const defauts = [], centre = e => e.getAttribute('transform').match(/[-\d.]+/g).map(Number);
+      let vus = 0;
+      for (const href of [...document.querySelectorAll('#cfGrid a')].map(a => a.getAttribute('href'))) {
+        document.querySelectorAll('dialog[open]').forEach(d => d.close());
+        await new Promise(ok => { addEventListener('hashchange', ok, {once: true}); location.hash = href; });
+        const svg = document.querySelector('#xdC .cgraph'), noeuds = [...svg.querySelectorAll('a>g')].map(centre), numeros = [...svg.querySelectorAll('.cn')].map(t => centre(t.parentNode));
+        vus++;
+        for (const trait of svg.querySelectorAll('.cl')) {
+          const points = [];
+          for (let d = 0, l = trait.getTotalLength(); d <= l; d += 4) points.push(trait.getPointAtLength(d));
+          const loin = (n, q) => Math.hypot(n[0] - q.x, n[1] - q.y), bouts = [points[0], points.at(-1)];
+          for (const n of noeuds) if (bouts.every(q => loin(n, q) > 36) && points.some(q => loin(n, q) < 26)) defauts.push(`${href} : ${trait.textContent}`);
+        }
+        numeros.forEach((a, i) => {
+          if (noeuds.some(n => Math.hypot(a[0] - n[0], a[1] - n[1]) < 33) || numeros.slice(i + 1).some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 21)) defauts.push(`${href} : numéro mal placé`);
+        });
+      }
+      return {vus, defauts};
+    });
+    assert.ok(vus >= 42);
+    assert.deepEqual(defauts, []);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+}
+
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
-  for (const [id, debut] of [['tGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['animList', 12], ['animPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
+  for (const [id, debut] of [['tGrid', 6], ['cfGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['animList', 12], ['animPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -916,7 +969,7 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
   assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'animList', 'animPhases', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'cfGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'animList', 'animPhases', 'glGrid', 'bhList'])
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
   await contexte.close();
 });
