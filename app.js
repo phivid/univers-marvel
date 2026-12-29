@@ -2729,6 +2729,7 @@ const IMG_U={
  "17628":["Animation · Spider-Man (2017)","Animation · Guardians of the Galaxy (2015)"],
  "21127":["Animation · Black Panther (2010)","Animation · Marvel Knights Animation"],
  "1226":["Animation · Hit-Monkey"],
+ "22145":["Animation · Midnight Suns"],
  "13122":["Animation · LEGO Marvel"],
  "21642":["Animation · Spidey et ses amis extraordinaires"],
  "Univers alternatif":[]};
@@ -2812,6 +2813,7 @@ const ALIAS={
 'Klaw':'Ulysses Klaue',
 'Lézard':'Le Lézard',
 'Liz':'Liz Toomes',
+'Liz Allan':'Liz Toomes',
 'Mister Fantastique':'Mr Fantastique',
 'Mordo':'Baron Mordo',
 'Nate Grey':'X-Man (Nate Grey)',
