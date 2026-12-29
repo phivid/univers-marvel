@@ -700,6 +700,20 @@ test('l’année de la première apparition n’est écrite qu’une fois', asyn
   await page.close();
 });
 
+test('toute sorte de fiche donne une carte de partage, avec ou sans portrait', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async d => { window.__partage = d; }; });
+  for (const id of ['p-thor', 'p-kasius', 'x-gem-pouvoir', 'x-conflit-civil-war', 'x-verse-616', 'x-stats-sony-fox']) {
+    await page.evaluate(id => { window.__partage = null; location.hash = id; }, id);
+    await page.waitForFunction(id => location.hash === '#' + id && document.querySelector('dialog[open] .partage'), id);
+    await page.locator('dialog[open] .partage button').click();
+    await page.waitForFunction(() => window.__partage);
+    assert.ok(await page.evaluate(() => window.__partage.files?.[0].size > 20000), id);
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('une fiche se partage : feuille du téléphone, sinon lien copié', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360, url: site.url + '#p-iron-man'});
   await contexte.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -714,9 +728,22 @@ test('une fiche se partage : feuille du téléphone, sinon lien copié', async (
   await bouton.click();
   await page.waitForFunction(() => document.querySelector('#dlg .partage span').textContent === 'Lien copié.');
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), site.url + '#p-iron-man');
-  await page.evaluate(() => { navigator.share = async d => { window.__partage = d; }; location.hash = 'f-iron-man'; });
+  /* Un appareil qui n'envoie pas de fichier reçoit le nom de la fiche et son lien */
+  const texte = `Iron Man — Univers Marvel\n👉 Ouvrir la fiche : ${site.url}#f-iron-man`;
+  await page.evaluate(() => { navigator.canShare = undefined; navigator.share = async d => { window.__partage = d; }; location.hash = 'f-iron-man'; });
   await page.locator('#fdlg[open] .partage button').click();
-  assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', text: '📖 Iron Man — Univers Marvel\nOuvrir la fiche :', url: site.url + '#f-iron-man'});
+  assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', text: texte});
+  /* Les autres envoient une carte illustrée, avec le lien en légende. Un refus du navigateur la garde pour le toucher suivant */
+  await page.evaluate(() => { window.__partage = null; window.__refus = 1; navigator.canShare = () => true;
+    navigator.share = async d => { if (window.__refus--) throw new DOMException('', 'NotAllowedError'); window.__partage = d; }; });
+  await page.locator('#fdlg[open] .partage button').click();
+  await page.waitForFunction(() => /touchez de nouveau/.test(document.querySelector('#fdlg .partage span').textContent));
+  await page.locator('#fdlg[open] .partage button').click();
+  await page.waitForFunction(() => window.__partage);
+  const envoi = await page.evaluate(async () => { const {files: [f], text, title} = window.__partage, i = await createImageBitmap(f);
+    return {nom: f.name, type: f.type, l: i.width, h: i.height, lourd: f.size > 5e5, text, title}; });
+  assert.deepEqual(envoi, {nom: 'iron-man.jpg', type: 'image/jpeg', l: 1080, h: 1350, lourd: false, title: 'Iron Man — Univers Marvel', text: texte});
+  assert.equal(await page.locator('#fdlg .partage span').textContent(), '');
   /* Une seule barre par fiche, y compris après un passage à une autre */
   await page.evaluate(() => { location.hash = 'p-iron-man'; });
   await page.locator('#dlg[open] a[href^="#x-team-"]').first().click();

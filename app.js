@@ -12,11 +12,71 @@ const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&
  return 1.05/(.2126*l(n>>16&255)+.7152*l(n>>8&255)+.0722*l(n&255)+.05)>=4.5?'#fff':'#000'};
 /* L'année suit la première apparition, sauf quand le texte la donne déjà */
 const premiere=c=>String(c.a).includes(c.y)?c.a:`${c.a} (${c.y})`;
-/* Les fiches qui ont une adresse se partagent : feuille de partage du téléphone, sinon lien copié */
+/* Les fiches qui ont une adresse se partagent : le téléphone envoie une carte illustrée avec le lien en légende, sinon le lien est copié */
 const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button> <span role="status"></span></p>')};
-document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b)return;
- const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling;
- if(navigator.share)try{await navigator.share({title:document.title,text:`📖 ${document.title}\nOuvrir la fiche :`,url});return}catch(x){if(x.name==='AbortError')return}
+/* Carte de partage : dessinée sur l'appareil au moment du partage, rien n'est envoyé à un serveur ni gardé dans le dépôt */
+const CARTE={w:1080,h:1350};
+/* Fandom sert la même image en plus grand ; si elle tarde, celle déjà affichée suffit */
+const chargeImg=(src,ms)=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(null),ms);i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';
+ i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=src});
+const portraitCarte=async c=>{const g=c.i.replace(/scale-to-width-down\/\d+/,'scale-to-width-down/900'),petit=chargeImg(c.i,2500);
+ return{c,img:(g!==c.i&&await chargeImg(g,1800))||await petit}};
+/* Ce que la carte montre d'une fiche : ses visages, son titre, son sous-titre et un résumé sans révélations */
+function contenuCarte(d){const h=d.querySelector('.mh'),titre=h.querySelector('h3').textContent.trim(),[,type,cle]=location.hash.match(/^#([pfx])-(.+)$/)||[],
+  lire=p=>{if(!p)return'';const k=p.cloneNode(true);k.querySelectorAll('button').forEach(b=>b.remove());return k.textContent.replace(/\s+/g,' ').trim()},
+  cf=type==='x'&&cle.startsWith('conflit-')&&CONFL.find(x=>x[0]===cle.slice(8)),apres=t=>[...d.querySelectorAll('.mb h4')].find(x=>x.textContent.trim().startsWith(t))?.nextElementSibling;
+ const noms=type==='p'?[CH.find(c=>c.s===(ANCIENNES[cle]||cle))]:type==='f'?(FILMS[titre]?.[3]||[]).map(charBy):cf?[charBy(cf[9][0][1][0]),charBy(cf[9][1][1][0])]:[...d.querySelectorAll('.mb a[href^="#p-"]')].map(a=>CH.find(c=>'#p-'+c.s===a.getAttribute('href')));
+ /* Un premier paragraphe très court est complété par le suivant ; pour un film, le synopsis seul, sans révélations */
+ let texte='',p=type==='p'?apres('Biographie'):type==='f'?apres('Synopsis'):d.querySelector('.mb p:not(.partage,.small,.links)');
+ while(p?.matches('p:not(.small,.links)')&&texte.length<120){texte=(texte+' '+lire(p)).trim();if(type==='f'||cf)break;p=p.nextElementSibling}
+ if(texte.length>210)texte=texte.slice(0,210).replace(/[\s,;:.]+\S*$/,'')+'…';
+ const sous=lire(h.querySelector('h3+span')),gemme=type==='x'&&cle.startsWith('gem-');
+ if(type==='p'&&noms[0]){const c=noms[0];return{titre:nomC(c),sous:[...new Set([c.vo,c.r])].filter(v=>v&&v!==nomC(c)).join(' · '),texte,visages:c.i?[c]:[],fond:'#e62429'}}
+ return{titre,sous:sous===titre?'':sous,texte,vs:!!cf,gemme,fond:getComputedStyle(h).backgroundColor,visages:gemme?[]:[...new Set(noms)].filter(c=>c?.i).slice(0,type==='p'?1:cf?2:4)}}
+async function dessineCarte(k){const {w,h}=CARTE,cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=w;cv.height=h;
+ const [im]=await Promise.all([Promise.all(k.visages.map(portraitCarte)),...['90px Anton','36px "Source Sans 3"','700 36px "Source Sans 3"'].map(f=>document.fonts.load(f,'Aé’…').catch(()=>{}))]),F=im.filter(v=>v.img),n=F.length;
+ const lignes=(t,max)=>{const L=[];let l='';for(const m of t.replace(/ ([:;?!»·])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ')){const e=l?l+' '+m:m;if(l&&x.measureText(e).width>max){L.push(l);l=m}else l=e}if(l)L.push(l);return L};
+ /* Le texte se cale en bas ; l'image prend toute la place qui reste */
+ const M=60,L=w-2*M;let t=112,T;do{x.font=t+'px Anton';T=lignes(k.titre.toUpperCase(),L);t-=6}while((T.length>2||T.some(l=>x.measureText(l).width>L))&&t>46);t+=6;T=T.slice(0,3);
+ x.font='700 38px "Source Sans 3"';const S=k.sous?lignes(k.sous,L):[];x.font='40px "Source Sans 3"';const R=lignes(k.texte,L);
+ const pas=t*1.16,H=h-96-44-R.length*52-(S.length?62:0)-24;
+ x.fillStyle='#111114';x.fillRect(0,0,w,h);x.fillStyle=k.fond;x.fillRect(0,0,w,H);
+ /* Trame de points, comme sur une page de comics */
+ x.fillStyle='rgba(0,0,0,.2)';for(let j=0;j<H/24;j++)for(let i=0;i<=w/24;i++){x.beginPath();x.arc(i*24+(j%2)*12,j*24,1+8*j*24/H,0,7);x.fill()}
+ /* Un visage occupe toute l'image ; plusieurs se partagent des cases en biais */
+ const biais=n>1?70:0,bord=i=>i<=0?[-biais,-biais]:i>=n?[w+biais,w+biais]:[w*i/n+biais/2,w*i/n-biais/2];
+ F.forEach(({c,img},i)=>{const [a,b]=bord(i),[p,q]=bord(i+1),g=Math.min(a,b),l=Math.max(p,q)-g,s=Math.max(l/img.width,H/img.height),iw=img.width*s,ih=img.height*s;
+  x.save();x.beginPath();x.moveTo(a,0);x.lineTo(p,0);x.lineTo(q,H);x.lineTo(b,H);x.closePath();x.clip();x.imageSmoothingQuality='high';
+  x.drawImage(img,g+(l-iw)*(c.ix??50)/100,(H-ih)*.15,iw,ih);x.restore();
+  if(i){x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.moveTo(a,0);x.lineTo(b,H);x.stroke()}});
+ if(k.gemme){/* Une gemme taillée, à la couleur de la fiche */
+  const cx=w/2,cy=H*.4,P=(a,f)=>[cx+Math.cos(a)*f*250,cy+Math.sin(a)*f*300],A=[...Array(8)].map((_,i)=>(i+.5)*Math.PI/4),halo=x.createRadialGradient(cx,cy,60,cx,cy,520);
+  halo.addColorStop(0,'rgba(255,255,255,.75)');halo.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=halo;x.fillRect(0,0,w,H);
+  const face=(pts,ton)=>{x.beginPath();pts.forEach(q=>x.lineTo(...q));x.closePath();x.fillStyle=k.fond;x.fill();x.fillStyle=ton;x.fill();x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=4;x.lineJoin='round';x.stroke()};
+  A.forEach((a,i)=>{const b=A[(i+1)%8],m=Math.sin(a+Math.PI/8-.6);face([P(a,1),P(b,1),P(b,.58),P(a,.58)],m<0?`rgba(255,255,255,${(-m*.55).toFixed(2)})`:`rgba(0,0,0,${(m*.45).toFixed(2)})`)});
+  face(A.map(a=>P(a,.58)),'rgba(255,255,255,.28)')}
+ else if(!n){x.fillStyle='rgba(255,255,255,.92)';x.font='420px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(ini(k.titre.replace(/^.* : /,''))||'M',w/2,H*.46)}
+ if(k.vs&&n===2){x.fillStyle='#e62429';x.beginPath();x.arc(w/2,H*.42,92,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=10;x.stroke();x.fillStyle='#fff';x.font='96px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('VS',w/2,H*.42+6)}
+ const d=x.createLinearGradient(0,H-330,0,H);d.addColorStop(0,'rgba(17,17,20,0)');d.addColorStop(1,'#111114');x.fillStyle=d;x.fillRect(0,H-330,w,331);
+ x.textAlign='left';x.textBaseline='alphabetic';let y=H-(T.length-1)*pas;x.fillStyle='#e62429';x.fillRect(M,y-t*1.2-30,130,12);
+ x.fillStyle='#fff';x.font=t+'px Anton';T.forEach(l=>{x.fillText(l,M,y);y+=pas});y+=62-pas;
+ if(S.length){x.font='700 38px "Source Sans 3"';x.fillStyle='#ff8a8d';x.fillText(S[0]+(S[1]?'…':''),M,y);y+=62}
+ x.font='40px "Source Sans 3"';x.fillStyle='#f2f0ec';R.forEach(l=>{x.fillText(l,M,y);y+=52});
+ x.fillStyle='#e62429';x.fillRect(0,h-96,w,96);x.fillStyle='#fff';x.font='46px Anton';x.fillText('UNIVERS MARVEL',M,h-30);
+ x.font='28px "Source Sans 3"';x.textAlign='right';x.fillText(n?'Encyclopédie non officielle · Images © Marvel':'Encyclopédie non officielle',w-M,h-36);
+ return new Promise((ok,non)=>cv.toBlob(b=>b?ok(b):non(new Error('carte')),'image/jpeg',.88))}
+let carte={};
+document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b||b.disabled)return;
+ const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling,d=b.closest('dialog');
+ if(navigator.share)try{const k=contenuCarte(d),envoi={title:document.title,text:`${document.title}\n👉 Ouvrir la fiche : ${url}`};
+  if(navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]}))try{
+   if(carte.url!==url){b.disabled=true;etat.textContent='Préparation de la carte…';carte={url,f:new File([await dessineCarte(k)],location.hash.slice(3)+'.jpg',{type:'image/jpeg'})}}
+   envoi.files=[carte.f]}catch{}finally{b.disabled=false;etat.textContent=''}
+  if(!d.open||location.href.split('#')[1]!==url.split('#')[1])return;
+  await navigator.share(envoi);return}
+ catch(x){if(x.name==='AbortError')return;
+  /* Le navigateur n'accepte le partage que peu après un toucher : la carte est gardée pour le suivant */
+  if(x.name==='NotAllowedError'&&carte.url===url){etat.textContent='La carte est prête : touchez de nouveau l’icône.';return}}
  try{await navigator.clipboard.writeText(url);etat.textContent='Lien copié.'}catch{etat.textContent=url}});
 /* L'en-tête d'une fiche de personnage reste collé en haut et se replie au défilement : jamais au point de rogner le nom */
 const enTete=new ResizeObserver(l=>l.forEach(({target:h})=>{const t=h.querySelector(':scope>div');if(!t||!h.offsetHeight)return;
