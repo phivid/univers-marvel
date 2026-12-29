@@ -946,6 +946,37 @@ for (const largeur of [1280, 360]) {
   });
 }
 
+test('« Ça chauffe » : un numéro du diagramme affiche le texte de son combat, au toucher et au clavier', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { location.hash = 'x-conflit-spider-verse'; });
+  const numero = k => page.locator(`#xdC .cnb[role=button][data-k="${k}"]`), panneau = page.locator('#xdC .cfp');
+  await numero(0).waitFor();
+  const recits = await page.locator('#xdC .cfd>li>p').allInnerTexts();
+  assert.equal(await page.locator('#xdC .cnb[role=button]').count(), recits.length);
+  assert.ok(!(await panneau.isVisible()));
+  for (const k of [0, recits.length - 1]) {
+    await numero(k).click();
+    assert.equal(await panneau.locator('p').innerText(), recits[k]);
+    assert.equal(await numero(k).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#xdC .cnb[aria-pressed=true]').count(), 1);
+    await page.waitForFunction(k => {
+      const b = document.querySelector(`#xdC .cnb.on[data-k="${k}"]`).getBoundingClientRect(), p = document.querySelector('#xdC .cfp').getBoundingClientRect();
+      return p.bottom <= innerHeight + 1 && b.top >= 0 && b.bottom <= p.top;
+    }, k);
+  }
+  await panneau.locator('[aria-label="Combat suivant"]').click();
+  assert.equal(await panneau.locator('p').innerText(), recits[0]);
+  await panneau.locator('[aria-label="Fermer le combat"]').click();
+  assert.ok(!(await panneau.isVisible()));
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.k), '0');
+  await page.keyboard.press('Enter');
+  assert.equal(await panneau.locator('p').innerText(), recits[0]);
+  await page.keyboard.press('Space');
+  assert.ok(!(await panneau.isVisible()));
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('sur petit écran, les longues listes sont repliées et s’ouvrent à la demande', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
