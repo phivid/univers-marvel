@@ -13,7 +13,7 @@ const fgOn=bg=>{const h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&
 /* L'année suit la première apparition, sauf quand le texte la donne déjà */
 const premiere=c=>String(c.a).includes(c.y)?c.a:`${c.a} (${c.y})`;
 /* Les fiches qui ont une adresse se partagent : le téléphone envoie une carte illustrée avec le lien en légende, sinon le lien est copié */
-const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button><span class="choix" hidden><button type="button" class="chip" data-envoi="message">'+(navigator.share?'Message (WhatsApp, SMS…)':'Copier le lien')+'</button><a class="chip" href="mailto:" data-envoi="mail">E-mail</a></span><span role="status"></span></p>')};
+const boutonPartage=d=>{if(['dlg','xdlg','fdlg'].includes(d.id))d.querySelector('.mb:not(:has(>.partage))')?.insertAdjacentHTML('afterbegin','<p class="partage"><button type="button" class="chip" aria-label="Partager cette fiche" title="Partager cette fiche"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></button> <span role="status"></span></p>')};
 /* Carte de partage : dessinée sur l'appareil au moment du partage, rien n'est envoyé à un serveur ni gardé dans le dépôt */
 const CARTE={w:1080,h:1350};
 /* Fandom sert la même image en plus grand ; si elle tarde, celle déjà affichée suffit */
@@ -66,27 +66,18 @@ async function dessineCarte(k){const {w,h}=CARTE,cv=document.createElement('canv
  x.font='28px "Source Sans 3"';x.textAlign='right';x.fillText(n?'Encyclopédie non officielle · Images © Marvel':'Encyclopédie non officielle',w-M,h-36);
  return new Promise((ok,non)=>cv.toBlob(b=>b?ok(b):non(new Error('carte')),'image/jpeg',.88))}
 let carte={};
-const fichierCarte=(d,url)=>{if(carte.url!==url){const nom=location.hash.slice(3)+'.jpg',c={url};c.f=dessineCarte(contenuCarte(d)).then(b=>new File([b],nom,{type:'image/jpeg'}));c.f.catch(()=>{if(carte===c)carte={}});carte=c}return carte.f};
-const peutFichier=()=>!!navigator.share&&!!navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]});
-async function envoiMessage(d,url,etat){
- if(navigator.share)try{const envoi={title:document.title,text:`${document.title}\n👉 Ouvrir la fiche : ${url}`};
-  if(peutFichier())try{etat.textContent='Préparation de la carte…';envoi.files=[await fichierCarte(d,url)]}catch{}finally{etat.textContent=''}
+document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b||b.disabled)return;
+ const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling,d=b.closest('dialog');
+ if(navigator.share)try{const k=contenuCarte(d),envoi={title:document.title,text:`${document.title}\n👉 Ouvrir la fiche : ${url}`};
+  if(navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]}))try{
+   if(carte.url!==url){b.disabled=true;etat.textContent='Préparation de la carte…';carte={url,f:new File([await dessineCarte(k)],location.hash.slice(3)+'.jpg',{type:'image/jpeg'})}}
+   envoi.files=[carte.f]}catch{}finally{b.disabled=false;etat.textContent=''}
   if(!d.open||location.href.split('#')[1]!==url.split('#')[1])return;
   await navigator.share(envoi);return}
  catch(x){if(x.name==='AbortError')return;
   /* Le navigateur n'accepte le partage que peu après un toucher : la carte est gardée pour le suivant */
   if(x.name==='NotAllowedError'&&carte.url===url){etat.textContent='La carte est prête : touchez de nouveau l’icône.';return}}
- try{await navigator.clipboard.writeText(url);etat.textContent='Lien copié.'}catch{etat.textContent=url}}
-/* Chrome pour Android ne transmet pas le titre d'une image partagée : l'e-mail partirait sans objet, avec l'image en pièce jointe.
-   Le choix « E-mail » est donc un lien qui ouvre un message déjà rempli : objet, résumé et lien. Un lien « mailto: » ne porte que du texte, sans image */
-const lienMail=(d,url)=>'mailto:?subject='+encodeURIComponent(document.title)+'&body='+encodeURIComponent(['Bonjour,','Voici une fiche de l’encyclopédie Univers Marvel : '+document.title.replace(/ — Univers Marvel$/,''),contenuCarte(d).texte,'Lire la fiche : '+url].filter(Boolean).join('\r\n\r\n'));
-document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b||b.disabled)return;
- const p=b.closest('.partage'),icone=p.querySelector('button'),choix=p.querySelector('.choix'),etat=p.querySelector('[role=status]'),d=b.closest('dialog'),url=location.origin+location.pathname+location.hash,
-  montre=v=>{choix.hidden=!v;icone.setAttribute('aria-expanded',v)};
- /* La carte se prépare dès l'ouverture du menu : le partage part plus vite après le choix */
- if(b===icone){montre(choix.hidden);etat.textContent='';if(!choix.hidden){choix.querySelector('a').href=lienMail(d,url);if(peutFichier())fichierCarte(d,url)}return}
- icone.focus({preventScroll:true});montre(false);icone.disabled=true;
- try{await envoiMessage(d,url,etat)}finally{icone.disabled=false}});
+ try{await navigator.clipboard.writeText(url);etat.textContent='Lien copié.'}catch{etat.textContent=url}});
 /* L'en-tête d'une fiche de personnage reste collé en haut et se replie au défilement : jamais au point de rogner le nom */
 const enTete=new ResizeObserver(l=>l.forEach(({target:h})=>{const t=h.querySelector(':scope>div');if(!t||!h.offsetHeight)return;
  h.style.top=Math.min(0,Math.max(t.offsetHeight,44)+2*parseFloat(getComputedStyle(h).paddingBottom)-h.offsetHeight)+'px'}));
