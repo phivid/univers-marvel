@@ -155,6 +155,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Résumer avec ses propres mots : ne pas recopier ni traduire les paragraphes d'une source.
 - Le journal des vérifications est dans `VERIFICATIONS.md` : ce qui a été vérifié, sur quelles sources, et ce qui reste incertain. Le lire avant de reprendre un sujet déjà traité ; toute nouvelle vérification s'y ajoute, pas ici.
 - Beaucoup de biographies, de signes et de lieux sont complétés de mémoire, et les champs voisins (`fam`, `all`, `enn`, `his`, `pou`) ne sont pas tous vérifiés : ne pas les présenter comme sûrs.
+- La mémoire d'une IA ne sert que de point de départ (demandé le 29 décembre 2026) : elle ne confirme ni la véracité ni la fraîcheur d'une information. Tout ce qui est écrit ou corrigé doit se lire dans une source consultée pendant le travail ; sinon on ne l'écrit pas, et on signale ce qui reste incertain.
 - Écarts entre sources déjà tranchés, à ne pas « corriger » sans raison nouvelle : « VisionQuest » daté du 13 octobre (marvel.com : 14) ; « War of the Realms » et « Absolute Carnage » en TRN1453 (Marvel Database : 616) ; « The Untold Tales of the Eternals » en octobre 2021 (wiki Marvel Animated) ; premières apparitions de M (Generation X #1), de Clay Quartermain (Strange Tales #159), de Proteus (X-Men #119), de Dog Logan et de Rose O'Hara (Wolverine vol. 2 #166).
 - Wikipédia refuse (429) les rafales : grouper les titres par 50 et espacer d'au moins 8 secondes.
 
