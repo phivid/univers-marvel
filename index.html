@@ -91,6 +91,7 @@ button{cursor:pointer}
 .top{position:sticky;top:0;z-index:20;background:var(--red);color:#fff}
 .top .wrap{display:flex;gap:14px;align-items:center;padding:5px max(5vw,16px)}
 .logo{flex:none;font-family:Anton,Impact,sans-serif;font-size:22px;background:#fff;color:var(--red);padding:0 8px;line-height:1.3;border-radius:3px}
+@media(max-width:350px){.logo{font-size:17px}}
 nav.menu{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
 nav.menu a{flex:none;color:#fff;text-decoration:none;padding:7px 10px;font-weight:600;border-radius:6px}
 nav.menu a:hover,nav.menu a:focus-visible{background:rgba(0,0,0,.18)}
@@ -122,7 +123,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 </style>
 <header class="top">
  <div class="wrap">
-  <span class="logo" aria-hidden="true">MARVEL</span>
+  <span class="logo" aria-hidden="true">UNIVERS MARVEL</span>
   <nav class="menu" aria-label="Sections">
    <a class="ico" href="#accueil" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></a>
    <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>

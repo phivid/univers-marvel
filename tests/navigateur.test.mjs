@@ -734,6 +734,11 @@ test('l’en-tête : une maison pour l’accueil, les autres sections dans le me
   for (const largeur of [320, 360, 1280]) {
     const {contexte, page, erreurs} = await ouvrir({largeur});
     const nav = page.getByRole('navigation', {name: 'Sections'});
+    /* Le titre « Univers Marvel » tient sur une ligne sans que rien ne se chevauche */
+    assert.equal(await page.locator('header.top .logo').innerText(), 'UNIVERS MARVEL');
+    const bords = await page.locator('header.top .logo, header.top .ico, #rechBtn').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.height]));
+    for (let i = 1; i < bords.length; i++) assert.ok(bords[i][0] >= bords[i - 1][1], `chevauchement dans l'en-tête en ${largeur} px : ${JSON.stringify(bords)}`);
+    assert.ok(bords[0][2] < 35, 'titre sur une seule ligne');
     const maison = nav.getByRole('link', {name: 'Accueil'}), menu = nav.getByRole('button', {name: 'Menu'}), liste = page.locator('#navDrop');
     assert.equal((await maison.textContent()).trim(), '');
     for (const b of [maison, menu]) { const t = await b.boundingBox(); assert.ok(t.width >= 44 && t.height >= 44); }
