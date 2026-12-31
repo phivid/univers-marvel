@@ -2670,7 +2670,7 @@ const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s\/-]+/).filter(w=>w&&!/^(le|la|l
 const cadre=x=>x==null?'':` style="object-position:${+x}% 15%"`;
 /* Quelle image d'un personnage selon le sujet. Les libellés de « il » et « v » (chars.json) sont rangés par univers (6e élément de FILMS), et par titre pour les
    exceptions, du plus juste au moins juste. « Nom>libellé » ne vaut que pour ce personnage ; dans une liste imbriquée, l'ordre de chars.json décide */
-const IMG_MCU=["Film · MCU","Série · MCU","Série · Loki (MCU)","Film · Les 4 Fantastiques : Premiers pas","Film · Terre-838 (MCU)","Film · Deadpool & Wolverine","Deadpool>Film · Deadpool 2 (Fox)","Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite",["Film · Spider-Man de Sam Raimi","Film · The Amazing Spider-Man"],"Film · Blade (New Line)"];
+const IMG_MCU=["Film · MCU","Série · MCU","Animation · What If…?","Série · Loki (MCU)","Film · Les 4 Fantastiques : Premiers pas","Film · Terre-838 (MCU)","Film · Deadpool & Wolverine","Deadpool>Film · Deadpool 2 (Fox)","Film · X-Men (Fox)","Film · X-Men (Fox), chronologie réécrite",["Film · Spider-Man de Sam Raimi","Film · The Amazing Spider-Man"],"Film · Blade (New Line)"];
 const IMG_U={
  "828":["Film · Les 4 Fantastiques : Premiers pas","Film · Les 4 Fantastiques (2005)"],
  "10005":["Film · X-Men (Fox), chronologie réécrite","Film · X-Men (Fox)","Film · Deadpool 2 (Fox)"],

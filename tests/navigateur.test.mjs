@@ -149,11 +149,12 @@ test('l’image d’un personnage suit l’œuvre ; ailleurs, c’est la plus r�
     ['f-daredevil', '#fdC', 'Daredevil', 'daredevil', 'Film · Daredevil (Fox)'],
     ['f-daredevil-saison-1', '#fdC', 'Daredevil', 'daredevil', 'Série · MCU'],
     ['f-hulk', '#fdC', 'Hulk', 'hulk', 'Film · Hulk (2003)'],
+    ['f-what-if-saison-2', '#fdC', 'Captain Carter', 'captain-carter', 'Animation · What If…?'],
     ['f-the-marvel-super-heroes', '#fdC', 'Captain America', 'captain-america', 'Comics'],
     ['x-conflit-civil-war', '#xdC', 'Captain America', 'captain-america', 'Comics'],
   ]) assert.equal(await dans(adresse, zone, slug), image(nom, libelle), adresse);
   /* Sujet général : Daredevil est plus récent en série qu'au cinéma ; un dessin animé ne passe pas devant une actrice */
-  for (const [nom, slug, libelle] of [['Daredevil', 'daredevil', 'Série · MCU'], ['Black Widow', 'black-widow', 'Film · MCU'], ['Docteur Fatalis', 'docteur-fatalis', 'Film · Les 4 Fantastiques : Premiers pas']]) {
+  for (const [nom, slug, libelle] of [['Daredevil', 'daredevil', 'Série · MCU'], ['Black Widow', 'black-widow', 'Film · MCU'], ['Docteur Fatalis', 'docteur-fatalis', 'Film · Les 4 Fantastiques : Premiers pas'], ['Captain Carter', 'captain-carter', 'Film · Terre-838 (MCU)']]) {
     await page.evaluate(h => { location.hash = h; }, `p-${slug}`);
     await page.waitForFunction(h => document.querySelector('#dlg[open]') && location.hash === h, `#p-${slug}`);
     await page.waitForFunction(src => document.querySelector('#dlg .mh img[data-pt]')?.getAttribute('src') === src, image(nom, libelle), {timeout: 5000}).catch(() => assert.fail(nom));
