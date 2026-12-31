@@ -933,6 +933,26 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
   await contexte.close();
 });
 
+test('le réseau des équipes n’est calculé qu’une fois à l’écran', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion});
+    const places = () => page.locator('#graph g.ch[transform]').count();
+    assert.ok(await page.locator('#graph g.ch').count() > 100, 'les personnages sont dans le réseau');
+    await page.waitForTimeout(500);
+    assert.equal(await places(), 0, `${reducedMotion} : aucun calcul à l’ouverture de la page`);
+    await page.locator('#graph').scrollIntoViewIfNeeded();
+    await page.waitForSelector('#graph g.ch[transform]', {state: 'attached'});
+    const trace = () => page.evaluate(() => document.querySelector('#graph g.ch').getAttribute('transform'));
+    const bouge = async () => { const avant = await trace(); await page.waitForTimeout(400); return await trace() !== avant; };
+    assert.equal(await bouge(), reducedMotion !== 'reduce', `${reducedMotion} : mouvement à l’écran`);
+    await page.evaluate(() => document.getElementById('accueil').scrollIntoView({behavior: 'instant'}));
+    await page.waitForTimeout(200);
+    assert.equal(await bouge(), false, `${reducedMotion} : arrêt hors de l’écran`);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+});
+
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */

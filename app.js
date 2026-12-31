@@ -3072,7 +3072,10 @@ function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
  nd.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
  gsv.call(d3.zoom().scaleExtent([.4,4]).on('zoom',e=>zg.attr('transform',e.transform)));
  const tick=()=>{nodes.forEach(d=>{const m=d.team?70:12;d.x=Math.max(m,Math.min(W-m,d.x));d.y=Math.max(d.team?40:20,Math.min(H-(d.team?30:12),d.y))});lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('transform',d=>`translate(${d.x},${d.y})`)};
- if(RM){sim.stop();for(let i=0;i<300;i++)sim.tick();tick()}else sim.on('tick',tick);
+ /* Rien n'est calculé tant que le réseau n'est pas à l'écran : il est loin sous la Timeline, qui s'ouvre en même temps que la page */
+ sim.stop();let pose=false;if(!RM)sim.on('tick',tick);
+ const agite=()=>{if(!inView(gsv.node())){sim.stop();return}if(!RM){if(sim.alpha()>=sim.alphaMin())sim.restart()}else if(!pose){pose=true;for(let i=0;i<300;i++)sim.tick();tick()}};
+ sight.observe(gsv.node());wakers.push(agite);
  selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile'){const t=document.getElementById('t-'+k);if(t)montrer(t);t?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}};
  $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
 

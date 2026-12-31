@@ -240,6 +240,13 @@ test('aucun script en ligne, gestionnaire en attribut ni ressource tierce', () =
   for (const f of scripts) assert.doesNotMatch(lire(f), /\son(click|load|error|input|change|submit|key\w+|mouse\w+|focus|blur)=\\?["']/, f);
 });
 
+test('les scripts de l’application sont demandés ensemble, dès l’en-tête', () => {
+  /* nav.js et install.js, minuscules, encadrent la page : ils ne retardent rien */
+  const charges = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]).filter(f => !['nav.js', 'install.js'].includes(f));
+  const annonces = [...html.slice(0, html.indexOf('</head>')).matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(m => m[1]);
+  assert.deepEqual(annonces, charges);
+});
+
 test('la liste hors-ligne de sw.js contient tout ce que l’application charge', () => {
   const liste = [...lire('sw.js').match(/const FILES=\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
   const besoins = new Set(['index.html']);
