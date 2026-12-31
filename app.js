@@ -137,7 +137,7 @@ const VOL={"Latvérie":"Latveria","Atlantide":"Atlantis","Terre sauvage":"Savage
 const lieuL=n=>avecVO(n,VOL[n]);
 
 /* Détails des fiches, chargés à part : bios.json (personnages) et fiches.json (tout le reste) */
-let BIO={},XD={},xErr='',canBack=false;
+let BIO={},XD={},xErr='',bErr='',canBack=false;
 function more(t,k,label){return `<a class="chip xmore" href="#x-${t}-${k}">${label||'Fiche complète →'}</a>`}
 
 /* ---------- ÉQUIPES ---------- */
@@ -2282,7 +2282,8 @@ const KL={F:'Film',S:'Série / spécial',A:'Animation',C:'Court métrage',T:'Té
 $('#phases').innerHTML=PHASES.map(p=>{const n=MCU.filter(m=>m[3]===p[0]).length;return `<a class="ph" href="#x-phase-${p[0]}" style="background:${p[3]}"><b>Phase ${p[0]}</b>${p[1]} · ${p[2]}<br>${n} œuvres</a>`}).join('');
 const today=new Date();const iso=d=>{const [y,m=1,dd=1]=d.split('-').map(Number);return new Date(y,m-1,dd)};
 /* Une date sans jour (« 1974-10 ») ne s'affiche qu'avec son mois */
-const fmt=d=>d.length<5?d:iso(d).toLocaleDateString('fr-FR',{day:d.length>7?'numeric':undefined,month:'long',year:'numeric'}).replace(/^1 /,'1er ');
+const FJ=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}),FM=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'});
+const fmt=d=>d.length<5?d:(d.length>7?FJ:FM).format(iso(d)).replace(/^1 /,'1er ');
 /* Frise, carte de détail et liste d'œuvres (indices de OE) : le MCU et les films Sony et Fox fonctionnent pareil.
    box : préfixe des blocs ; btn : préfixe des boutons ; lanes : [libellé, hauteurs] ; story : [[titre de groupe, [[indice, époque]]]] */
 function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
@@ -2847,7 +2848,7 @@ const bullets=a=>a&&a.length?`<ul class="xl">${a.map(x=>`<li>${esc(x)}</li>`).jo
 const text=t=>t?`<p>${esc(t)}</p>`:'';
 /* Signes et objets emblématiques : [nom, explication, fiche liée facultative] */
 const marks=a=>a&&a.length?`<ul class="xl">${a.map(([k,v,h])=>`<li><b>${h?`<a href="${esc(h)}">${esc(k)}</a>`:esc(k)}</b> : ${esc(v)}</li>`).join('')}</ul>`:'';
-const pending=()=>xErr?`<p class="small">${esc(xErr)}</p>`:XD.team?'':'<p class="small">Chargement des détails…</p>';
+const attente=err=>`<p class="small">${err?esc(err):'Chargement des détails…'}</p>`,pending=()=>XD.team&&!xErr?'':attente(xErr);
 function rich(d,title){if(!d)return pending();return sec(title||'Présentation',paras(d.txt))+sec('En bref',facts(d.inf))+sec('Personnages',chips(d.pers))+sec('Adversaires',chips(d.enn))+sec('Histoires marquantes',bullets(d.his))+sec("À l'écran",text(d.ecr))+sec('Le saviez-vous ?',text(d.fait))}
 const charLinks=l=>links(l.map(c=>['#p-'+c.s,nomL(c)]));
 const filmLinks=l=>links(l.map(i=>['#f-'+fSlug(i),OE[i][0],isH(i)||isT(i)?OE[i][1].slice(0,4):FILMS[OE[i][0]][0]]));
@@ -2875,7 +2876,7 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
  $('#dlgC').innerHTML=headHTML('dlgT',nomL(c),esc(c.r),'#e62429',emb(c))+`<div class="mb">
  <dl><dt>Type</dt><dd>${TN[c.t]}</dd>${b.ali?`<dt>Aussi appelé</dt><dd>${b.ali.map(esc).join(', ')}</dd>`:''}<dt>Univers</dt><dd>${c.u.split(' → ').map(u=>uHTML(u,uName(u))).join(' → ')}${c.u==='616'?' (principal)':''}</dd><dt>1re apparition</dt><dd>${esc(premiere(c))} ${/vérifier/.test(c.a)?bh('Numéro de première apparition à confirmer.'):''}</dd><dt>Créateurs</dt><dd>${esc(c.c||'Non renseigné ici')}</dd>${lvl?`<dt>Niveau cosmique</dt><dd><a href="#x-cosmo-${slug(lvl[0])}">${esc(lvl[0])}</a></dd>`:''}${sp.length?`<dt>Espèce</dt><dd>${sp.map(i=>`<a href="#x-species-${slug(SPEC[i][0])}">${esc(SPEC[i][0])}</a>`).join(', ')}</dd>`:''}<dt>Équipes</dt><dd>${c.g.length?c.g.map(g=>`<a href="#x-team-${g}">${esc(TEAMS[g][0])}</a>`).join(', '):'—'}</dd></dl>
  ${reps(c)}
- <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':pending()}
+ <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':attente(bErr)}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
  ${sec('Signes et objets emblématiques',marks(b.sig))}
  ${sec('Alliés',chips(r.all))}${sec('Ennemis',chips(r.enn))}${sec('Famille et proches',chips(r.fam))}
@@ -2895,7 +2896,8 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
 
 /* ----- Autres fiches : équipes, dates, sagas, univers, lieux, gemmes, espèces, cosmologie, époques ----- */
 const PLACES={realm:[REALMS,"Royaume d'Yggdrasil",'#8a5f0c',3,4],space:[SPACE,"Planète ou lieu de l'espace",'#1d5bd0',1,2],earth:[EARTH,'Lieu de la Terre','#0b8a7c',1,2],dim:[DIMS,'Dimension ou plan d’existence','#a3359f',1,2]};
-const placeFilms=n=>W_.filter(i=>pList(OE[i][0]).some(([,G])=>G.some(([,l])=>l.includes(n))));
+let parLieu=null;
+const placeFilms=n=>{if(!parLieu){parLieu=new Map();W_.forEach(i=>placesIn(i).forEach(l=>{if(!parLieu.has(l))parLieu.set(l,[]);parLieu.get(l).push(i)}))}return[...(parLieu.get(n)||[])]};
 /* Fiche d'un lieu : celle des sections Mondes si elle existe, sinon la fiche « lieu vu à l'écran » */
 const placeType=n=>Object.keys(PLACES).find(t=>PLACES[t][0].some(x=>x[0]===n))||'lieu';
 const placeHref=n=>`#x-${placeType(n)}-${slug(n)}`;
@@ -3202,9 +3204,11 @@ function searchIndex(){const L=[],add=(group,href,title,sub,keys,text,noms)=>L.p
  Object.entries(STATS).forEach(([k,[t]])=>add('Époques, années et chiffres','#x-stats-'+k,t,'En chiffres'));
  GLOSS.forEach(g=>add('Glossaire','#g-'+slug(g[0]),g[0],'Définition',[],g[1]));
  return L}
-const publishIndex=()=>{if(!CH.length)return;document.dispatchEvent(new CustomEvent('um:index',{detail:searchIndex()}));
- /* La Timeline attend que tous les textes soient là (ou en échec), et ne calcule ses données que si elle s'affiche */
- if(XD.team||xErr)document.dispatchEvent(new CustomEvent('um:timeline',{detail:donneesTimeline}))};
+const publishIndex=()=>{if(CH.length)document.dispatchEvent(new CustomEvent('um:index',{detail:searchIndex()}))};
+/* La Timeline n'attend pas les biographies, le plus gros fichier : elles lui apportent ensuite les autres noms et les liens avec les gemmes */
+const publieTimeline=()=>{if(CH.length&&(XD.team||xErr))document.dispatchEvent(new CustomEvent('um:timeline',{detail:donneesTimeline}))};
+const publieBios=()=>document.dispatchEvent(new CustomEvent('um:bios',{detail:{noms:CH.filter(c=>BIO[c.n]?.ali?.length).map(c=>['#p-'+c.s,BIO[c.n].ali]),
+ liens:CH.flatMap(c=>(BIO[c.n]?.sig||[]).filter(x=>x[2]).map(x=>[x[2],'#p-'+c.s]))}}));
 
 /* ---------- TIMELINE ---------- */
 /* Tout ce qui a une fiche, avec sa date de publication ou de sortie et sa branche (un univers, ou « edit » pour le monde réel) ;
@@ -3230,7 +3234,7 @@ function donneesTimeline(){
  const ouNe=c=>{const b=branche(c.u),v=VERSES.find(x=>x.id===b);return v&&v.k!=='c'&&c.y<an(v.y)?'616':b};
  branche('616');
  VERSES.forEach(v=>add({h:'#x-verse-'+v.id,c:'u',n:v.n,l:v.n,y:an(v.y),d:'Depuis '+v.y,b:branche(v.id),t:`Univers · ${vNum(v)}`,s:v.d,ini:SH[v.id]||v.n}));
- CH.forEach(c=>add({h:perso(c),c:'p',ty:c.t,n:nomC(c),l:nomL(c),alt:[c.n,c.r,...(BIO[c.n]?.ali||[])],y:c.y,d:premiere(c),b:ouNe(c),t:TN[c.t],s:c.o,ini:ini(nomC(c)),img:()=>image(c),vu:t=>image(c,t)}));
+ CH.forEach(c=>add({h:perso(c),c:'p',ty:c.t,n:nomC(c),l:nomL(c),alt:[c.n,c.r],y:c.y,d:premiere(c),b:ouNe(c),t:TN[c.t],s:c.o,ini:ini(nomC(c)),img:()=>image(c),vu:t=>image(c,t)}));
  W_.forEach(i=>{const m=OE[i],f=FILMS[m[0]],anime=isA(i)||m[2]==='A';
   add({h:oeuvre(i),c:anime?'a':m[2]==='F'?'f':'s',n:m[0],l:m[0],y:+m[1].slice(0,4),m:fraction(m[1]),d:(iso(m[1])>today?'Prévu : ':'')+fmt(m[1]),b:branche(fUniv(i)),t:KL[m[2]]+(isT(i)?' · '+TGR[m[3]][1]:isH(i)?' · '+HGR[m[3]][1].split(',')[0]:' · MCU'),s:f[2],img:()=>image(cast(i).map(n=>noms.get(n)).find(c=>c?.i),m[0])})});
  SAGAS.forEach(g=>{const h='#x-saga-'+slug(g[0]+' '+g[1]),pe=(XD.saga?.[slug(g[0]+' '+g[1])]?.pers||[]).map(p=>resolve(p).c).filter(Boolean);
@@ -3253,7 +3257,7 @@ function donneesTimeline(){
   const o=pa?{y:an(pa[1]),b:'616',rep:''}:c?ouPerso(c,'Placé au premier de ses membres qui a une fiche'):f!==undefined&&ouOeuvre(f,'Placé à la première œuvre citée dans sa fiche');
   if(o)add({h,c:'x',n:e[0],l:e[0],...o,d:pa?pa[1]:String(o.y),t:'Espèce ou peuple',s:e[1]});l.forEach(c=>lier(h,perso(c)))});
  GEMS.forEach(g=>{const h='#x-gem-'+slug(g[0]),f=citee(g[4]);if(f!==undefined)add({h,c:'x',n:'Gemme : '+g[0],l:'Gemme : '+g[0],...ouOeuvre(f,'Placé à la première œuvre du MCU citée dans sa fiche'),d:OE[f][1].slice(0,4),t:'Gemme de l’infini',s:g[3]});
-  if(f!==undefined)lier(h,oeuvre(f));CH.forEach(c=>{if((BIO[c.n]?.sig||[]).some(x=>x[2]===h))lier(h,perso(c))})});
+  if(f!==undefined)lier(h,oeuvre(f))});
  COSMO.forEach((e,i)=>{const h='#x-cosmo-'+slug(e[0]),l=cosCh(i),c=tot(l);if(c)add({h,c:'x',n:e[0],l:e[0],...ouPerso(c,'Placé au premier personnage de ce niveau'),b:'616',d:String(c.y),t:'Cosmologie',s:e[2]})});
  const crees=new Map();CH.forEach(c=>creOf(c).forEach(n=>{if(!crees.has(n))crees.set(n,[]);crees.get(n).push(c)}));
  crees.forEach((l,n)=>{const c=tot(l),h='#x-createur-'+slug(n);add({h,c:'c',n,l:n,...ouPerso(c,'Placé à sa première création parmi les fiches'),b:'edit',d:String(c.y),t:'Créateur',s:`${l.length} personnage${l.length>1?'s':''} parmi les fiches`,ini:ini(n)});l.forEach(c=>lier(h,perso(c)))});
@@ -3276,17 +3280,23 @@ function donneesTimeline(){
 /* ---------- CHARGEMENT DES FICHES ---------- */
 const kp=$$('#kpis b');kp[2].textContent=SAGAS.length;
 const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-Promise.all([getJSON('bios.json'),getJSON('fiches.json')]).then(([b,x])=>{BIO=b;XD=x;rivUI()}).catch(err=>{xErr="Les détails n'ont pas pu être chargés ("+err.message+"). Rechargez la page."}).finally(()=>{publishIndex();if(CH.length&&/^#[pxf]-/.test(location.hash))route()});kp[3].textContent=MCU.filter(m=>iso(m[1])<=today).length;
+const manque=err=>"Les détails n'ont pas pu être chargés ("+err.message+"). Rechargez la page.",rouvre=re=>{if(CH.length&&re.test(location.hash))route()};
+const textes=getJSON('fiches.json').then(x=>{XD=x;rivUI()}).catch(err=>{xErr=manque(err)}).finally(()=>{publieTimeline();rouvre(/^#[xf]-/)});kp[3].textContent=MCU.filter(m=>iso(m[1])<=today).length;
 /* Le visiteur a-t-il déjà pris la main sur la page ? */
 let touche=false;['pointerdown','wheel','touchstart','keydown'].forEach(t=>addEventListener(t,()=>{touche=true},{once:true,passive:true}));
-fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#loadMsg').textContent=`Chargement des fiches… ${Math.round(got/1024)} Ko reçus`}const txt=new TextDecoder().decode(new Uint8Array(await new Blob(ch).arrayBuffer()));return JSON.parse(txt)}).then(data=>{
+const persos=fetch('chars.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#loadMsg').textContent=`Chargement des fiches… ${Math.round(got/1024)} Ko reçus`}const txt=new TextDecoder().decode(new Uint8Array(await new Blob(ch).arrayBuffer()));return JSON.parse(txt)}).then(data=>{
  CH=data.map(c=>({...c,s:slug(c.n)}));$('#loadMsg').remove();kp[1].textContent=CH.length;
  const us=[...new Set(CH.map(c=>c.u))].sort((a,b)=>a==='616'?-1:b==='616'?1:a.localeCompare(b));$('#fU').insertAdjacentHTML('beforeend',us.map(u=>`<option value="${esc(u)}">${esc(uName(u))}</option>`).join(''));
  const ds=[...new Set(CH.map(c=>Math.floor(c.y/10)*10))].sort();$('#fD').insertAdjacentHTML('beforeend',ds.map(d=>`<option value="${d}">Années ${d}</option>`).join(''));
- teamsUI();charts();filt();bhList();drawCf();rivUI();showVerse('616');drawPyr();cos(cosI);selectVerse(curV);route();publishIndex();
+ teamsUI();charts();filt();bhList();drawCf();rivUI();showVerse('616');drawPyr();cos(cosI);selectVerse(curV);route();publishIndex();publieTimeline();
  /* La page vient de s'allonger : le navigateur, qui défilait vers la section demandée, s'est arrêté trop tôt */
  /* Différé d'une micro-tâche : les boutons des listes repliées, qui allongent aussi la page, sont alors affichés */
  const cible=document.getElementById(location.hash.slice(1));queueMicrotask(()=>{if(!touche&&cible?.matches('section'))cible.scrollIntoView({behavior:'instant'})});
  addEventListener('claude:export',e=>e.detail.setRows('#cGrid',CH.map(c=>({Nom:nomL(c),'Identité':c.r,Type:TN[c.t],Univers:c.u,'1re apparition':premiere(c),'Créateurs':c.c,Origine:c.o,Pouvoirs:c.p,'À l\'écran':c.m,'Équipes':c.g.map(g=>TEAMS[g][0]).join(', '),'Trou noir':c.b}))));
 }).catch(err=>{$('#loadMsg').textContent="Les fiches n'ont pas pu être chargées ("+err.message+"). Rechargez la page.";bhList()});
+/* Le défilement n'est animé qu'une fois la page à sa taille : un glissement encore en cours quand elle s'allonge dépasse la section demandée */
+persos.then(()=>setTimeout(()=>document.documentElement.classList.add('doux')));
+/* Les biographies passent en dernier, pour laisser le débit au reste, sauf si la page s'ouvre sur un personnage */
+(/^#p-/.test(location.hash)?Promise.resolve():Promise.all([textes,persos])).then(()=>getJSON('bios.json')).then(b=>{BIO=b},err=>{bErr=manque(err)})
+ .then(()=>Promise.all([textes,persos])).then(()=>{publishIndex();publieBios();rouvre(/^#p-/)});
 }

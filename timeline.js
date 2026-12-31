@@ -318,7 +318,11 @@ document.addEventListener('close',()=>setTimeout(()=>{construire();sale()}),true
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voyage)voyager(false)});
 
 /* ---------- Départ : les données ne sont calculées qu'à l'approche de la section ---------- */
-let source=null;
+let source=null,bios=null;
+/* Les biographies arrivent après la Timeline : elles n'ajoutent que des noms à chercher et des liens, sans rien déplacer */
+function complete(){if(!pret||!bios)return;const {noms,liens}=bios;bios=null;noms.forEach(([h,l])=>{const i=parH.get(h);if(i)i.q+=' '+norm(l.join(' '))});
+ liens.forEach(([a,b])=>{if(parH.has(a)&&parH.has(b))for(const [p,q] of [[a,b],[b,a]]){if(!L.has(p))L.set(p,new Set());L.get(p).add(q)}});stage.dataset.bios='oui'}
+document.addEventListener('um:bios',e=>{bios=e.detail;complete()});
 const proche=()=>{const r=sect.getBoundingClientRect();return r.top<innerHeight+300&&r.bottom>-300};
 /* Un lien partagé ouvre une fiche : la Timeline attend qu'elle se ferme pour se construire */
 function construire(){if(pret||!source||!proche()||document.querySelector('dialog[open]'))return;placer(source());B.sort((a,b)=>(b.id==='616')-(a.id==='616'));B[0].R0=B[0].R;pret=true;$('#tlMsg').hidden=true;
@@ -327,7 +331,7 @@ function construire(){if(pret||!source||!proche()||document.querySelector('dialo
  $('#tlBr').innerHTML='<option value="">Choisir une branche…</option>'+[...new Set(Object.values(G))].map(g=>`<optgroup label="${g}">${B.filter(b=>G[b.fam]===g).sort((a,b)=>(b.id==='616')-(a.id==='616')||a.n.localeCompare(b.n,'fr')).map(b=>`<option value="${esc(b.id)}">${esc(nomB(b))} · ${b.l.length}</option>`).join('')}</optgroup>`).join('');
  calques();stage.dataset.vue=vue;stage.dataset.elements=O.length;stage.dataset.retours=I.length-O.length;stage.dataset.branches=B.length;taille();
  /* Entrée : toute l'histoire d'un coup, puis un plongeon vers les débuts du MCU */
- Object.assign(but,{x:(2009-AN)*U,y:-15,z:0,D:W<640?760:980});Object.assign(cam,but);if(!RM){Object.assign(cam,{x:(FIN-AN)*U/2,D:loin()*.8,yaw:-.15,pitch:.9});vif=1.4}sale()}
+ Object.assign(but,{x:(2009-AN)*U,y:-15,z:0,D:W<640?760:980});Object.assign(cam,but);if(!RM){Object.assign(cam,{x:(FIN-AN)*U/2,D:loin()*.8,yaw:-.15,pitch:.9});vif=1.4}complete();sale()}
 document.addEventListener('um:timeline',e=>{source=e.detail;setTimeout(construire)});
 new IntersectionObserver(l=>{visible=l.at(-1).isIntersecting;if(visible)sale();else if(voyage&&!plein())voyager(false)}).observe(stage);
 /* La page s'ouvre en haut avant de rejoindre une ancre : seule compte la position au moment de construire */

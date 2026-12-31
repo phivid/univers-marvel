@@ -29,6 +29,9 @@ describe('pages publiques', () => {
 
   test('chaque fiche a sa page, avec son titre, son résumé et son aperçu', () => {
     for (const c of json('chars.json')) assert.ok(existsSync(join(dossier, 'personnages', slug(c.n), 'index.html')), c.n);
+    /* Les biographies se chargent en dernier : aucune page ne doit être fabriquée sans la sienne */
+    const plat = t => t.replace(/<[^>]*>/g, '').replace(/&[^;]+;|[^\p{L}]/gu, ''), bios = json('bios.json');
+    assert.deepEqual(json('chars.json').filter(c => bios[c.n]?.bio?.length && !plat(contenu(`personnages/${slug(c.n)}/`)).includes(plat([bios[c.n].bio].flat()[0].replace(/&/g, '')).slice(0, 60))).map(c => c.n), []);
     const titres = new Map(), defauts = [];
     for (const c of bilan.chemins) {
       const h = contenu(c), lu = re => h.match(re)?.[1], titre = lu(/<title>([^<]+)<\/title>/), resume = lu(/<meta name="description" content="([^"]*)"/);

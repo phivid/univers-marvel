@@ -154,7 +154,8 @@ export async function fabriquer(dossier) {
     const ouvrir = async () => {
       const p = await contexte.newPage();
       await p.addInitScript(() => document.addEventListener('um:index', e => { window.__index = e.detail; }));
-      await p.addInitScript(() => document.addEventListener('um:timeline', () => { window.__textes = true; }));
+      /* Les biographies arrivent en dernier : sans elles, les pages des personnages seraient presque vides */
+      await p.addInitScript(() => document.addEventListener('um:bios', e => { window.__textes = e.detail.noms.length; }));
       await p.goto(site.url);
       await p.waitForFunction(() => window.__textes);
       return p;

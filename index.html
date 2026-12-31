@@ -35,11 +35,12 @@
 <link rel="preload" as="script" href="timeline.js">
 <link rel="preload" as="script" href="pages.js">
 <link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="install.js">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111114);--ink:light-dark(#141416,#f2f0ec);--mut:light-dark(#585862,#aaa7a2);--card:light-dark(#f3f2ef,#1c1c21);--line:light-dark(#dedbd5,#2e2e35);--red:#e62429;--redt:light-dark(#c3141a,#ff6166);--blu:light-dark(#1d5bd0,#79a6ff);--tea:light-dark(#0b8a7c,#3fd3bf);--vio:light-dark(#6a3fc9,#a98bff);--space:#0c0b10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:60px;scroll-behavior:smooth}
+html{scroll-padding-top:60px}html.doux{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em;letter-spacing:.01em}
 h2{font-size:clamp(32px,5vw,52px)}h3{font-size:24px}

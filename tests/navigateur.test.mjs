@@ -1405,6 +1405,26 @@ test('chaque adresse de section mène à sa section, par le menu comme par un li
   }));
 });
 
+test('un lien direct ne dépasse pas sa section quand les fiches arrivent pendant le défilement', async () => {
+  await Promise.all([100, 250, 400, 600].map(async retard => {
+    const contexte = await navigateur.newContext({viewport: {width: 360, height: 800}, reducedMotion: 'no-preference', serviceWorkers: 'block'});
+    await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PIXEL}));
+    const page = await contexte.newPage();
+    /* Les fiches n'arrivent qu'une fois la page chargée, donc quand le navigateur a commencé à rejoindre la section */
+    let chargee; const charge = new Promise(ok => { chargee = ok; });
+    page.on('load', () => setTimeout(chargee, retard));
+    await contexte.route('**/chars.json', async r => { await charge; await r.continue(); });
+    await page.goto(site.url + '#parcours');
+    await page.waitForFunction(() => document.querySelectorAll('#cGrid .pc').length > 0);
+    await page.waitForTimeout(1500);
+    const y = await page.evaluate(() => document.getElementById('parcours').getBoundingClientRect().top);
+    assert.ok(y > -5 && y < 130, `fiches reçues ${retard} ms après la page : section à ${Math.round(y)} px`);
+    /* Ensuite seulement, le défilement est animé */
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth');
+    await contexte.close();
+  }));
+});
+
 describe('Timeline', () => {
   test('elle se voit dès l’ouverture de la page', async () => {
     for (const [largeur, haut] of [[360, 270], [1280, 320]]) {
@@ -1437,6 +1457,42 @@ describe('Timeline', () => {
       assert.equal((await etatTl(page)).elements, undefined, ancre);
       if (ancre === '#p-thor') await page.locator('#dlg .xbtn').click(); else await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       await page.waitForFunction(() => document.querySelector('#tl').dataset.elements);
+      assert.deepEqual(erreurs, []);
+      await contexte.close();
+    }
+  });
+
+  test('elle n’attend pas les biographies, qui la complètent ensuite', async () => {
+    const plat = t => slug(t).replaceAll('-', ' '), noms = json('chars.json'), bios = json('bios.json');
+    /* Un surnom que seules les biographies donnent */
+    const c = noms.find(c => c.y > 1939 && bios[c.n]?.ali?.some(a => plat(a).length > 9 && !noms.some(x => plat(`${x.n} ${x.fr || ''} ${x.r}`).includes(plat(a))))), surnom = bios[c.n].ali.find(a => plat(a).length > 9 && !noms.some(x => plat(`${x.n} ${x.fr || ''} ${x.r}`).includes(plat(a))));
+    for (const echec of [false, true]) {
+      const contexte = await navigateur.newContext({viewport: {width: 360, height: 800}, reducedMotion: 'reduce', serviceWorkers: 'block'});
+      await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PIXEL}));
+      let livrer; const attente = new Promise(ok => { livrer = ok; });
+      await contexte.route('**/bios.json', async r => { await attente; await (echec ? r.fulfill({status: 500, body: ''}) : r.continue()); });
+      const page = await contexte.newPage(), erreurs = [];
+      page.on('pageerror', e => erreurs.push(e.message));
+      await page.goto(site.url);
+      await page.waitForFunction(() => document.getElementById('tl').dataset.elements);
+      const cherche = () => page.evaluate(q => { const i = document.getElementById('tlI'); i.value = q; i.dispatchEvent(new Event('input')); return [...document.querySelectorAll('#tlRes button')].map(b => b.dataset.h); }, surnom);
+      const adresse = '#p-' + slug(c.n);
+      assert.ok(!(await cherche()).includes(adresse), 'le surnom n’est pas encore connu');
+      /* Une fiche ouverte entre-temps le dit, puis se complète */
+      await page.evaluate(h => { location.hash = h; }, adresse);
+      await page.waitForFunction(() => document.querySelector('#dlg[open]')?.textContent.includes('Chargement des détails…'));
+      livrer();
+      await page.waitForFunction(() => !document.querySelector('#dlg[open]').textContent.includes('Chargement des détails…'));
+      assert.equal(await page.evaluate(() => document.getElementById('dlg').textContent.includes('n\'ont pas pu être chargés')), echec);
+      if (!echec) {
+        assert.ok((await page.locator('#dlg').textContent()).includes(surnom), 'la fiche s’est complétée');
+        assert.equal((await etatTl(page)).bios, 'oui');
+        assert.ok((await cherche()).includes(adresse), `« ${surnom} » se trouve dans la Timeline`);
+      }
+      /* Les autres fiches ne dépendent pas des biographies */
+      await page.evaluate(() => { location.hash = '#x-gem-esprit'; });
+      await page.waitForSelector('#xdlg[open]');
+      assert.doesNotMatch(await page.locator('#xdlg').textContent(), /Chargement des détails|pas pu être chargés/);
       assert.deepEqual(erreurs, []);
       await contexte.close();
     }
