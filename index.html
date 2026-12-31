@@ -128,7 +128,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <span class="logo" aria-hidden="true">UNIVERS MARVEL</span>
   <nav class="menu" aria-label="Sections">
    <a class="ico" href="#accueil" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></a>
-   <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#timeline">Timeline</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>
+   <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#timeline">Timeline</a><a href="#orbites">Orbites</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
  </div>
@@ -145,45 +145,18 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <main id="contenu" tabindex="-1">
 
 <style>
-#accueil{background:var(--space);color:#f4f1ec;color-scheme:dark}
-.hero{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.hero h1{font-size:clamp(46px,8vw,96px);color:#fff}
-.hero h1 span{display:block;font-size:.42em;color:#ff6166}
-.hero .lead{color:#c9c5bf}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
-.kpis b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(26px,4vw,40px);color:#fff}
-.kpis span{font-size:14px;color:#b9b5ae}
-#orrery{width:100%;max-width:660px;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation}
-#orrery text{font:600 12px "Source Sans 3",sans-serif;fill:#e9e5df;pointer-events:none}
-#orrery .nd{cursor:pointer}
-#orrery .nd:focus-visible circle{stroke:#fff;stroke-width:3}
-.vinfo{background:#1b1a21;border-radius:14px;padding:16px;min-height:150px;border-left:6px solid var(--red)}
-.vinfo h2{color:#fff;font-size:24px}
-.vinfo .small{color:#b9b5ae}
-.vinfo a{color:#ff8a8d}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:#c9c5bf;margin-top:10px;align-items:center}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.bhleg{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:0;font-size:15px;color:#d8d4ce}
-.bhleg svg{width:44px;height:44px;flex:none}
+/* L'accueil n'est qu'un titre : la Timeline doit se voir dès l'ouverture */
+#accueil{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-block:clamp(16px,2.4vw,32px) 0}
+#accueil h1{font-size:clamp(38px,5vw,60px);color:#fff;margin:0}
+#accueil h1 span{display:block;font-size:.42em;color:#ff6166}
 </style>
 <section id="accueil" class="band">
- <div class="wrap hero">
-  <div>
-   <h1><span>Encyclopédie interactive</span>L'univers Marvel</h1>
-   <p class="lead">Des comics de 1939 aux films de 2026 : les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
-   <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
-   <div class="vinfo" id="vinfo" aria-live="polite"><h2>Terre-616</h2><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
-   <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
-  </div>
-  <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
-  <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
- </div>
+ <div class="wrap"><h1><span>Encyclopédie interactive</span>L'univers Marvel</h1></div>
 </section>
 
 <style>
-#timeline{background:var(--space);color:#f4f1ec;color-scheme:dark;border-top:1px solid #2c2a33}
-#timeline h2{color:#fff}#timeline .lead{color:#c9c5bf}
+#timeline{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-top:14px}
+#timeline h2{color:#fff;font-size:clamp(24px,3vw,36px);margin:0 0 4px}#timeline .lead{color:#c9c5bf;font-size:17px;line-height:1.4;margin:0 0 12px}#timeline .lead+*+.small{color:#c9c5bf;margin:12px 0 0}
 #tlHote{height:min(84svh,780px);min-height:540px}
 .tl3{color-scheme:dark;position:relative;display:flex;flex-direction:column;height:100%;background:#07060b;color:#f4f1ec;border:1px solid #2c2a33;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.35}
 #tldlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#07060b;overflow:hidden}
@@ -233,7 +206,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <section id="timeline" class="band">
  <div class="wrap">
   <h2>La Timeline</h2>
-  <p class="lead">Toute l’encyclopédie sur une seule ligne du temps. La Terre-616 forme le tronc, et chaque univers en part l’année où il apparaît. Glissez pour vous déplacer, pincez pour plonger.</p>
+  <p class="lead">Toute l’encyclopédie sur une seule ligne du temps. Glissez pour vous déplacer, pincez pour plonger.</p>
   <div id="tlHote"><div class="tl3" id="tl" role="group" aria-label="Timeline interactive">
    <div class="tlh"><div class="tlv" role="group" aria-label="Vue"><button type="button" data-v="3d" aria-pressed="true">3D</button><button type="button" data-v="tunnel" aria-pressed="false">Tunnel</button><button type="button" data-v="2d" aria-pressed="false">2D</button></div>
     <button type="button" id="tlF" aria-expanded="false" aria-controls="tlPf" aria-label="Calques et branches" title="Calques et branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
@@ -249,7 +222,44 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
    <div class="tlp" role="group" aria-label="Déplacements"><button type="button" data-m="recule" aria-label="Reculer dans le temps" title="Reculer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-m="avance" aria-label="Avancer dans le temps" title="Avancer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button type="button" data-m="monte" aria-label="Monter" title="Monter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-m="descend" aria-label="Descendre" title="Descendre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" data-m="plonge" aria-label="Plonger en profondeur" title="Plonger en profondeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-m="eloigne" aria-label="S’éloigner" title="S’éloigner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-m="gauche" aria-label="Tourner à gauche" title="Tourner à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.5 10a8 8 0 1 1-.4 4.5"/></svg></button><button type="button" data-m="droite" aria-label="Tourner à droite" title="Tourner à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M19.5 10a8 8 0 1 0 .4 4.5"/></svg></button></div>
    <div class="tlt"><button type="button" id="tlP" aria-pressed="false" aria-label="Voyage dans le temps" title="Voyage dans le temps"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><div class="tlr"><canvas id="tlHi" aria-hidden="true"></canvas><input type="range" id="tlR" step="1" aria-label="Année"></div></div>
   </div></div>
+  <p class="small">La Terre-616 forme le tronc, et chaque univers en part l’année où il apparaît.</p>
   <dialog id="tldlg" aria-label="Timeline en plein écran"></dialog>
+ </div>
+</section>
+
+<style>
+#orbites{background:var(--space);color:#f4f1ec;color-scheme:dark;border-top:1px solid #2c2a33}
+#orbites h2{color:#fff}
+.hero{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.hero .lead{color:#c9c5bf}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
+.kpis b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(26px,4vw,40px);color:#fff}
+.kpis span{font-size:14px;color:#b9b5ae}
+#orrery{width:100%;max-width:660px;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation}
+#orrery text{font:600 12px "Source Sans 3",sans-serif;fill:#e9e5df;pointer-events:none}
+#orrery .nd{cursor:pointer}
+#orrery .nd:focus-visible circle{stroke:#fff;stroke-width:3}
+.vinfo{background:#1b1a21;border-radius:14px;padding:16px;min-height:150px;border-left:6px solid var(--red)}
+.vinfo h2{color:#fff;font-size:24px}
+.vinfo .small{color:#b9b5ae}
+.vinfo a{color:#ff8a8d}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:#c9c5bf;margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bhleg{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:0;font-size:15px;color:#d8d4ce}
+.bhleg svg{width:44px;height:44px;flex:none}
+</style>
+<section id="orbites" class="band">
+ <div class="wrap hero">
+  <div>
+   <h2>Le multivers en orbite</h2>
+   <p class="lead">Des comics de 1939 aux films de 2026 : les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
+   <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
+   <div class="vinfo" id="vinfo" aria-live="polite"><h2>Terre-616</h2><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
+   <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
+  </div>
+  <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
+  <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
  </div>
 </section>
 

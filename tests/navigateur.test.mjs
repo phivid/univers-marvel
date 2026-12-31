@@ -1357,7 +1357,47 @@ describe('hors-ligne', () => {
   });
 });
 
+/* Des liens déjà partagés et des moteurs de recherche visent ces adresses : déplacer une section ne doit pas les casser */
+test('chaque adresse de section mène à sa section, par le menu comme par un lien direct', async () => {
+  const SECTIONS = ['accueil', 'timeline', 'orbites', 'histoire', 'cosmologie', 'multivers', 'mondes', 'gemmes', 'especes', 'equipes', 'personnages', 'chiffres', 'sagas',
+    'ca-chauffe', 'mcu', 'series', 'series-animees', 'sony-fox', 'parcours', 'glossaire', 'trous-noirs', 'sources'];
+  const place = (page, id) => page.waitForFunction(id => {
+    const y = document.getElementById(id).getBoundingClientRect().top, fin = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    return y > -5 && (y < 130 || fin);
+  }, id, {timeout: 8000}).catch(() => assert.fail(`#${id} : la section n’est pas à l’écran`));
+  for (const largeur of [360, 1280]) {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > section')].map(s => s.id)), SECTIONS);
+    for (const id of SECTIONS.slice(1).reverse()) {
+      await page.getByRole('button', {name: 'Menu'}).click();
+      await page.locator(`#navDrop a[href="#${id}"]`).click();
+      await place(page, id);
+    }
+    await page.getByRole('link', {name: 'Accueil'}).click();
+    await place(page, 'accueil');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
+  await Promise.all(['timeline', 'orbites', 'multivers', 'personnages', 'mcu', 'parcours'].map(async id => {
+    const {contexte, page} = await ouvrir({largeur: 360, url: site.url + '#' + id});
+    await place(page, id);
+    await contexte.close();
+  }));
+});
+
 describe('Timeline', () => {
+  test('elle se voit dès l’ouverture de la page', async () => {
+    for (const [largeur, haut] of [[360, 270], [1280, 320]]) {
+      const {contexte, page, erreurs} = await ouvrir({largeur});
+      const y = await page.evaluate(() => document.querySelector('#tl').getBoundingClientRect().top + scrollY);
+      assert.ok(y <= haut, `le cadre commence à ${y} px en ${largeur} px`);
+      /* Sans défiler ni toucher à rien */
+      await page.waitForFunction(() => document.querySelector('#tlMsg').hidden);
+      assert.deepEqual(erreurs, []);
+      await contexte.close();
+    }
+  });
+
   const etatTl = page => page.evaluate(() => ({...document.getElementById('tl').dataset}));
   /* La scène est posée quand plus rien ne bouge, portraits demandés compris */
   const posee = page => page.evaluate(() => new Promise((ok, non) => {
@@ -1368,6 +1408,19 @@ describe('Timeline', () => {
   }));
   const aller = async page => { await page.evaluate(() => document.getElementById('timeline').scrollIntoView({behavior: 'instant'})); await page.waitForFunction(() => document.getElementById('tl').dataset.elements); await posee(page); };
   const images = page => page.evaluate(async () => { let n = 0; const vrai = window.requestAnimationFrame; window.requestAnimationFrame = f => { if (/active\(\)/.test(f)) n++; return vrai.call(window, f); }; await new Promise(r => setTimeout(r, 500)); window.requestAnimationFrame = vrai; return n; });
+
+  test('elle n’est pas calculée derrière une fiche ni loin de l’écran', async () => {
+    for (const ancre of ['#p-thor', '#sources']) {
+      const {contexte, page, erreurs} = await ouvrir({largeur: 360, url: site.url + ancre});
+      await page.waitForFunction(() => window.__timeline);
+      await page.waitForTimeout(300);
+      assert.equal((await etatTl(page)).elements, undefined, ancre);
+      if (ancre === '#p-thor') await page.locator('#dlg .xbtn').click(); else await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+      await page.waitForFunction(() => document.querySelector('#tl').dataset.elements);
+      assert.deepEqual(erreurs, []);
+      await contexte.close();
+    }
+  });
 
   test('toutes les fiches y sont, à leur date et sur une branche déjà née', async () => {
     const {contexte, page, erreurs} = await ouvrir();
@@ -1395,7 +1448,6 @@ describe('Timeline', () => {
 
   test('en 360 px : vues, déplacements, plein écran, fiche par-dessus et retour', async () => {
     const {contexte, page, erreurs} = await ouvrir({largeur: 360});
-    assert.equal((await etatTl(page)).elements, undefined, 'construite avant d’approcher de l’écran');
     await aller(page);
     /* Rien ne tourne quand rien ne bouge */
     assert.equal(await images(page), 0);

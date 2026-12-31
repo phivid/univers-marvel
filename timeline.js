@@ -183,14 +183,16 @@ const plein=()=>dlgT.open,active=()=>pret&&W>0&&(plein()?document.querySelectorA
 function sale(){if(!raf&&active()){raf=requestAnimationFrame(boucle);if(!stage.dataset.bouge)stage.dataset.bouge='oui'}}
 const borne=()=>{but.x=Math.max(-150,Math.min((FIN-AN+1)*U+150,but.x));const [a,b]=but.m?Y2:[-R3,R3];but.y=Math.max(a,Math.min(b,but.y));but.z=but.m?0:Math.max(-R3,Math.min(R3,but.z));but.D=Math.max(MIN,Math.min(loin(),but.D));but.pitch=Math.max(-1.45,Math.min(1.45,but.pitch))};
 const loin=()=>(FIN-AN)*U*F/W*1.5;
+/* Écart restant à l'écran, en pixels, à l'image précédente : plus il est petit, plus la caméra finit vite, car ces images ne montrent presque rien */
+let ecart=1e4;
 function boucle(t){raf=0;if(!active()){delete stage.dataset.bouge;return}const dt=Math.min(.05,(t-av)/1000||.016);av=t;
  if(tenu)bouge(tenu,dt);
  if(elan){but.x+=elan[0]*dt;but.y+=elan[1]*dt;but.z+=elan[2]*dt;const k=Math.exp(-dt*3.2);elan=elan.map(v=>v*k);if(Math.hypot(...elan)<cam.D*.02)elan=null}
  if(voyage&&!RM){but.x+=U*1.4*dt;if(but.x>=(FIN-AN+.9)*U)voyager(false)}
- borne();let reste=0;const k=RM?1:1-Math.exp(-dt*vif);
+ borne();let reste=0;const k=RM?1:1-Math.exp(-dt*(vif+60/(ecart+12)));
  for(const c of ['x','y','z','yaw','pitch','m']){const d=but[c]-cam[c];cam[c]+=d*k;reste=Math.max(reste,Math.abs(d)*(c==='yaw'||c==='pitch'||c==='m'?400:F/cam.D))}
  const ld=Math.log(but.D/cam.D);cam.D*=Math.exp(ld*k);reste=Math.max(reste,Math.abs(ld)*300);
- const repos=reste<.4&&!tenu&&!elan&&!voyage;if(repos)Object.assign(cam,but);
+ ecart=reste;const repos=reste<.4&&!tenu&&!elan&&!voyage;if(repos)Object.assign(cam,but);
  if(reste>3)posee=t;const calme=t-posee>140||voyage;
  dessine(calme);tete();if(calme)charger();
  if(!repos||!calme)sale();else{delete stage.dataset.bouge;stage.dataset.echelle=(F/cam.D).toFixed(2);stage.dataset.portraits=[...vign.values()].filter(v=>v.c).length}}
@@ -312,21 +314,24 @@ dlgT.addEventListener('cancel',e=>{if(fermer())e.preventDefault()});
 dlgT.addEventListener('close',()=>{hote.append(stage);hote.style.height='';bE.setAttribute('aria-label','Plein écran');bE.title='Plein écran';bE.innerHTML=iconePlein;tenu=null;bE.focus({preventScroll:true});sale()});
 document.addEventListener('um:page',()=>{if(plein())dlgT.close()});
 /* Une fiche ouverte par-dessus se referme : le dessin reprend. « close » ne remonte pas, il s'écoute en capture */
-document.addEventListener('close',()=>setTimeout(sale),true);
+document.addEventListener('close',()=>setTimeout(()=>{construire();sale()}),true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voyage)voyager(false)});
 
 /* ---------- Départ : les données ne sont calculées qu'à l'approche de la section ---------- */
-let source=null,proche=false;
-function construire(){if(pret||!source||!proche)return;placer(source());B.sort((a,b)=>(b.id==='616')-(a.id==='616'));B[0].R0=B[0].R;pret=true;$('#tlMsg').hidden=true;
+let source=null;
+const proche=()=>{const r=sect.getBoundingClientRect();return r.top<innerHeight+300&&r.bottom>-300};
+/* Un lien partagé ouvre une fiche : la Timeline attend qu'elle se ferme pour se construire */
+function construire(){if(pret||!source||!proche()||document.querySelector('dialog[open]'))return;placer(source());B.sort((a,b)=>(b.id==='616')-(a.id==='616'));B[0].R0=B[0].R;pret=true;$('#tlMsg').hidden=true;
  reg.min=AN;reg.max=FIN;const r=$('.tlr');for(let a=1940;a<=FIN;a+=W<420?20:10){const i=document.createElement('i');i.textContent=a;i.style.left=`calc(7px + (100% - 14px)*${(a-AN)/(FIN-AN)})`;r.append(i)}
  const G={t:'Comics',c:'Comics',mcu:'Films et séries',f:'Films et séries',a:'Animation',e:'Hors des univers'};
  $('#tlBr').innerHTML='<option value="">Choisir une branche…</option>'+[...new Set(Object.values(G))].map(g=>`<optgroup label="${g}">${B.filter(b=>G[b.fam]===g).sort((a,b)=>(b.id==='616')-(a.id==='616')||a.n.localeCompare(b.n,'fr')).map(b=>`<option value="${esc(b.id)}">${esc(nomB(b))} · ${b.l.length}</option>`).join('')}</optgroup>`).join('');
  calques();stage.dataset.vue=vue;stage.dataset.elements=O.length;stage.dataset.retours=I.length-O.length;stage.dataset.branches=B.length;taille();
  /* Entrée : toute l'histoire d'un coup, puis un plongeon vers les débuts du MCU */
- Object.assign(but,{x:(2009-AN)*U,y:-15,z:0,D:W<640?760:980});Object.assign(cam,but);if(!RM){Object.assign(cam,{x:(FIN-AN)*U/2,D:loin()*.8,yaw:-.15,pitch:.9});vif=1.15}sale()}
-document.addEventListener('um:timeline',e=>{source=e.detail;construire()});
+ Object.assign(but,{x:(2009-AN)*U,y:-15,z:0,D:W<640?760:980});Object.assign(cam,but);if(!RM){Object.assign(cam,{x:(FIN-AN)*U/2,D:loin()*.8,yaw:-.15,pitch:.9});vif=1.4}sale()}
+document.addEventListener('um:timeline',e=>{source=e.detail;setTimeout(construire)});
 new IntersectionObserver(l=>{visible=l.at(-1).isIntersecting;if(visible)sale();else if(voyage&&!plein())voyager(false)}).observe(stage);
-new IntersectionObserver((l,o)=>{if(l.some(e=>e.isIntersecting)){o.disconnect();proche=true;setTimeout(construire)}},{rootMargin:'300px'}).observe(sect);
+/* La page s'ouvre en haut avant de rejoindre une ancre : seule compte la position au moment de construire */
+new IntersectionObserver((l,o)=>{if(pret)return o.disconnect();if(l.at(-1).isIntersecting)setTimeout(construire)},{rootMargin:'300px'}).observe(sect);
 new ResizeObserver(taille).observe(cv);
 document.fonts?.ready.then(()=>{if(pret)sale()});
 }

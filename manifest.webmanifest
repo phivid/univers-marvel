@@ -20,7 +20,7 @@
     { "name": "Films et séries du MCU", "url": "./#mcu", "icons": [{ "src": "icons/raccourci-mcu.png", "sizes": "96x96", "type": "image/png" }] }
   ],
   "screenshots": [
-    { "src": "captures/mobile-accueil.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "Le multivers, en page d’accueil" },
+    { "src": "captures/mobile-accueil.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "La Timeline, en page d’accueil" },
     { "src": "captures/mobile-film.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "La fiche d’un film" },
     { "src": "captures/mobile-mcu.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "La frise du MCU" },
     { "src": "captures/large-accueil.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "La page d’accueil sur grand écran" }
