@@ -378,6 +378,15 @@ test('« Ça chauffe » : camps, combats et références de chaque affrontement'
   assert.deepEqual(defauts, []);
 });
 
+test('relations : aucune fiche ne cite son propre personnage', () => {
+  // la fiche de Joseph Manfredi racontait l'histoire de son père et le citait, lui, comme fils
+  const defauts = [];
+  for (const [nom, b] of Object.entries(JSON.parse(lire('bios.json')))) {
+    for (const k of ['fam', 'all', 'enn']) for (const l of b[k] || []) if (!persos.some(c => c.n === l) && l.replace(/ \([^()]*\)$/, '') === nom) defauts.push(`${nom} (${k}) : ${l}`);
+  }
+  assert.deepEqual(defauts, []);
+});
+
 test('le journal des vérifications reste hors des consignes', () => {
   assert.doesNotMatch(lire('AGENTS.md'), /^- (Vérifié|Relecture)[^\n]*\b20\d\d\b/m, 'une vérification s’ajoute à VERIFICATIONS.md');
   assert.match(lire('AGENTS.md'), /VERIFICATIONS\.md/);
