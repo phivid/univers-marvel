@@ -966,7 +966,8 @@ for (const largeur of [360, 1280]) {
       await page.waitForSelector('#dgdlg[open] .dg');
       assert.ok(await page.evaluate(() => { const r = document.querySelector('#dgdlg .dg').getBoundingClientRect(); return r.width >= innerWidth - 2 && r.height >= innerHeight - 2 && r.bottom <= innerHeight + 1; }), `${dit} : plein écran`);
       await page.keyboard.press('Escape');
-      await page.waitForSelector('#dgdlg:not([open])', {state: 'attached'});
+      /* Le diagramme reprend sa place à l'événement « close », un instant après la fermeture */
+      await page.waitForSelector('#dgdlg:not([open], :has(.dg))', {state: 'attached'});
       assert.equal(await d.count(), 1, dit);
       assert.equal(await page.evaluate(() => document.activeElement.className), 'dge', dit);
       assert.equal(await page.evaluate(() => location.hash), '#' + fiche, dit);
@@ -1230,7 +1231,7 @@ test('diagrammes de la page : chaque élément mène à son détail, les recherc
   await page.waitForTimeout(300);
   await toucher('#dgdlg .portail');
   await page.waitForSelector('#ddlg[open]');
-  assert.equal(await page.locator('#dgdlg[open]').count(), 0);
+  await page.waitForSelector('#dgdlg:not([open], :has(.dg))', {state: 'attached'});
   assert.equal(await page.locator('#dmSvg .dg').count(), 1, 'le diagramme a repris sa place');
   await fermer();
 
