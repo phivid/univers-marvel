@@ -332,6 +332,7 @@ test('noms : original entre parenthèses partout, sauf dans les diagrammes', asy
   assert.equal(await fiche('p-thor'), 'Thor');
   /* Deux fiches fusionnées : l'ancienne adresse reste bonne */
   assert.equal(await fiche('p-grim-reaper'), 'Le Faucheur (Grim Reaper)');
+  assert.equal(await fiche('p-joe-mcgillicuddy'), 'Ezekiel Stane');
   assert.equal(await fiche('x-earth-latverie'), 'Latvérie (Latveria)');
   assert.equal(await fiche('x-lieu-chambre-rouge'), 'Chambre rouge (Red Room)');
   await fiche('x-team-AV');
