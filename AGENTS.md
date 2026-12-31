@@ -177,6 +177,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - L'image d'aperçu est une composition du site, sans image de Marvel.
 - Seuls les fichiers de `PUBLIES` (`tests/pages.mjs`) sont en ligne ; les tests, ces consignes et le journal ne le sont plus. Tout nouveau fichier de l'application s'y ajoute.
 - La publication attend la réussite des tests. GitHub Pages doit rester réglé sur « GitHub Actions ».
+- `googlef3a3e75edd920688.html` prouve à Google que le site est à l'utilisateur (Search Console) : ne pas le modifier ni le supprimer, la vérification serait perdue.
 - Pas de `robots.txt` : il ne compte qu'à la racine de `phivid.github.io`, un autre dépôt. `sitemap.xml` se déclare donc dans la Search Console de Google et dans Bing Webmaster Tools.
 
 ## Accessibilité

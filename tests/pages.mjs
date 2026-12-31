@@ -11,7 +11,9 @@ import {RACINE, json, lire, servir} from './outils.mjs';
 export const ADRESSE = 'https://phivid.github.io/univers-marvel/';
 /* Seul ce qui sert à l'application est publié : ni les tests, ni les consignes, ni le journal */
 const PUBLIES = ['index.html', 'app.js', 'fiches.css', 'install.js', 'nav.js', 'ouvrir.js', 'pages.js', 'recherche.js', 'sw.js', 'timeline.js',
-  'bios.json', 'chars.json', 'fiches.json', 'land.json', 'manifest.webmanifest', 'captures', 'fonts', 'icons', 'vendor'];
+  'bios.json', 'chars.json', 'fiches.json', 'land.json', 'manifest.webmanifest', 'captures', 'fonts', 'icons', 'vendor',
+  /* Preuve de propriété demandée par la Search Console de Google : à garder telle quelle */
+  'googlef3a3e75edd920688.html'];
 /* Nom de chaque section, et ce que le titre d'une page ajoute à son nom */
 const NOMS = {personnages: ['Personnages', 'biographie, pouvoirs et films'], 'films-et-series': ['Films et séries', 'synopsis, personnages et chronologie'],
   equipes: ['Équipes', 'équipe Marvel'], royaumes: ['Royaumes', 'royaume Marvel'], espace: ['Planètes et lieux de l’espace', 'lieu de l’espace Marvel'],

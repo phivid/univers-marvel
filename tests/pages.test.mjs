@@ -59,6 +59,7 @@ describe('pages publiques', () => {
     for (const f of ['AGENTS.md', 'CLAUDE.md', 'VERIFICATIONS.md', 'README.md', 'tests', '.github', '.git']) assert.ok(!existsSync(join(dossier, f)), f);
     const liste = [...lire('sw.js').match(/const FILES=\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
     assert.deepEqual(liste.filter(f => !existsSync(join(dossier, f))), [], 'fichiers de l’application non publiés');
+    assert.equal(readFileSync(join(dossier, 'googlef3a3e75edd920688.html'), 'utf8').trim(), 'google-site-verification: googlef3a3e75edd920688.html');
     /* Le résumé d'un film ne révèle rien : c'est son synopsis */
     assert.match(contenu('films-et-series/iron-man/'), /<meta name="description" content="Capturé en Afghanistan/);
   });
