@@ -1,10 +1,15 @@
-name: Tests
+name: Tests et publication
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+# Un envoi plus récent remplace le précédent : une ancienne version ne peut pas être publiée après une nouvelle
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     runs-on: ubuntu-24.04
@@ -24,3 +29,41 @@ jobs:
         working-directory: tests
       - run: npm test
         working-directory: tests
+
+  # L'application et une page par fiche : seuls ces fichiers sont publiés
+  site:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        working-directory: tests
+      - run: npx playwright-core install --with-deps chromium
+        working-directory: tests
+      - run: node pages.mjs "$RUNNER_TEMP/site"
+        working-directory: tests
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  # Rien n'est mis en ligne si un test échoue. Seul ce travail a le droit de publier
+  publication:
+    needs: [tests, site]
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

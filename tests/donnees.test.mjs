@@ -234,7 +234,8 @@ test('la politique de sécurité reste stricte', () => {
 
 test('aucun script en ligne, gestionnaire en attribut ni ressource tierce', () => {
   for (const balise of html.match(/<script\b[^>]*>/g) || []) assert.match(balise, /\ssrc="(?!https?:|\/\/)[^"]+"/, balise);
-  for (const balise of html.match(/<link\b[^>]*>/g) || []) assert.doesNotMatch(balise, /href="(https?:|\/\/)/, balise);
+  /* L'adresse canonique n'est pas chargée : c'est la seule adresse complète admise */
+  for (const balise of (html.match(/<link\b[^>]*>/g) || []).filter(b => b !== '<link rel="canonical" href="https://phivid.github.io/univers-marvel/">')) assert.doesNotMatch(balise, /href="(https?:|\/\/)/, balise);
   assert.doesNotMatch(html, /<[a-z][^<>]*\son[a-z]+\s*=/i);
   for (const f of scripts) assert.doesNotMatch(lire(f), /\son(click|load|error|input|change|submit|key\w+|mouse\w+|focus|blur)=\\?["']/, f);
 });

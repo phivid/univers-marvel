@@ -4,6 +4,7 @@ document.addEventListener('load',e=>{if(e.target.matches?.('img[data-pt]'))e.tar
 document.addEventListener('error',e=>{if(e.target.matches?.('img[data-pt]'))e.target.remove()},true);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TITRE=document.title;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BHN=[];
 const bh=n=>{BHN.push(n);return `<button class="bhb" data-note="${esc(n)}" aria-label="Trou noir : ${esc(n)}"><svg aria-hidden="true"><use href="#bh"/></svg></button>`};
@@ -67,12 +68,13 @@ async function dessineCarte(k){const {w,h}=CARTE,cv=document.createElement('canv
  return new Promise((ok,non)=>cv.toBlob(b=>b?ok(b):non(new Error('carte')),'image/jpeg',.88))}
 let carte={};
 document.addEventListener('click',async e=>{const b=e.target.closest('.partage button');if(!b||b.disabled)return;
- const url=location.origin+location.pathname+location.hash,etat=b.nextElementSibling,d=b.closest('dialog');
+ /* L'adresse de la page de la fiche, que les messageries savent lire ; « #app » y ramène le lecteur dans l'application */
+ const h=location.hash,pg=self.umPage?.(h),url=new URL(pg?pg+'#app':location.pathname+h,location.origin+location.pathname).href,etat=b.nextElementSibling,d=b.closest('dialog');
  if(navigator.share)try{const k=contenuCarte(d),envoi={title:document.title,text:`${document.title}\n👉 Ouvrir la fiche : ${url}`};
   if(navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]}))try{
-   if(carte.url!==url){b.disabled=true;etat.textContent='Préparation de la carte…';carte={url,f:new File([await dessineCarte(k)],location.hash.slice(3)+'.jpg',{type:'image/jpeg'})}}
+   if(carte.url!==url){b.disabled=true;etat.textContent='Préparation de la carte…';carte={url,f:new File([await dessineCarte(k)],h.slice(3)+'.jpg',{type:'image/jpeg'})}}
    envoi.files=[carte.f]}catch{}finally{b.disabled=false;etat.textContent=''}
-  if(!d.open||location.href.split('#')[1]!==url.split('#')[1])return;
+  if(!d.open||location.hash!==h)return;
   await navigator.share(envoi);return}
  catch(x){if(x.name==='AbortError')return;
   /* Le navigateur n'accepte le partage que peu après un toucher : la carte est gardée pour le suivant */
@@ -3043,7 +3045,7 @@ function route(e){const h=location.hash.slice(1),wasReturning=returning;returnin
   if(h.startsWith('u-')){selectVerse(h.slice(2),true);const t=$('#vSel');t.tabIndex=-1;t.focus({preventScroll:true})}
   else if(h.startsWith('g-')){const t=document.getElementById(h);if(t){montrer(t);t.focus()}}}}
 addEventListener('hashchange',route);
-[dlg,fdlg,xdlg,rdlg,$('#ddlg'),$('#sdlg')].forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]'))document.title='Univers Marvel'}));
+[dlg,fdlg,xdlg,rdlg,$('#ddlg'),$('#sdlg')].forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]'))document.title=TITRE}));
 
 /* ---------- ÉQUIPES + GRAPHE ---------- */
 let selTeam=()=>{};

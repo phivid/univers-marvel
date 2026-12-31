@@ -255,7 +255,7 @@ describe('recherche globale', () => {
     await page.keyboard.press('Escape');
     await page.waitForSelector('#dlg', {state: 'hidden'});
     assert.equal(await page.evaluate(() => document.activeElement.id), 'rechBtn');
-    await page.waitForFunction(() => document.title === 'Univers Marvel');
+    await page.waitForFunction(() => document.title.startsWith('Univers Marvel : '));
     assert.deepEqual(erreurs, []);
     await contexte.close();
   });
@@ -806,9 +806,9 @@ test('une fiche se partage : feuille du téléphone, sinon lien copié', async (
   await page.evaluate(() => { navigator.share = undefined; });
   await bouton.click();
   await page.waitForFunction(() => document.querySelector('#dlg .partage span').textContent === 'Lien copié.');
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), site.url + '#p-iron-man');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), site.url + 'personnages/iron-man/#app');
   /* Un appareil qui n'envoie pas de fichier reçoit le nom de la fiche et son lien */
-  const texte = `Iron Man — Univers Marvel\n👉 Ouvrir la fiche : ${site.url}#f-iron-man`;
+  const texte = `Iron Man — Univers Marvel\n👉 Ouvrir la fiche : ${site.url}films-et-series/iron-man/#app`;
   await page.evaluate(() => { navigator.canShare = undefined; navigator.share = async d => { window.__partage = d; }; location.hash = 'f-iron-man'; });
   await page.locator('#fdlg[open] .partage button').click();
   assert.deepEqual(await page.evaluate(() => window.__partage), {title: 'Iron Man — Univers Marvel', text: texte});

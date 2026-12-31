@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.marvel.com https://upload.wikimedia.org https://static.wikia.nocookie.net; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Univers Marvel</title>
+<title>Univers Marvel : l’encyclopédie en français, personnages, films et séries</title>
 <meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore une Timeline en 3D qui réunit toutes les fiches, le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 961 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les films d’animation, les séries (séries, courts métrages animés depuis 1966 et motion comics compris) et les téléfilms depuis 1944. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <!-- Aperçu du lien dans les messageries : elles ne lisent que cette page, jamais la fiche visée après le # -->
 <meta name="description" content="Personnages, films, séries et sagas : l’encyclopédie non officielle de l’univers Marvel, en français.">
@@ -20,6 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Univers Marvel, l’encyclopédie non officielle en français">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://phivid.github.io/univers-marvel/">
+<meta property="og:url" content="https://phivid.github.io/univers-marvel/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e62429">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -828,7 +830,8 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <h2>Sources et références</h2>
   <p>Les sources officielles sont marquées « officiel ». Les bases encyclopédiques collaboratives sont utiles mais non officielles. Les numéros de première apparition ont été recoupés en décembre 2026 avec Wikipédia et la Marvel Database ; l'année est celle de la date de couverture.</p>
   <ul id="srcList"></ul>
-  <p class="small" style="color:#b9b5ae">Marvel, ses personnages et ses titres sont des marques de Marvel Characters, Inc. et de The Walt Disney Company. Cette page est une présentation documentaire non officielle, sans visuels officiels : les emblèmes et illustrations sont originaux. Contenu adapté aux 12 ans et plus ; certaines œuvres citées sont classées pour un public plus âgé (indiqué « public averti »).</p>
+  <p><a href="plan/">Toutes les fiches, en pages simples</a></p>
+  <p class="small" style="color:#b9b5ae">Marvel, ses personnages et ses titres sont des marques de Marvel Characters, Inc. et de The Walt Disney Company. Cette page est une présentation documentaire non officielle. Les emblèmes et les illustrations sont originaux ; les portraits, © Marvel et les studios concernés, sont affichés depuis Marvel.com, Wikipédia ou la Marvel Database. Contenu adapté aux 12 ans et plus ; certaines œuvres citées sont classées pour un public plus âgé (indiqué « public averti »).</p>
  </div>
 </section>
 
@@ -837,6 +840,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 <script src="vendor/d3.min.js"></script>
 <script src="recherche.js"></script>
 <script src="timeline.js"></script>
+<script src="pages.js"></script>
 <script src="app.js"></script>
 <style>
 .inst{position:fixed;z-index:30;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;background:#0c0b10;color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both}
