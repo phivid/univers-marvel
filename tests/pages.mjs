@@ -10,7 +10,7 @@ import {RACINE, json, lire, servir} from './outils.mjs';
 
 export const ADRESSE = 'https://phivid.github.io/univers-marvel/';
 /* Seul ce qui sert à l'application est publié : ni les tests, ni les consignes, ni le journal */
-const PUBLIES = ['index.html', 'app.js', 'fiches.css', 'install.js', 'nav.js', 'ouvrir.js', 'pages.js', 'recherche.js', 'sw.js', 'timeline.js',
+const PUBLIES = ['index.html', 'app.js', 'diagrammes.js', 'fiches.css', 'install.js', 'nav.js', 'ouvrir.js', 'pages.js', 'recherche.js', 'sw.js', 'timeline.js',
   'bios.json', 'chars.json', 'fiches.json', 'land.json', 'manifest.webmanifest', 'captures', 'fonts', 'icons', 'vendor',
   /* Preuve de propriété demandée par la Search Console de Google : à garder telle quelle */
   'googlef3a3e75edd920688.html'];
@@ -124,8 +124,10 @@ async function extraire({fiches, toutes, combats, francais}) {
       }
       cfz.replaceWith(u);
     }
-    m.querySelectorAll('button,.fleg,.fstrip,#fpInfo,svg.fgraph,svg.fmap').forEach(e => e.remove());
-    m.querySelectorAll('p.small').forEach(e => { if (/^(Touchez un|La flèche va|Ordre de l'histoire|Images ©)/.test(propre(e.textContent))) e.remove(); });
+    /* Un graphique à barres garde ses lignes ; les autres diagrammes ont leur équivalent en texte */
+    m.querySelectorAll('.dgb').forEach(e => e.closest('.dg').replaceWith(...e.childNodes));
+    m.querySelectorAll('button,.fleg,.fstrip,.dg').forEach(e => e.remove());
+    m.querySelectorAll('p.small').forEach(e => { if (/^(Touchez un|La flèche va|De sa création|\d+ personnages sur|Ordre de l'histoire|Images ©)/.test(propre(e.textContent))) e.remove(); });
     m.querySelectorAll('details').forEach(e => { e.querySelector('summary')?.remove(); e.replaceWith(...e.childNodes); });
     m.querySelectorAll('table').forEach(e => { const w = document.createElement('div'); w.className = 'tw'; w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tableau'); e.replaceWith(w); w.append(e); });
     m.querySelectorAll('.scroll,.row,.xchips').forEach(e => { if (!propre(e.textContent) && !e.querySelector('img')) e.remove(); });

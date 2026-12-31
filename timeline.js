@@ -113,10 +113,7 @@ function peindre(i,l){const c=toile(144),g=c.getContext('2d');g.save();forme(g,i
  g.restore();if(l.length>1){g.fillStyle=i.col;g.fillRect(70,12,4,120)}forme(g,i.f,72,72,60);g.strokeStyle=i.col;g.lineWidth=7;g.stroke();return c}
 
 /* ---------- Dessin ---------- */
-const ciel=[...Array(170)].map((_,k)=>{const s=n=>{const v=Math.sin(k*n)*43758.5;return v-Math.floor(v)};return[s(12.9)*6.283,(s(78.2)-.5)*2.6,s(37.7)*1.5+.4,s(3.3)*.6+.2]});
-function fond(){x.fillStyle='#07060b';x.fillRect(0,0,W,H);const M=Math.max(W,H);
- for(const [a,b,c,r] of [[.2,.25,'#4a1a5c',.75],[.85,.7,'#12305e',.8],[.6,.1,'#5c1520',.55]]){const px=W*a-cam.yaw*W*.12,py=H*b-cam.pitch*H*.2,g=x.createRadialGradient(px,py,0,px,py,M*r);g.addColorStop(0,c+'59');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,W,H)}
- x.fillStyle='#fff';for(const [a,b,r,o] of ciel){let u=(a-cam.yaw-cam.x*.00012)%6.283;if(u<0)u+=6.283;x.globalAlpha=o;x.fillRect((u/6.283*1.6-.3)*W,(b/2.6+.5)*H*1.4-H*.2-cam.pitch*H*.35,r,r)}x.globalAlpha=1}
+const fond=()=>UM3D.fond(x,W,H,cam.yaw,cam.pitch,cam.x*.00012);
 const texte=(t,px,py,al,col='#f4f1ec')=>{x.globalAlpha=al;x.lineWidth=4;x.strokeStyle='#07060bdd';x.strokeText(t,px,py);x.fillStyle=col;x.fillText(t,px,py);x.globalAlpha=1};
 const libre=(l,a,b,c,d)=>{if(l.some(r=>a<r[2]&&c>r[0]&&b<r[3]&&d>r[1]))return false;l.push([a,b,c,d]);return true};
 

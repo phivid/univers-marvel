@@ -32,6 +32,7 @@
 <!-- Chrome n'anticipe aucun chargement quand la politique de sécurité est dans une balise : sans ces lignes, les fichiers arrivent l'un après l'autre -->
 <link rel="preload" as="script" href="vendor/d3.min.js">
 <link rel="preload" as="script" href="recherche.js">
+<link rel="preload" as="script" href="diagrammes.js">
 <link rel="preload" as="script" href="timeline.js">
 <link rel="preload" as="script" href="pages.js">
 <link rel="preload" as="script" href="app.js">
@@ -75,7 +76,7 @@ button{cursor:pointer}
  .p6:not(.ouvert)>:nth-child(n+7),.p8:not(.ouvert)>:nth-child(n+9),.p12:not(.ouvert)>:nth-child(n+13){display:none}
  .deplier:not([hidden]){display:block;margin:12px auto 0}
 }
-.hs{overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -243,10 +244,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
 .kpis b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(26px,4vw,40px);color:#fff}
 .kpis span{font-size:14px;color:#b9b5ae}
-#orrery{width:100%;max-width:660px;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation}
-#orrery text{font:600 12px "Source Sans 3",sans-serif;fill:#e9e5df;pointer-events:none}
-#orrery .nd{cursor:pointer}
-#orrery .nd:focus-visible circle{stroke:#fff;stroke-width:3}
 .vinfo{background:#1b1a21;border-radius:14px;padding:16px;min-height:150px;border-left:6px solid var(--red)}
 .vinfo h2{color:#fff;font-size:24px}
 .vinfo .small{color:#b9b5ae}
@@ -265,32 +262,14 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
    <div class="vinfo" id="vinfo" aria-live="polite"><h2>Terre-616</h2><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
    <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
   </div>
-  <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
+  <div id="orrery"></div>
   <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
  </div>
 </section>
 
 <style>
-#histoire .tl{position:relative;margin-top:20px;min-height:400px;min-width:1100px}
-.fr{position:relative;height:140px}
-.fr .axis{position:absolute;left:0;right:0;top:66px;height:3px;background:var(--line);border-radius:2px}
-.fr .tick{position:absolute;top:104px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
-.fr .tick::before{content:"";position:absolute;left:50%;top:-34px;height:8px;border-left:1px solid var(--mut)}
-.fr .pt{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;padding:0;border:2px solid var(--bg);border-radius:50%;background:var(--c,var(--red));cursor:pointer;z-index:1;transition:transform .15s;animation:pop .5s both}
-.fr .pt::before{content:"";position:absolute;left:50%;width:2px;margin-left:-1px;background:var(--c,var(--red));opacity:.55;z-index:-1}
-.fr .pt.up::before{top:100%;height:14px}
-.fr .pt.dn::before{bottom:100%;height:14px}
-.fr .pt::after{content:"";position:absolute;inset:-9px}
-.fr .pt:hover,.fr .pt:focus-visible,.fr .pt.on{transform:scale(1.5);z-index:3;outline:2px solid var(--ink);outline-offset:1px}
-.fpop{position:absolute;top:160px;width:min(340px,100%);box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c,var(--red));border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
-.fpop[hidden]{display:none}
-.fpop::before{content:"";position:absolute;top:-14px;left:var(--cx,50%);margin-left:-8px;border:8px solid transparent;border-bottom-color:var(--c,var(--red));border-top:0}
-.fpop .y{font-family:Anton,sans-serif;font-size:28px;color:var(--redt);line-height:1}
-.fpop h3{font-size:20px;margin:4px 0}
-.fpop p{margin:0}
-.fhint{position:absolute;top:170px;left:0;right:0;text-align:center}
 .era{font-size:13px;font-weight:700;color:var(--mut)}
-@media(max-width:1180px){.hs .fhint{right:auto;width:min(1100px,calc(100vw - 2*max(5vw,16px)));text-align:left}}
+.evt .y{font-family:Anton,sans-serif;font-size:28px;color:var(--redt);line-height:1}.evt h3{font-size:20px;margin:4px 0}.evt p{margin:0}
 </style>
 <section id="histoire" class="band">
  <div class="wrap">
@@ -299,7 +278,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <div class="row" id="eraBtns"></div>
    <div class="row" id="eraCards" style="margin-top:8px"></div>
   <div class="row" style="margin-top:8px"><button class="chip" id="histPlay">▶ Lecture animée</button></div>
-  <div class="scroll hs"><div class="tl" id="histList"></div></div>
+  <div id="histList"></div>
  </div>
 </section>
 
@@ -307,20 +286,16 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 #cosmologie{background:var(--card)}
 .cos{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cos{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-.pyr{display:flex;flex-direction:column;align-items:center;gap:6px}
-.pyr button{border:0;border-radius:8px;padding:12px 10px;min-height:48px;font-weight:700;text-align:center;animation:pop .6s both;transition:transform .2s}
-.pyr button:hover,.pyr button[aria-pressed=true]{transform:scale(1.03);outline:3px solid var(--ink);outline-offset:1px}
 .cosd{background:var(--bg);border-radius:14px;padding:18px;align-self:start}
 .cosl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none;max-height:340px;overflow-y:auto}
 .cosl a{display:block;padding:8px 12px;min-height:20px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .cosl a:hover,.cosl a:focus-visible{border-color:var(--cc,var(--red));outline:2px solid var(--cc,var(--red));outline-offset:1px}
-.pyr button small{font-weight:600}
 </style>
 <section id="cosmologie" class="band">
  <div class="wrap">
   <h2>Du Tribunal vivant aux simples mortels</h2>
   <p class="lead">La cosmologie Marvel empile des puissances de plus en plus vastes. Ce classement est celui que dessinent les comics, mais il bouge selon les auteurs. Touchez un étage.</p>
-  <div class="cos"><div class="pyr" id="pyr"></div><div class="cosd" id="cosd" aria-live="polite"></div></div>
+  <div class="cos"><div id="pyr"></div><div class="cosd" id="cosd" aria-live="polite"></div></div>
  </div>
 </section>
 
@@ -331,10 +306,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 .vsw{position:relative;flex:1;min-width:0}
 .vsearch input{width:100%;box-sizing:border-box;min-width:0;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .vsearch input:focus{outline:2px solid var(--red);outline-offset:1px}
-#vDia.searching a{opacity:.13}
-#vDia.searching a.hit{opacity:1}
-#vDia a.hit circle{transform:scale(1.9);stroke:var(--ink);stroke-width:2}
-#vDia a.hit text{font-weight:800;fill:var(--redt);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .vmenu{position:relative;display:inline-block}
 .vmenu>button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:48px;font-weight:600;cursor:pointer}
 .vmenu>button:hover,.vmenu>button[aria-expanded=true]{border-color:var(--red)}
@@ -356,16 +327,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 .vsel h3{font-size:24px;margin:0 0 6px}
 .vleg{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 0;font-size:15px}
 .vleg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
-#vDia{display:block;width:100%;max-width:900px;margin:8px auto 0;aspect-ratio:1}
-#vDia a{cursor:pointer;outline:none}
-#vDia .nd2 circle{transition:transform .15s;transform-box:fill-box;transform-origin:center;stroke:var(--bg);stroke-width:1}
-#vDia a:hover .nd2 circle,#vDia a:focus-visible .nd2 circle{transform:scale(1.3);stroke:var(--ink)}
-#vDia a:hover text,#vDia a:focus-visible text{font-weight:800}
-#vDia text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink)}
-#vDia .ctr text{font-family:Anton,sans-serif;font-weight:400;fill:#fff}
-#vDia line{stroke-width:1.5}
-@keyframes vfade{from{opacity:0}}
-#vDia .nd2{animation:vfade .5s both}
 </style>
 <section id="multivers" class="band">
  <div class="wrap">
@@ -374,63 +335,23 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <div class="vbar"><div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers : <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div><div class="vsearch"><div class="vsw"><input type="search" id="vSearch" placeholder="Rechercher un personnage ou un univers…" aria-label="Rechercher un personnage ou un univers" autocomplete="off" aria-controls="vRes"><div class="vlist vres" id="vRes" hidden></div></div><span class="small" id="vHits" role="status" aria-live="polite"></span></div></div>
   <div class="card vsel" id="vSel" aria-live="polite"></div>
   <div class="vleg" id="vLeg"></div>
-  <div><svg id="vDia" viewBox="0 0 900 900" role="group" aria-label="Diagramme des relations de l'univers sélectionné"></svg></div>
+  <div id="vDia"></div>
  </div>
 </section>
 
 <style>
 #mondes{background:var(--card)}
-.ygg{display:block;margin:0 auto;max-width:680px}
-#yggsvg{width:100%;display:block;margin:0 auto}
 #spBar,#erBar,#dmBar{margin-top:10px}
-#dmSvg{display:block;width:100%;max-width:900px;margin:0 auto;border-radius:16px;background:#07060d}
-#dmSvg .dm{cursor:pointer;outline:none}
-#dmSvg text{font:700 22px "Source Sans 3",sans-serif;fill:#ece8e2;paint-order:stroke;stroke:#07060d;stroke-width:5px;pointer-events:none}
-#dmSvg .cap{font:400 16px Anton,sans-serif;letter-spacing:.2em;fill:#9a95a8;stroke:none}
-#dmSvg .fb text{font:400 17px Anton,sans-serif;letter-spacing:.06em;stroke:none}
-#dmSvg .bg2{fill:none;stroke-width:16;opacity:.2;filter:url(#blr);pointer-events:none}
-#dmSvg .bc{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-width .2s;pointer-events:none}
-#dmSvg .fl{fill:none;stroke:#fff;stroke-width:2.4;stroke-opacity:.85;stroke-dasharray:2 24;stroke-linecap:round;animation:fw 1.4s linear infinite;pointer-events:none}
-@keyframes fw{to{stroke-dashoffset:-26}}
-#dmSvg .beam{fill:var(--c);opacity:0;transition:opacity .25s;pointer-events:none}
-#dmSvg .dm:hover .beam,#dmSvg .dm:focus-visible .beam,#dmSvg .dm.hit .beam{opacity:.28}
-#dmSvg .dm:hover .bc,#dmSvg .dm:focus-visible .bc,#dmSvg .dm.hit .bc{stroke-width:11}
-#dmSvg .pt{transition:transform .25s;transform-origin:0 0}
-#dmSvg .dm:hover .pt,#dmSvg .dm:focus-visible .pt{transform:scale(1.12)}
-#dmSvg .hitr{fill:transparent}
-#dmSvg .halo{fill:none;stroke:#ffd23f;stroke-width:3;stroke-dasharray:7 7;opacity:0;transform-origin:0 0}
-#dmSvg .dm.hit .halo{opacity:1;animation:hs 8s linear infinite}
-#dmSvg .dm:focus-visible .halo{opacity:1;stroke:#fff}
-#dmSvg.srch .dm:not(.hit){opacity:.25}
-#dmSvg .rot{animation:rt 18s linear infinite;transform-origin:0 0}
-#dmSvg .rotr{animation:rt 18s linear infinite reverse;transform-origin:0 0}
 @keyframes rt{to{transform:rotate(360deg)}}
-#dmSvg .pls{animation:pu 3s ease-in-out infinite;transform-origin:0 0}
 @keyframes pu{50%{transform:scale(.8)}}
-#dmSvg .flk{animation:fk 1.6s steps(2) infinite}
 @keyframes fk{50%{opacity:.6}}
-#dmSvg .flm{animation:fm 1.2s ease-in-out infinite;transform-origin:0 46px}
 @keyframes fm{50%{transform:scaleY(1.12)}}
-#dmSvg .tw{animation:tw 3s ease-in-out infinite}
 .scn{position:relative;margin-top:14px}
 .ptile{position:absolute;z-index:6;width:min(330px,calc(100% - 8px));box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .ptile[hidden]{display:none}
 .ptile h3{margin:0 0 6px;font-size:20px}
 .ptile p{margin:0 0 8px}
-#spSvg{display:block;width:100%;max-width:900px;margin:0 auto;border-radius:16px;background:#0c0b10}
-#spSvg .pn{cursor:pointer;outline:none}
-#spSvg text{font:700 17px "Source Sans 3",sans-serif;fill:#ece8e2;paint-order:stroke;stroke:#0c0b10;stroke-width:4px;pointer-events:none}
-#spSvg .body{transition:transform .25s;transform-box:fill-box;transform-origin:center}
-#spSvg .pn:hover .body,#spSvg .pn:focus-visible .body{transform:scale(1.14)}
-#spSvg .pw{animation:flt 7s ease-in-out infinite}
-@keyframes flt{50%{transform:translateY(-6px)}}
-#spSvg .st{animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.1}}
-#spSvg .halo{fill:none;stroke:#ffd23f;stroke-width:3;stroke-dasharray:7 7;opacity:0;transform-box:fill-box;transform-origin:center}
-#spSvg .pn.hit .halo{opacity:1;animation:hs 8s linear infinite}
-@keyframes hs{to{transform:rotate(360deg)}}
-#spSvg.srch .pn:not(.hit){opacity:.25}
-#spSvg .pn:focus-visible .halo{opacity:1;stroke:#fff}
 .gl{max-width:680px;margin-left:auto;margin-right:auto;border-radius:16px;background:radial-gradient(circle at 50% 50%,#10162b,#07080f);overflow:visible}
 #erCv{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none;border-radius:16px}
 #erCv:focus-visible{outline:3px solid var(--red)}
@@ -439,9 +360,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 .arakko{position:absolute;left:10px;top:10px;font-size:15px;padding:8px 14px;background:#2a0f0c;border-color:#7a3226;color:#ffd9cf}
 .arakko.hit{outline:3px solid #ffd23f}
 .arakko.dim{opacity:.3}
-#yggsvg .rl{cursor:pointer}
-#yggsvg text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
-#yggsvg .rl:focus-visible circle{stroke:var(--red);stroke-width:4}
 .pl h3{font-size:20px}
 .subh{font-size:28px;margin-top:36px}
 </style>
@@ -449,21 +367,22 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
  <div class="wrap">
   <h2>Mondes, planètes et dimensions</h2>
   <p class="lead">Les Neuf Royaumes reliés par l'arbre-monde Yggdrasil, les empires de l'espace, les lieux cachés de la Terre et les dimensions parallèles.</p>
-  <div class="ygg"><svg id="yggsvg" viewBox="0 0 500 560" role="group" aria-label="Arbre Yggdrasil et les Neuf Royaumes"></svg></div>
+  <div id="yggsvg"></div>
   <p class="small" style="text-align:center;margin:8px auto 0">Touchez une boule de l'arbre pour ouvrir le détail du royaume.</p>
   <dialog id="rdlg" aria-labelledby="rdT"><div id="rdC"></div></dialog>
   <h3 class="subh">Planètes et lieux de l'espace</h3>
-  <p class="small">Chaque planète est un lieu. Survolez-la pour voir sa fiche, cliquez pour la garder ouverte. Le menu et la recherche permettent de la retrouver.</p>
+  <p class="small">Chaque planète est un lieu. Touchez-la pour lire son détail sous le dessin. Le menu et la recherche permettent de la retrouver.</p>
   <div id="spBar"></div>
-  <div class="scn" id="spScn"><svg id="spSvg" viewBox="0 0 800 700" role="group" aria-label="Planètes et lieux de l'espace Marvel"></svg><div class="ptile" id="spPop" hidden role="region" aria-label="Détail de la planète" aria-live="polite"></div></div>
+  <div id="spSvg"></div>
   <h3 class="subh">Lieux de la Terre</h3>
-  <p class="small">Faites glisser le globe pour le tourner dans tous les sens ; les boutons + et − règlent le zoom. Les lieux fictifs sont placés de façon approximative.</p>
+  <p class="small">Faites glisser le globe pour le tourner dans tous les sens, ou passez en 2D pour voir toute la carte ; les boutons + et − règlent le zoom. Les lieux fictifs sont placés de façon approximative.</p>
   <div id="erBar"></div>
+  <div class="tlv erv" id="erV" role="group" aria-label="Vue"><button type="button" data-v="3d" aria-pressed="true">3D</button><button type="button" data-v="2d" aria-pressed="false">2D</button></div>
   <div class="scn gl" id="erScn"><canvas id="erCv" tabindex="0" role="img" aria-label="Globe terrestre interactif : flèches pour tourner, + et − pour zoomer. La liste des lieux est dans le menu."></canvas><button type="button" class="arakko" id="erMars">♂ Arakko (Mars)</button><div class="gctl"><button type="button" id="erZi" aria-label="Zoomer">+</button><button type="button" id="erZo" aria-label="Dézoomer">−</button><button type="button" id="erZr" aria-label="Réinitialiser la vue">⟲</button></div><div class="ptile" id="erPop" hidden role="region" aria-label="Détail du lieu" aria-live="polite"></div></div>
   <h3 class="subh">Dimensions et plans d'existence</h3>
-  <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail : cliquez dessus pour lire le détail de la dimension.</p>
+  <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail : touchez-le pour lire le détail de la dimension.</p>
   <div id="dmBar"></div>
-  <div class="scn" id="dmScn"><svg id="dmSvg" viewBox="0 0 800 1340" role="group" aria-label="Flux d'énergie des dimensions et plans d'existence"></svg></div>
+  <div id="dmSvg"></div>
   <dialog id="ddlg" aria-labelledby="ddT"><div id="ddC"></div></dialog>
   <h3 class="subh">Autres lieux vus dans les films et séries</h3>
   <p class="small">Villes, planètes et dimensions qui ne figurent pas sur les cartes ci-dessus. Chacun a sa fiche.</p>
@@ -474,12 +393,10 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <style>
 .gems{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.gems{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-#gauntlet{width:100%;max-width:460px;display:block;margin:0 auto}
-#gauntlet .gm{cursor:pointer;transition:transform .3s}
-#gauntlet .gm:hover,#gauntlet .gm[aria-pressed=true]{transform:scale(1.12)}
-#gauntlet text{font:700 14px "Source Sans 3",sans-serif;fill:var(--ink)}
 .pulse{animation:pls 2.6s ease-in-out infinite}
-.fige :is(#spSvg,#dmSvg) *,.fige .pulse{animation-play-state:paused!important}
+.portail :is(.rot,.rotr,.pls){transform-origin:0 0}.portail .rot{animation:rt 18s linear infinite}.portail .rotr{animation:rt 18s linear infinite reverse}
+.portail .pls{animation:pu 3s ease-in-out infinite}.portail .flk{animation:fk 1.6s steps(2) infinite}.portail .tw{animation:tw 3s ease-in-out infinite}.portail .flm{animation:fm 1.2s ease-in-out infinite;transform-origin:0 46px}
+.fige .dg *{animation-play-state:paused!important}
 #lxList details{margin:8px 0}
 #lxList summary{cursor:pointer;font-weight:700}
 .lxg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
@@ -491,7 +408,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <h2>Les six Gemmes de l'infini</h2>
   <p class="lead">Six fragments d'une entité d'avant l'univers. Réunies, elles rendent leur porteur presque tout-puissant. Leurs couleurs diffèrent entre les comics d'origine et le MCU.</p>
   <div class="row"><button class="chip" id="gC" aria-pressed="false">Couleurs comics (1990–2017)</button><button class="chip" id="gM" aria-pressed="true">Couleurs MCU</button></div>
-  <div class="gems" style="margin-top:16px"><svg id="gauntlet" viewBox="0 0 460 460" role="group" aria-label="Les six Gemmes"></svg><div class="card" id="gemd" aria-live="polite"></div></div>
+  <div class="gems" style="margin-top:16px"><div id="gauntlet"></div><div class="card" id="gemd" aria-live="polite"></div></div>
  </div>
 </section>
 
@@ -522,9 +439,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 </section>
 
 <style>
-#graph{width:100%;height:600px;display:block;background:var(--card);border-radius:14px;touch-action:none}
-#graph text{font:600 12px "Source Sans 3",sans-serif;fill:var(--ink);pointer-events:none}
-#graph .tm text{font:400 15px Anton,sans-serif}
 .tcard h3{font-size:22px}
 .tcard{transition:background .3s,color .3s}
 .tcard.sel{background:var(--tc);color:var(--tf)}
@@ -537,10 +451,10 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <section id="equipes" class="band">
  <div class="wrap">
   <h2>Équipes, organisations et empires</h2>
-  <p class="lead">Le graphe relie chaque personnage des fiches à ses équipes. Glissez les nœuds, choisissez une équipe pour l'isoler, touchez un personnage pour ouvrir sa fiche.</p>
+  <p class="lead">Le graphe relie chaque personnage des fiches à ses équipes. Faites-le tourner, choisissez une équipe pour l'isoler, touchez un personnage pour ouvrir sa fiche.</p>
   <div class="row" id="gFilt"></div>
   <p class="small" id="gStat">Chargement du graphe…</p>
-  <svg id="graph" role="img" aria-label="Réseau des personnages et de leurs équipes. Les mêmes liens figurent dans les fiches d'équipe qui suivent."></svg>
+  <div id="graph"></div>
   <div class="grid plie p6" id="tGrid" style="margin-top:24px"></div>
   <button type="button" class="chip deplier" aria-controls="tGrid" aria-expanded="false" data-quoi="équipes"></button>
  </div>
@@ -611,6 +525,7 @@ a.era{text-decoration:underline;color:var(--mut)}
   <div class="pager"><button class="chip" id="more">Afficher plus</button></div>
  </div>
 </section>
+<dialog id="dgdlg" aria-label="Diagramme en plein écran"></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><div id="dlgC"></div></dialog>
 <dialog id="xdlg" aria-labelledby="xdT"><div id="xdC"></div></dialog>
 
@@ -647,7 +562,6 @@ table.xt a{color:inherit;font-weight:700}
 
 <style>
 #sagas{background:var(--card)}
-#sgList{position:relative;margin-top:20px;min-height:400px;min-width:1100px}
 </style>
 <section id="sagas" class="band">
  <div class="wrap">
@@ -655,7 +569,7 @@ table.xt a{color:inherit;font-weight:700}
   <p class="lead">Les « events » qui ont bouleversé l'univers Marvel, des années 1960 aux crossovers de 2026, avec leurs auteurs et leurs adaptations.</p>
   <div class="row" id="sgDec"></div>
   <div class="row" style="margin-top:8px"><button class="chip" id="sgPlay">▶ Lecture animée</button></div>
-  <div class="scroll hs"><div id="sgList"></div></div>
+  <div id="sgList"></div>
  </div>
 </section>
 
@@ -672,14 +586,14 @@ table.xt a{color:inherit;font-weight:700}
 .cfv>span:last-child .cff{margin:0 0 0 -12px}
 .cff .em{width:44px;height:44px}.cff .pt-img img{border-radius:50%}
 #cfRiv{margin-top:36px}#cfS{min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
-#cfR{margin-top:12px}#cfR.attente{min-height:990px}@media(max-width:640px){#cfR.attente{min-height:912px}}#cfR summary{padding:10px 0;cursor:pointer}#cfR .xl li{margin:0 0 10px}
+#cfR{margin-top:12px}#cfR.attente{min-height:640px}#cfR summary{padding:10px 0;cursor:pointer}#cfR .xl li{margin:0 0 10px}
 .cvs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;max-width:760px;margin:0 auto 10px}
 .cvs b{color:#fff;border-radius:10px;padding:8px 10px;text-align:center;font-size:15px;line-height:1.2}
-.cl{stroke:light-dark(#8b8791,#8d8996);stroke-width:2.5}.cfl{fill:light-dark(#8b8791,#8d8996)}
-.cfz [data-k]{cursor:pointer}.cnb:focus{outline:none}.cnb:focus-visible circle{stroke:#ffcf33;stroke-width:4}.cnb.on circle{fill:#c3141a}.cfz.sel .cl:not(.on){opacity:.22}.cl.on{stroke:var(--ink);stroke-width:3.5}
-.cfp{position:sticky;bottom:0;z-index:2;margin:8px 0;padding:10px 12px;background:var(--card);color:var(--ink);border:2px solid #c3141a;border-radius:10px;box-shadow:0 4px 18px #0006;max-height:45vh;overflow:auto}.cfp p{margin:6px 0 0}
+.cnb .cn{position:absolute;left:calc(50% - 12px);top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:#141416;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;font:700 13px "Source Sans 3",sans-serif;color:#fff}
+.cnb.on .cn{background:#c3141a}.cnb:focus-visible .cn{outline:3px solid #ffcf33;outline-offset:3px}
+.c3{font-size:14px;font-weight:700;text-align:center;margin:0 0 8px}.c3 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cfp{position:sticky;bottom:0;z-index:2;margin:0;color-scheme:light dark;padding:10px 12px;background:var(--card);color:var(--ink);border:2px solid #c3141a;border-radius:10px;box-shadow:0 4px 18px #0006;max-height:45vh;overflow:auto}.cfp p{margin:6px 0 0}
 .cfh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.cfh strong{flex:1}.cfh button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;font-size:20px;cursor:pointer}
-.cn{font:700 13px "Source Sans 3",sans-serif;fill:#fff}.c3{font-size:14px;font-weight:700;fill:var(--ink)}
 </style>
 <section id="ca-chauffe" class="band">
  <div class="wrap">
@@ -702,37 +616,65 @@ table.xt a{color:inherit;font-weight:700}
 .ph{border-radius:12px;padding:12px;color:#fff}
 a.ph{display:block;color:#fff;text-decoration:none}a.ph:hover b{text-decoration:underline}
 .ph b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;display:block}
-#mcuTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack,#tvTrack,#animTrack{position:relative;min-width:1100px;margin-top:8px}
-#hfTrack .dot,#tvTrack .dot,#animTrack .dot{box-shadow:0 0 0 1px var(--mut)}
-.lane{position:absolute;left:0;right:0;pointer-events:none;font-size:13px;line-height:16px}.lane span{position:sticky;left:0}
 .uh{font-size:22px;margin:18px 0 4px}
-.yr{position:absolute;bottom:14px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
-.yl{position:absolute;top:0;bottom:36px;border-left:1px dashed var(--line)}
-.dot::after{content:"";position:absolute;inset:-4px;border-radius:50%}
-.dot{position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,0);padding:0;animation:pop .5s both}
-.dot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .mcud{margin-top:12px}
 .ml{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .ml .n{font-family:Anton,sans-serif;color:var(--redt);font-size:20px}
 button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .ml.on{background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:8px}
-.ml.fm{cursor:pointer}.ml.fm:hover b{color:var(--redt);text-decoration:underline}.dot{cursor:pointer}
+.ml.fm{cursor:pointer}.ml.fm:hover b{color:var(--redt);text-decoration:underline}
 #fdlg{max-width:min(860px,94vw)}#fdlg h4{margin:20px 0 6px;font-size:19px}
 .fstrip{display:flex;gap:8px;padding-bottom:8px}
 #fdlg a.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink);flex:none}
 #fdlg a.chip.on{background:var(--red);border-color:var(--red);color:#fff}
-/* Hors des frises, un long titre passe à la ligne au lieu de faire déborder la fiche */
+/* Un long titre passe à la ligne au lieu de faire déborder la fiche */
 #fdlg .row a.chip,#fdlg .xchips a.chip{white-space:normal;flex:0 1 auto;max-width:100%}
-.fgraph{width:100%;min-width:600px;height:auto;display:block}
-.fgraph.nar{min-width:0;max-width:440px;margin:0 auto}
-.fgraph image{opacity:0}.fgraph .ok image{opacity:1}.fgraph .ok .ini{display:none}.fgraph .ok .bg{fill:#fff}
-.fgl{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.fmap{width:100%;min-width:600px;height:auto;display:block}
-.fmap.nar{min-width:0;max-width:440px}
-.fmap text{font-size:14px;font-weight:700;fill:#fff}.fmap .sub{font-size:12px;font-weight:400}.fmap .leaf{font-weight:400;fill:var(--ink)}
-.fpl{cursor:pointer}.fpl:hover rect,.fpl[aria-pressed=true] rect{stroke-width:4}
-#fpInfo{margin:10px 0}
+/* Diagrammes en volume (diagrammes.js) : même habillage que la Timeline */
+.dg{color-scheme:dark;position:relative;display:flex;flex-direction:column;background:#07060b;color:#f4f1ec;border:1px solid #2c2a33;border-radius:16px;margin:8px 0;font-size:15px;line-height:1.35}
+.dgh button,.dgp button{color:#f4f1ec}.dg button svg{width:22px;height:22px}
+.dgh{display:flex;gap:6px;padding:6px;background:#121118;border-radius:15px 15px 0 0}.dgh .tlv button{flex:1}
+.dge,.dgp button{flex:none;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #37343f;background:#1b1a21;border-radius:10px;touch-action:manipulation}
+.dg button[aria-pressed=true]{background:#c3141a;border-color:#c3141a}.dg button:disabled{opacity:.4;cursor:default}
+.dgz{position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.dgz.tire,.dgz.tire a,.dgz.tire button{cursor:grabbing}
+.dgz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.dgl{position:absolute;inset:0}
+.dga{max-width:none;position:absolute;left:0;top:0;right:0;margin:0;padding:8px 12px 18px;background:linear-gradient(#07060bee,#07060ba0 62%,#07060b00);pointer-events:none;font-weight:700;text-shadow:0 1px 6px #000,0 0 2px #000;z-index:20001}.dga b{font:400 34px/1.1 Anton,Impact,sans-serif;margin-right:6px}
+.dgp{display:flex;gap:4px;padding:6px;background:#121118;border-radius:0 0 15px 15px}.dgp button{flex:1;min-width:24px}
+.dgt{padding:4px 14px 0;background:#121118}.dgt input{width:100%;height:36px;margin:0;accent-color:#e62429;touch-action:none}
+.dgn{position:absolute;left:0;top:0;width:calc(var(--h)*1px);height:calc(var(--h)*1px);margin:calc(var(--h)*-.5px) 0 0 calc(var(--h)*-.5px);padding:0;border:0;background:none;color:#f4f1ec;text-decoration:none;font:inherit;outline:none}
+a.dgn,button.dgn{cursor:pointer}.dgn.hors{opacity:0!important;pointer-events:none}
+.dg button.dgn[aria-pressed=true]{background:none}
+.dgn .po{position:absolute;left:calc(50% - var(--r)*1px);top:calc(50% - var(--r)*1px);width:calc(var(--r)*2px);height:calc(var(--r)*2px);transform:scale(var(--s,1));border-radius:50%;overflow:hidden;background:#1b1a21;box-shadow:0 0 0 3px var(--c),0 0 18px 2px color-mix(in srgb,var(--c) 55%,transparent);display:grid;place-items:center}
+.dgn .po b{font:400 calc(var(--r)*.62px)/1 Anton,sans-serif;color:#fff}.dgn .po.ok b{display:none}
+.dgn .po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;opacity:0}.dgn .po.ok img{opacity:1}
+.dgn .nm{position:absolute;left:50%;top:calc(50% + var(--r)*var(--s,1)*1px + 5px);transform:translateX(-50%);width:max-content;max-width:124px;text-align:center;font-size:13px;font-weight:600;line-height:1.12;text-shadow:0 0 3px #07060b,0 0 3px #07060b,0 1px 5px #07060b;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.dgn .nm.tu{opacity:0}.dgn:focus-visible .nm.tu,.dgn:hover .nm.tu{opacity:1}
+a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
+.dgn:focus-visible .po{outline:3px solid #ffcf33;outline-offset:4px}
+.dgn.et .nm{-webkit-line-clamp:3;max-width:132px}.dgn.et .nm b{color:#ffcf6b}
+.dgn.uni .po,.dgn.sorte .po,.dgn.fpl .po{background:var(--c)}.dgn.uni .po{background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 45%,#1b1433)}.dgn.fpl[aria-pressed=true] .po{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}
+.dgn.ev .po{background:color-mix(in srgb,var(--c) 45%,#07060b)}.dgn.ev .po b{font-size:14px}.dg button.dgn.ev[aria-pressed=true] .po{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}
+.dg[data-vue="2d"] .fz .nm{left:calc(50% + var(--r)*var(--s,1)*1px + 6px);top:50%;transform:translateY(-50%);text-align:left}
+.dgr{position:absolute;left:0;top:0;z-index:20000;pointer-events:none;padding:1px 7px;border-radius:9px;background:#07060bd9;border:1px solid #57536a;font-size:13px;font-weight:700;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}.dgr.hors{opacity:0}
+.dgn.boule .po{background:radial-gradient(circle at 34% 28%,#fff9,var(--c) 42%,color-mix(in srgb,var(--c) 45%,#000));box-shadow:0 0 0 1.5px #fff6,0 0 16px 2px color-mix(in srgb,var(--c) 55%,transparent)}
+.dg button.dgn.boule[aria-pressed=true] .po,.dg button.dgn.astre[aria-pressed=true] .po{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c,#ffcf33)}
+.dgn.soleil .po{box-shadow:0 0 0 2px #fff8,0 0 34px 10px color-mix(in srgb,var(--c) 60%,transparent)}.dgn.soleil .nm{top:50%;transform:translate(-50%,-50%);font:400 19px/1 Anton,sans-serif;opacity:1}
+.dgn.astre .po,.dgn.portail .po,.dgn.gm .po{background:none;box-shadow:none;overflow:visible}.dgn .po svg{width:100%;height:100%;display:block;overflow:visible}.dgn.astre .po svg{pointer-events:none;position:absolute;left:-84%;top:-84%;width:268%;height:268%}
+.dgn.portail .po{box-shadow:0 0 0 3px var(--c),0 0 22px 4px color-mix(in srgb,var(--c) 55%,transparent)}.dg button.dgn.gm[aria-pressed=true] .po{box-shadow:0 0 0 3px #fff,0 0 30px 8px var(--c)}
+.dgn.gant .po{background:radial-gradient(circle at 34% 28%,#f3d98a,#a9781f 55%,#5d3c0c);box-shadow:0 0 0 2px #f3d98a}.dgn.gant .po b{font-size:17px;line-height:1.15;text-align:center;text-shadow:0 1px 4px #000}
+.dgn.famille .nm{top:50%;transform:translate(-50%,-50%);max-width:none;white-space:nowrap;padding:5px 13px;border-radius:16px;border:2px solid var(--c);background:#0b0a14;color:var(--c);font:400 14px/1.2 Anton,sans-serif;letter-spacing:.04em}
+.dgn.etage{width:200px;margin-left:-100px}.dgn.etage .nm{top:50%;transform:translate(-50%,-50%);max-width:190px;font-size:15px;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 6px #000}.dgn.etage[aria-pressed=true] .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.dgn.etage:focus-visible .nm{outline:3px solid #ffcf33;outline-offset:3px}
+.dgn.pt{z-index:2}.dgn.pt .po{background:none;box-shadow:none}.dgn.pt .nm{max-width:150px;-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all}.vole .dgn.pt .nm{opacity:0!important}.dgn.efface{opacity:.16!important}.dgn.equipe .nm{font:400 15px/1.1 Anton,sans-serif;letter-spacing:.02em}
+.erv{max-width:320px;margin:12px auto 8px}.erv button{color:var(--ink);background:var(--card)!important;border-color:var(--line)!important}.erv button[aria-pressed=true]{background:#c3141a!important;color:#fff}
+.dgb{position:relative;padding:12px 14px;overflow:auto;background:radial-gradient(1px 1px at 12% 22%,#fffc,#0000),radial-gradient(1px 1px at 83% 14%,#fffa,#0000),radial-gradient(1.4px 1.4px at 64% 71%,#fff9,#0000),radial-gradient(1px 1px at 37% 88%,#fffa,#0000),radial-gradient(1px 1px at 91% 58%,#fff9,#0000),radial-gradient(1.4px 1.4px at 48% 37%,#fff7,#0000),radial-gradient(120% 90% at 10% 10%,#4a1a5c55,#0000 60%),radial-gradient(120% 90% at 95% 90%,#12305e66,#0000 60%),#07060b;border-radius:0 0 15px 15px}
+.dg .dgb a.br:hover,.dg .dgb a.br:focus-visible{background:#ffffff1f}.dg[data-vue="2d"]:has(.dgb) :is(.dgz,.dgp,.dgt),.dg:not([data-vue="2d"]) .dgb{display:none}#dgdlg .dgb{flex:1;min-height:0;padding:20px max(14px,8vw)}
+.dgn.gbn .nm{top:auto;bottom:calc(50% + 4px);left:50%;transform:none;text-align:left;max-width:210px;white-space:nowrap;display:block;text-overflow:ellipsis;font-size:14px}.dgn.gbn.rue .nm{transform:translateX(-50%);text-align:center;max-width:170px}.dgn.gbn .nm b{color:#ffcf6b;font:400 17px/1 Anton,sans-serif;margin-left:3px}
+.dgn.sorte .nm{color:var(--c);font-weight:700}
+/* À plat, les lieux forment une arborescence : le nom est à droite du point */
+.dg[data-vue="2d"] .aplat .nm{left:calc(50% + var(--r)*var(--s,1)*1px + 10px);top:50%;transform:translateY(-50%);text-align:left;max-width:min(230px,56vw);font-size:14px}
+.dg[data-vue="2d"] .fpl::before{content:"";position:absolute;left:0;top:0;width:min(250px,66vw);height:34px}
+.dgi{margin:0;padding:10px 12px;background:var(--card);color:var(--ink);color-scheme:light dark;border-top:1px solid #37343f;border-radius:0 0 15px 15px}.dgi[hidden]{display:none}
+#dgdlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#07060b;overflow:hidden;padding:0}
+#dgdlg .dg{height:100%;margin:0;border:0;border-radius:0}#dgdlg .dgz{flex:1;min-height:0;touch-action:none}#dgdlg .dgi,#dgdlg .cfp{max-height:38vh;overflow:auto;position:static}
 .fleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:4px 0 8px}.fleg i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .pv{display:grid;grid-template-columns:24px 2.6em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .pv input{width:24px;height:24px;margin:0;accent-color:var(--red);cursor:pointer}
@@ -748,7 +690,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <p class="lead">L'univers cinématographique Marvel (Terre-199999) compte deux sagas : l'Infinity Saga (phases 1 à 3) et la Multiverse Saga (phases 4 à 6), qui doit s'achever avec Avengers : Secret Wars. Dates de sortie américaines.</p>
   <div class="phases" id="phases"></div>
   <div class="row"><button class="chip" id="mOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="mOrdC" aria-pressed="false">Ordre chronologique (Infinity Saga)</button><button class="chip" id="mPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="mcuTrack" aria-label="Frise des sorties du MCU"></div></div>
+  <div id="mcuTrack" data-nom="Frise des sorties du MCU" style="margin-top:12px"></div>
   <div class="card mcud" id="mcuInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
   <div class="plie p12" id="mcuList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="mcuList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
@@ -763,7 +705,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="phases plie p6" id="tvPhases"></div>
   <button type="button" class="chip deplier" aria-controls="tvPhases" aria-expanded="false" data-quoi="séries"></button>
   <div class="row"><button class="chip" id="nOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="nOrdC" aria-pressed="false">Ordre chronologique</button><button class="chip" id="nPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="tvTrack" aria-label="Frise des autres séries et des courts métrages"></div></div>
+  <div id="tvTrack" data-nom="Frise des autres séries et des courts métrages" style="margin-top:12px"></div>
   <div class="card mcud" id="tvInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
   <div class="plie p12" id="tvList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="tvList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
@@ -777,7 +719,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="phases plie p6" id="animPhases"></div>
   <button type="button" class="chip deplier" aria-controls="animPhases" aria-expanded="false" data-quoi="collections"></button>
   <div class="row"><button class="chip" id="aOrdR" aria-pressed="true">Ordre de diffusion</button><button class="chip" id="aOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="aPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="animTrack" aria-label="Frise des séries animées"></div></div>
+  <div id="animTrack" data-nom="Frise des séries animées" style="margin-top:12px"></div>
   <div class="card mcud" id="animInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir la série.</p></div>
   <div class="plie p12" id="animList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="animList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
@@ -791,7 +733,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
   <div class="phases plie p6" id="hfPhases"></div>
   <button type="button" class="chip deplier" aria-controls="hfPhases" aria-expanded="false" data-quoi="séries de films"></button>
   <div class="row"><button class="chip" id="hOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="hOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="hPlay">▶ Lecture animée</button></div>
-  <div class="scroll" style="margin-top:12px"><div id="hfTrack" aria-label="Frise des sorties des films hors MCU"></div></div>
+  <div id="hfTrack" data-nom="Frise des sorties des films hors MCU" style="margin-top:12px"></div>
   <div class="card mcud" id="hfInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir le film.</p></div>
   <div class="plie p12" id="hfList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="hfList" aria-expanded="false" data-quoi="films" data-un=".ml"></button>
@@ -856,6 +798,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <script src="vendor/d3.min.js"></script>
 <script src="recherche.js"></script>
+<script src="diagrammes.js"></script>
 <script src="timeline.js"></script>
 <script src="pages.js"></script>
 <script src="app.js"></script>

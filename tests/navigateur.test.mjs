@@ -69,6 +69,15 @@ const etat = page => page.evaluate(async () => {
   };
 });
 
+/* Met un diagramme à plat, à l'écran, et attend qu'il soit posé */
+const POSER = `window.poserDiagramme = async (h, vue = '2d') => {
+  h.scrollIntoView({block: 'center', behavior: 'instant'});
+  h.scene.changer(vue, true);
+  const image = () => new Promise(r => requestAnimationFrame(r));
+  for (let n = 0; n < 200; n++) { await image(); if (n > 1 && !h.dataset.bouge && h.querySelector('.dgn:not(.hors)')) return h.scene; }
+  throw new Error('diagramme jamais posé : ' + location.hash);
+}`;
+
 for (const largeur of [1280, 360]) {
   test(`la page se charge sans erreur en ${largeur} px`, async () => {
     const {contexte, page, erreurs, tiers} = await ouvrir({largeur});
@@ -141,8 +150,9 @@ test('les portraits s’affichent, y compris dans le diagramme d’un film', asy
   await page.locator('#cGrid .pc .pt-img').first().scrollIntoViewIfNeeded();
   await page.waitForSelector('#cGrid .pc .pt-img.ok');
   await page.evaluate(() => { location.hash = 'f-iron-man'; });
+  await page.locator('#fdC .dg').last().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
-    const portraits = [...document.querySelectorAll('#fdC image[data-pt]')];
+    const portraits = [...document.querySelectorAll('#fdC .dgn img[data-pt]')];
     return portraits.length > 0 && portraits.every(i => i.parentNode.classList.contains('ok'));
   });
   assert.deepEqual(erreurs, []);
@@ -156,9 +166,9 @@ test('l’image d’un personnage suit l’œuvre ; ailleurs, c’est la plus r�
   const dans = async (adresse, zone, slug) => {
     await page.evaluate(h => { location.hash = h; }, adresse);
     /* L'image est lue dans le code source de la fiche : le chargement ne compte pas */
-    const lien = page.locator(`${zone} svg a[href="#p-${slug}"] image`).first();
+    const lien = page.locator(`${zone} .dg a[href="#p-${slug}"] img`).first();
     await lien.waitFor({state: 'attached'});
-    return lien.getAttribute('href');
+    return lien.getAttribute('src');
   };
   for (const [adresse, zone, nom, slug, libelle] of [
     ['f-captain-america-1990', '#fdC', 'Captain America', 'captain-america', 'Film · Captain America (1990)'],
@@ -356,7 +366,7 @@ test('noms : original entre parenthèses partout, sauf dans les diagrammes', asy
   await fiche('x-team-AV');
   assert.ok((await page.locator('dialog[open] .chip').allTextContents()).includes('La Sorcière rouge (Scarlet Witch)'));
   await fiche('f-avengers');
-  const noms = await page.locator('dialog[open] svg .fgl').allTextContents();
+  const noms = await page.locator('dialog[open] .dg .nm').allTextContents();
   assert.ok(noms.includes('La Veuve noire') && noms.includes('Œil-de-Faucon'), noms.join(', '));
   assert.ok(!noms.some(n => n.includes('(Black Widow)')), noms.join(', '));
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -377,7 +387,7 @@ test('films hors MCU : section, fiches de personnage et liens', async () => {
   assert.ok(films >= 34);
   assert.equal(await page.locator('#hfTrack .dot').count(), films);
   /* Aucun point de la frise ne doit en recouvrir un autre */
-  const centres = await page.locator('#hfTrack .dot').evaluateAll(l => l.map(d => [d.offsetLeft, d.offsetTop]));
+  const centres = await page.evaluate(() => document.querySelector('#hfTrack .dg').scene.plan().q);
   assert.deepEqual(centres.filter(([x, y], i) => centres.some(([a, b], j) => j > i && Math.hypot(x - a, y - b) < 18)), []);
   await page.locator('#hfList button.ml', {hasText: /^\d+Deadpool ·/}).click();
   await page.waitForSelector('#fdlg[open] h4');
@@ -544,9 +554,11 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
   assert.equal(await page.locator('#animPhases a[href^="#x-franchise-"]').count(), 64);
   assert.equal(await page.locator('#animTrack .dot').count(), 174);
   /* La frise a une ligne pour Disney et une pour les séries japonaises */
-  const lignesFrise = await page.$eval('#animTrack', t => {
-    const noms = [...t.querySelectorAll('.lane')].map(l => [parseFloat(l.style.top), l.textContent]);
-    return [...t.querySelectorAll('.dot')].map(p => [p.getAttribute('aria-label'), noms.filter(([y]) => y < parseFloat(p.style.top)).at(-1)[1]]);
+  await page.evaluate(POSER);
+  const lignesFrise = await page.evaluate(async () => {
+    const h = document.querySelector('#animTrack .dg'), scene = await window.poserDiagramme(h), haut = e => new DOMMatrix(e.style.transform).f;
+    const noms = [...h.querySelectorAll('.dgr')].map(l => [haut(l), l.textContent]), {q} = scene.plan(), e = haut(scene.els[scene.els.length - 1]) - q.at(-1)[1];
+    return scene.els.map((p, i) => [p.getAttribute('aria-label'), noms.filter(([y]) => y < q[i][1] + e).at(-1)[1]]);
   });
   const ligne = Object.fromEntries(lignesFrise);
   assert.equal(lignesFrise.filter(([, l]) => l === 'Japon').length, 7);
@@ -730,7 +742,7 @@ test('Retour remonte d’une fiche à la fois ; la croix revient à la page', as
 
   /* Un lien vers un univers quitte la fiche, et l'historique y ramène */
   await film.click(); await attendre('#f-', 'fdlg');
-  await page.locator('#fdC .fmap a[href^="#u-"]').first().click(); await attendre('#u-', '');
+  await page.locator('#fdC .dg a[href^="#u-"]').first().click(); await attendre('#u-', '');
   await page.goBack(); await attendre(hFilm, 'fdlg');
   assert.deepEqual(erreurs, []);
   await contexte.close();
@@ -861,11 +873,13 @@ test('une fiche ouverte par son adresse se ferme sur sa section', async () => {
   await contexte.close();
 });
 
+
 /* Parcourt toutes les fiches d'œuvre et relève les diagrammes mal lisibles */
 for (const largeur of [360, 1280]) {
   test(`les diagrammes de relations tiennent en largeur, sans chevauchement ni trait sous le personnage central (${largeur} px)`, {timeout: 300_000}, async () => {
     const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
     await page.waitForFunction(() => window.__index?.length);
+    await page.evaluate(POSER);
     const {vus, defauts} = await page.evaluate(async () => {
       await document.fonts.ready;
       const touche = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
@@ -874,24 +888,20 @@ for (const largeur of [360, 1280]) {
       for (const {href} of window.__index.filter(e => e.href.startsWith('#f-'))) {
         location.hash = href;
         await new Promise(r => addEventListener('hashchange', r, {once: true}));
-        const svg = document.querySelector('#fdlg .fgraph');
-        if (!svg) continue;
+        const h = document.querySelector('#fdlg .dg[aria-label^="Diagramme des relations"]');
+        if (!h) continue;
         vus++;
-        if (svg.getBoundingClientRect().width > svg.parentElement.clientWidth + 1 && innerWidth < 640) defauts.push(href + ' : trop large');
-        const noeuds = [...svg.querySelectorAll('g[transform]')];
-        const boites = noeuds.flatMap((g, n) => [...g.querySelectorAll('circle.bg, text.fgl')].map(e => ({n, r: e.getBoundingClientRect()})));
+        const scene = await window.poserDiagramme(h), cadre = h.querySelector('.dgz').getBoundingClientRect(), {q, k, liens, bez} = scene.plan();
+        const boites = scene.els.flatMap((e, n) => ['.po', '.nm'].map(c => ({n, r: e.querySelector(c).getBoundingClientRect()})));
+        if (boites.some(({r}) => r.left < cadre.left - 1 || r.right > cadre.right + 1 || r.top < cadre.top - 1 || r.bottom > cadre.bottom + 1)) defauts.push(href + ' : sort du cadre');
         if (boites.some((a, i) => boites.some((b, j) => j > i && a.n !== b.n && touche(a.r, b.r)))) defauts.push(href + ' : chevauchement');
-        const [hx, hy] = noeuds[0].getAttribute('transform').match(/-?[\d.]+/g).map(Number), rayon = +noeuds[0].querySelector('circle.bg').getAttribute('r');
-        const central = noeuds[0].querySelector('title').textContent.replace(' : ouvrir la fiche', '');
-        for (const trait of svg.querySelectorAll('path')) {
-          const titre = trait.querySelector('title')?.textContent;
-          if (!titre || titre.startsWith(central + ' → ') || titre.includes(' → ' + central + ' : ')) continue;
-          const long = trait.getTotalLength();
-          for (let d = 0; d <= long; d += 4) {
-            const q = trait.getPointAtLength(d);
-            if (Math.hypot(q.x - hx, q.y - hy) < rayon + 2) { defauts.push(`${href} : ${titre} passe sous ${central}`); break; }
+        liens.forEach((l, j) => {
+          if (!l.a || !l.b) return;
+          for (let t = 0; t <= 1; t += .01) {
+            const [x, y] = bez(k[j], t);
+            if (Math.hypot(x - q[0][0], y - q[0][1]) < 36) { defauts.push(`${href} : le trait ${l.a}-${l.b} passe sous le personnage central`); break; }
           }
-        }
+        });
       }
       return {vus, defauts};
     });
@@ -902,12 +912,194 @@ for (const largeur of [360, 1280]) {
   });
 }
 
+/* Les diagrammes d'une fiche, par leur nom */
+const DIAGRAMMES = [
+  ['f-avengers-infinity-war', '#fdC', 'Diagramme des relations entre les personnages', ['3d', '2d']],
+  ['f-avengers-infinity-war', '#fdC', 'Diagramme des univers, dimensions et lieux', ['3d', '2d']],
+  ['x-conflit-civil-war', '#xdC', 'Diagramme de l’affrontement', ['3d', '2d']],
+  ['p-thor', '#dlgC', 'Diagramme des relations : Thor', ['3d', '2d']],
+  ['p-thor', '#dlgC', 'Parcours de Thor', ['3d', '2d', 'tunnel']],
+];
+for (const largeur of [360, 1280]) {
+  test(`diagrammes : ouverts en 3D, à plat et en tunnel pour une chronologie, au bouton, au clavier et en plein écran (${largeur} px)`, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    for (const [fiche, zone, nom, vues] of DIAGRAMMES) {
+      await page.evaluate(h => { if (location.hash !== '#' + h) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; } }, fiche);
+      const d = page.locator(`${zone} .dg[aria-label^="${nom}"]`), dit = `${fiche}, ${nom}`;
+      await d.waitFor();
+      await d.scrollIntoViewIfNeeded();
+      const pose = () => d.evaluate(async h => { h.querySelector('.dgz').scrollIntoView({block: 'center', behavior: 'instant'}); for (let n = 0; n < 200; n++) { await new Promise(r => requestAnimationFrame(r)); if (n > 2 && !h.dataset.bouge && h.querySelector('.dgn:not(.hors)')) return; } throw new Error('jamais posé'); });
+      await pose();
+      assert.deepEqual(await d.locator('[data-v]').evaluateAll(l => l.map(b => b.dataset.v)), vues, dit);
+      assert.equal(await d.getAttribute('data-vue'), '3d', dit);
+      const places = () => d.locator('.dgn').evaluateAll(l => l.map(e => e.matches('.hors') ? 'hors' : e.style.transform).join('|'));
+      const mesures = () => d.evaluate(h => {
+        const z = h.querySelector('.dgz').getBoundingClientRect(), chrono = !!h.querySelector('input[type=range]'), defauts = [];
+        const vus = [...h.querySelectorAll('.dgn:not(.hors)')], noms = vus.map(e => e.querySelector('.nm:not(.tu)')).filter(Boolean).map(e => [e.textContent, e.getBoundingClientRect()]);
+        /* Une chronologie se parcourt : tout n'y est pas à l'écran */
+        if (!chrono) for (const e of h.querySelectorAll('.dgn')) { const r = (e.querySelector('.po, .cn')).getBoundingClientRect(); if (e.matches('.hors') || r.left < z.left - 1 || r.right > z.right + 1 || r.top < z.top - 1 || r.bottom > z.bottom + 1) defauts.push('hors du cadre : ' + e.textContent); }
+        for (const e of h.querySelectorAll('.dgn:is(a, button)')) { if (e.matches('.hors')) continue; const r = e.getBoundingClientRect(); if (!chrono && Math.min(r.width, r.height) < 24) defauts.push(`cible trop petite : ${e.textContent} ${r.width}×${r.height}`); }
+        noms.forEach(([a, r], i) => noms.slice(i + 1).forEach(([b, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) defauts.push(`noms superposés : ${a} / ${b}`); }));
+        return defauts;
+      });
+      for (const vue of [...vues.slice(1), '3d']) {
+        const avant = await places();
+        await d.locator(`[data-v="${vue}"]`).click();
+        await pose();
+        assert.equal(await d.locator('[data-v][aria-pressed=true]').getAttribute('data-v'), vue, dit);
+        assert.notEqual(await places(), avant, `${dit} : ${vue}`);
+        assert.deepEqual(await mesures(), [], `${dit} : ${vue}`);
+      }
+      /* Chaque geste a son bouton ; la vue de départ se retrouve */
+      const depart = await places();
+      for (const b of vues.includes('tunnel') ? ['avance', 'droite', 'pres'] : ['droite', 'pres']) {
+        const avant = await places();
+        await d.locator(`[data-m=${b}]`).click(); await pose();
+        assert.notEqual(await places(), avant, `${dit} : ${b}`);
+      }
+      if (vues.includes('tunnel')) { await d.locator('[data-m=recule]').click(); await pose(); }
+      await d.locator('[data-m=cadre]').click(); await pose();
+      const [a, b] = [depart, await places()].map(t => t.split('|').map(p => p.match(/-?[\d.]+(?=px)/g)?.map(Number)));
+      assert.ok(a.every((p, i) => !p === !b[i] && (!p || Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) < 3)), `${dit} : vue de départ`);
+      /* Plein écran, puis Retour : la fiche est toujours là, à sa place */
+      await d.locator('.dge').click();
+      await page.waitForSelector('#dgdlg[open] .dg');
+      assert.ok(await page.evaluate(() => { const r = document.querySelector('#dgdlg .dg').getBoundingClientRect(); return r.width >= innerWidth - 2 && r.height >= innerHeight - 2 && r.bottom <= innerHeight + 1; }), `${dit} : plein écran`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#dgdlg:not([open])', {state: 'attached'});
+      assert.equal(await d.count(), 1, dit);
+      assert.equal(await page.evaluate(() => document.activeElement.className), 'dge', dit);
+      assert.equal(await page.evaluate(() => location.hash), '#' + fiche, dit);
+    }
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+}
+
+test('diagrammes : au clavier chaque portrait vient devant, et un lien quitte le plein écran pour sa fiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { location.hash = 'p-thor'; });
+  const d = page.locator('#dlgC .dg').first();
+  await d.scrollIntoViewIfNeeded();
+  await d.locator('.dge').click();
+  await d.locator('[data-v="2d"]').focus();
+  const total = await page.locator('#dgdlg .dgl a').count();
+  assert.ok(total > 8);
+  for (let n = 0; n < total; n++) {
+    await page.keyboard.press('Tab');
+    /* L'élément atteint est au premier plan, dans le cadre, et son nom est affiché */
+    await page.waitForFunction(() => {
+      const e = document.activeElement, h = e.closest('.dg');
+      if (!e.matches('.dgl a') || h.dataset.bouge) return false;
+      const r = e.querySelector('.po').getBoundingClientRect(), z = h.querySelector('.dgz').getBoundingClientRect();
+      return e.style.zIndex === '99999' && !e.querySelector('.nm').matches('.tu') && r.left >= z.left && r.right <= z.right && r.top >= z.top && r.bottom <= z.bottom;
+    }, null, {timeout: 8000});
+  }
+  const cible = await page.evaluate(() => document.activeElement.getAttribute('href'));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(h => location.hash === h && !document.querySelector('#dgdlg[open]') && document.querySelector('#dlg[open]'), cible);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('diagrammes : rien ne tourne au repos, et glisser sur un portrait n’ouvre pas sa fiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { location.hash = 'f-iron-man'; });
+  const d = page.locator('#fdC .dg').first();
+  await d.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const h = document.querySelector('#fdC .dg'); return !h.dataset.bouge && h.querySelector('.dgn:not(.hors)'); });
+  const images = () => page.evaluate(async () => {
+    const vrai = CanvasRenderingContext2D.prototype.fillRect; let n = 0;
+    CanvasRenderingContext2D.prototype.fillRect = function (...a) { if (this.canvas.closest('#fdC')) n++; return vrai.apply(this, a); };
+    await new Promise(r => setTimeout(r, 500));
+    CanvasRenderingContext2D.prototype.fillRect = vrai;
+    return n;
+  });
+  assert.equal(await images(), 0, 'aucun dessin au repos');
+  const r = await d.locator('.dgl a').first().boundingBox(), avant = await d.locator('.dgn').nth(1).getAttribute('style');
+  await page.mouse.move(r.x + r.width / 2, r.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 70, r.y + 25, {steps: 6});
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => location.hash), '#f-iron-man');
+  assert.notEqual(await d.locator('.dgn').nth(1).getAttribute('style'), avant, 'le diagramme a tourné');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('diagrammes : un portrait qui bouge pendant qu’on le touche ouvre bien sa fiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.evaluate(POSER);
+  await page.evaluate(() => { location.hash = 'f-avengers'; });
+  await page.waitForSelector('#fdC .dg');
+  await page.evaluate(() => window.poserDiagramme(document.querySelector('#fdC .dg'), '3d').then(() => {}));
+  /* Un portrait que rien ne couvre, le plus loin de l'axe : tourner le déplace */
+  const {x, y, href} = await page.evaluate(() => {
+    const z = document.querySelector('#fdC .dgz').getBoundingClientRect(), axe = z.x + z.width / 2;
+    return [...document.querySelectorAll('#fdC .dg .dgl a')].map(a => { const r = a.querySelector('.po').getBoundingClientRect(); return {a, x: r.x + r.width / 2, y: r.y + r.height / 2, href: a.getAttribute('href')}; })
+      .filter(p => document.elementFromPoint(p.x, p.y)?.closest('a') === p.a).sort((p, q) => Math.abs(q.x - axe) - Math.abs(p.x - axe)).map(({x, y, href}) => ({x, y, href}))[0];
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.evaluate(() => document.querySelector('#fdC .dg [data-m=droite]').click());
+  await page.waitForFunction(([x, y, h]) => !document.querySelector('#fdC .dg').dataset.bouge && document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href') !== h, [x, y, href], {timeout: 5000});
+  await page.mouse.up();
+  await page.waitForFunction(h => location.hash === h && document.querySelector('#dlg[open]'), href, {timeout: 5000});
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+for (const largeur of [360, 1280]) {
+  test(`diagrammes : à l’ouverture en 3D, aucun portrait ne passe devant le personnage central (${largeur} px)`, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    await page.waitForFunction(() => window.__index?.length);
+    await page.evaluate(POSER);
+    const {vus, caches} = await page.evaluate(async () => {
+      const adresses = s => window.__index.map(e => e.href).filter(h => h.startsWith(s)), caches = [];
+      let vus = 0;
+      for (const h of [...adresses('#p-').filter((_, i) => i % 20 === 0), ...adresses('#f-').filter((_, i) => i % 8 === 0)]) {
+        document.querySelectorAll('dialog[open]').forEach(d => d.close());
+        location.hash = h;
+        await new Promise(r => addEventListener('hashchange', r, {once: true}));
+        const d = document.querySelector('dialog[open] .dg[aria-label^="Diagramme des relations"]');
+        if (!d) continue;
+        vus++;
+        const [a, ...autres] = (await window.poserDiagramme(d, '3d')).els.map(e => { const r = e.querySelector('.po').getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2, z: +e.style.zIndex}; });
+        if (autres.some(b => b.z > a.z && Math.hypot(b.x - a.x, b.y - a.y) < (a.r + b.r) * .7)) caches.push(h);
+      }
+      return {vus, caches};
+    });
+    assert.ok(vus > 50, `${vus} diagrammes`);
+    assert.deepEqual(caches, []);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+}
+
+test('fiche d’un personnage : ses relations et son parcours, dont chaque étape mène à sa fiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  await page.evaluate(() => { location.hash = 'p-captain-america'; });
+  await page.waitForSelector('#dlg[open] .dg .dgn', {state: 'attached'});
+  const etapes = await page.locator('#dlgC .dg[aria-label^="Parcours"] .dgl>*').evaluateAll(l => l.map(e => ({href: e.getAttribute('href'), an: +e.querySelector('.nm b').textContent})));
+  assert.ok(etapes.length > 20, `${etapes.length} étapes`);
+  assert.equal(etapes[0].an, 1941);
+  assert.ok(etapes.every((e, i) => !i || e.an >= etapes[i - 1].an), 'dans l’ordre des années');
+  assert.ok(etapes.some(e => e.href === '#f-avengers-endgame') && etapes.some(e => e.href.startsWith('#x-saga-')));
+  const d = page.locator('#dlgC .dg[aria-label^="Parcours"]');
+  await d.scrollIntoViewIfNeeded();
+  await d.locator('input[type=range]').fill(String(etapes.length - 1));
+  await page.waitForFunction(an => document.querySelector('#dlgC .dga b')?.textContent === String(an), etapes.at(-1).an);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('les animations s’arrêtent hors de l’écran et derrière une fiche', async () => {
   const {contexte, page, erreurs} = await ouvrir();
   const tourne = () => page.evaluate(async () => {
-    const g = document.querySelectorAll('#orrery .nd')[1], avant = g.getAttribute('transform');
+    const g = document.querySelectorAll('#orrery .dgn')[1], avant = g.style.transform;
     await new Promise(r => setTimeout(r, 400));
-    return g.getAttribute('transform') !== avant;
+    return g.style.transform !== avant;
   });
   const infinies = () => page.evaluate(async () => {
     await new Promise(r => setTimeout(r, 300));
@@ -921,7 +1113,8 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
   await aller('glossaire');
   assert.equal(await infinies(), 0, 'aucune animation sans fin devant le glossaire');
   assert.equal(await tourne(), false, 'le système des univers est arrêté hors de l’écran');
-  await aller('mondes');
+  await page.locator('#dmSvg .dgz').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#dmSvg .portail:not(.hors)');
   assert.ok(await infinies() > 0, 'les mondes s’animent quand ils sont visibles');
   await page.evaluate(() => { location.hash = 'p-thor'; });
   await page.waitForSelector('#dlg[open] h4');
@@ -933,24 +1126,165 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
   await contexte.close();
 });
 
-test('le réseau des équipes n’est calculé qu’une fois à l’écran', async () => {
+test('un diagramme de la page n’est calculé qu’à l’approche de l’écran, sans déplacer la suite, et ne bouge plus une fois posé', async () => {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion});
-    const places = () => page.locator('#graph g.ch[transform]').count();
-    assert.ok(await page.locator('#graph g.ch').count() > 100, 'les personnages sont dans le réseau');
+    const poses = () => page.locator('#graph .dgn:not(.hors)').count();
+    assert.ok(await page.locator('#graph .dgn').count() > 100, 'les personnages sont dans le réseau');
     await page.waitForTimeout(500);
-    assert.equal(await places(), 0, `${reducedMotion} : aucun calcul à l’ouverture de la page`);
+    assert.equal(await poses(), 0, `${reducedMotion} : aucun calcul à l’ouverture de la page`);
+    const hauteur = () => page.locator('#graph').evaluate(e => e.offsetHeight), avant = await hauteur();
     await page.locator('#graph').scrollIntoViewIfNeeded();
-    await page.waitForSelector('#graph g.ch[transform]', {state: 'attached'});
-    const trace = () => page.evaluate(() => document.querySelector('#graph g.ch').getAttribute('transform'));
-    const bouge = async () => { const avant = await trace(); await page.waitForTimeout(400); return await trace() !== avant; };
-    assert.equal(await bouge(), reducedMotion !== 'reduce', `${reducedMotion} : mouvement à l’écran`);
-    await page.evaluate(() => document.getElementById('accueil').scrollIntoView({behavior: 'instant'}));
-    await page.waitForTimeout(200);
-    assert.equal(await bouge(), false, `${reducedMotion} : arrêt hors de l’écran`);
+    await page.waitForFunction(() => { const h = document.querySelector('#graph .dg'); return !h.dataset.bouge && h.querySelector('.dgn:not(.hors)'); });
+    assert.equal(await hauteur(), avant, 'la place était réservée');
+    const trace = () => page.evaluate(() => [...document.querySelectorAll('#graph .dgn')].map(e => e.style.transform).join());
+    const repos = await trace();
+    await page.waitForTimeout(400);
+    assert.equal(await trace(), repos, `${reducedMotion} : rien ne bouge au repos`);
     assert.deepEqual(erreurs, []);
     await contexte.close();
   }
+});
+
+/* Les diagrammes de la page : bloc, vues proposées, vue d'ouverture */
+const CHRONO = ['3d', '2d', 'tunnel'], DEUX = ['3d', '2d'];
+const DE_LA_PAGE = {orrery: DEUX, histList: CHRONO, pyr: DEUX, vDia: DEUX, yggsvg: DEUX, spSvg: DEUX, dmSvg: DEUX, gauntlet: DEUX, graph: DEUX, sgList: CHRONO, mcuTrack: CHRONO, tvTrack: CHRONO, animTrack: CHRONO, hfTrack: CHRONO};
+const BARRES = {chDec: CHRONO, chType: DEUX, chCre: DEUX, chMcu: DEUX, chHors: DEUX, chTeam: DEUX};
+for (const largeur of [360, 1280]) {
+  test(`diagrammes de la page : tous en 3D et en 2D, en tunnel pour une chronologie, dans leur cadre (${largeur} px)`, async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    await page.evaluate(POSER);
+    const vus = await page.locator('main .dg').evaluateAll(l => l.map(h => [h.closest('[id]').id, h.dataset.vue, [...h.querySelectorAll('[data-v]')].map(b => b.dataset.v)]));
+    const attendus = [...Object.entries(DE_LA_PAGE).map(([id, v]) => [id, '3d', v]), ...Object.entries(BARRES).map(([id, v]) => [id, '2d', v])];
+    const ordre = l => l.map(x => JSON.stringify(x)).sort();
+    assert.deepEqual(ordre(vus), ordre(attendus), 'tout nouveau diagramme s’ajoute à cette liste');
+    /* Plus aucun dessin en dehors du moteur commun, du globe et de la Timeline */
+    assert.deepEqual(await page.locator('main canvas').evaluateAll(l => l.filter(c => !c.closest('.dg, #timeline')).map(c => c.id)), ['erCv']);
+    const defauts = await page.evaluate(async cas => {
+      const L = [];
+      for (const [id, , vues] of cas) for (const vue of vues) {
+        const h = document.querySelector(`#${id} .dg`), plat = h.querySelector('.dgb');
+        if (plat && vue === '2d') { h.scene.changer(vue, true); if (!plat.getClientRects().length) L.push(`${id} : barres absentes en 2D`); continue; }
+        await window.poserDiagramme(h, vue);
+        const z = h.querySelector('.dgz').getBoundingClientRect(), chrono = !!h.querySelector('input[type=range]'), els = [...h.querySelectorAll('.dgn')];
+        if (z.left < 0 || z.right > innerWidth + 1) L.push(`${id} ${vue} : cadre hors de la page`);
+        for (const e of els) {
+          if (e.matches('.hors')) { if (!chrono) L.push(`${id} ${vue} : absent ${e.textContent}`); continue; }
+          const q = e.querySelector('.po') || e, r = q.getBoundingClientRect();
+          if (!chrono && (r.left < z.left - 2 || r.right > z.right + 2 || r.top < z.top - 2 || r.bottom > z.bottom + 2)) L.push(`${id} ${vue} : hors du cadre ${e.textContent}`);
+          /* Une foule de points garde une cible réduite : la recherche et le filtre donnent le même accès */
+          if (e.matches('a, button') && !e.matches('.pt')) { const c = e.getBoundingClientRect(); if (Math.min(c.width, c.height) < 24) L.push(`${id} ${vue} : cible ${Math.round(c.width)}×${Math.round(c.height)} ${e.textContent}`); }
+        }
+        const noms = els.filter(e => !e.matches('.hors')).map(e => e.querySelector('.nm:not(.tu)')).filter(Boolean).map(e => [e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width);
+        noms.forEach(([a, r], i) => noms.slice(i + 1).forEach(([b, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) L.push(`${id} ${vue} : noms superposés ${a} / ${b}`); }));
+      }
+      return L;
+    }, attendus);
+    assert.deepEqual(defauts, []);
+    /* Le globe a ses deux vues ; à plat, tous les lieux de la Terre sont visibles */
+    const points = v => page.locator('#erV [data-v="' + v + '"]').click().then(() => page.waitForTimeout(400)).then(() => page.locator('#erCv').evaluate(c => c.offsetWidth / c.offsetHeight));
+    await page.locator('#erV').scrollIntoViewIfNeeded();
+    assert.ok(await points('2d') > 1.05, 'la carte à plat est plus large que haute');
+    assert.equal(await page.locator('#erV [aria-pressed=true]').getAttribute('data-v'), '2d');
+    assert.ok(Math.abs(await points('3d') - 1) < .02, 'le globe est rond');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+}
+
+test('diagrammes de la page : chaque élément mène à son détail, les recherches et les filtres suivent', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.evaluate(POSER);
+  const poser = (id, vue = '2d') => page.evaluate(([id, vue]) => window.poserDiagramme(document.querySelector(`#${id} .dg`), vue).then(() => {}), [id, vue]);
+  /* Un vrai toucher, au centre de l'élément : rien ne doit le recouvrir */
+  const toucher = s => page.locator(s).first().click();
+  const fermer = async () => { await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog[open]')); };
+
+  await poser('orrery');
+  await toucher('#orrery [data-id="1610"]');
+  assert.match(await page.locator('#vinfo').innerText(), /1610/);
+  assert.equal(await page.locator('#orrery .dgn[aria-pressed=true]').count(), 1);
+
+  await poser('yggsvg');
+  await toucher('#yggsvg .dgn:is(a, button)');
+  await page.waitForSelector('dialog[open]');
+  await fermer();
+
+  await poser('spSvg');
+  await toucher('#spSvg [data-i="1"]');
+  assert.ok(await page.locator('#spPop a[href^="#x-space-"]').isVisible());
+  await page.locator('#spBar input').fill('titan');
+  await page.waitForTimeout(300);
+  const eteints = await page.locator('#spSvg .dgn').evaluateAll(l => l.map(e => +getComputedStyle(e).opacity));
+  assert.ok(eteints.some(o => o < .5) && eteints.some(o => o > .9), 'la recherche met les résultats en avant');
+  await page.locator('#spBar input').fill('');
+
+  await poser('dmSvg');
+  await toucher('#dmSvg .portail');
+  await page.waitForSelector('#ddlg[open]');
+  await fermer();
+  /* Depuis le plein écran, une fiche s'ouvre par-dessus la page */
+  await page.locator('#dmSvg .dge').click();
+  await page.waitForSelector('#dgdlg[open] .portail');
+  await page.locator('#dgdlg [data-v="2d"]').click();
+  await page.waitForTimeout(300);
+  await toucher('#dgdlg .portail');
+  await page.waitForSelector('#ddlg[open]');
+  assert.equal(await page.locator('#dgdlg[open]').count(), 0);
+  assert.equal(await page.locator('#dmSvg .dg').count(), 1, 'le diagramme a repris sa place');
+  await fermer();
+
+  await poser('gauntlet');
+  await toucher('#gauntlet [data-i="3"]');
+  const gemme = await page.locator('#gemd h3').innerText();
+  assert.ok(gemme.includes(await page.locator('#gauntlet [data-i="3"] .nm').innerText()), gemme);
+  await page.locator('#gC').click();
+  assert.equal(await page.locator('#gauntlet .dg').getAttribute('data-vue'), '2d', 'la vue choisie est gardée');
+
+  await page.locator('#gFilt button').nth(1).click();
+  await poser('graph');
+  const membres = await page.locator('#graph a.pt').evaluateAll(l => l.map(e => +getComputedStyle(e).opacity < .5 || e.matches('.hors, .tu, .off')));
+  assert.ok(membres.some(Boolean), 'le filtre par équipe écarte des personnages');
+
+  await poser('vDia');
+  /* Un univers relié prend la place du premier, dans la même vue, sans perdre la place du clavier */
+  await page.locator('#vDia a[data-u="1610"]').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('#vDia .dg').getAttribute('aria-label'), /Univers Ultimate/);
+  assert.equal(await page.locator('#vDia .dg').getAttribute('data-vue'), '2d');
+  assert.equal(await page.evaluate(() => !!document.activeElement.closest('#vDia')), true, 'le clavier reste dans le diagramme');
+  await poser('vDia');
+  const perso = page.locator('#vDia a[href^="#p-"]:not(.hors)').first(), lien = await perso.getAttribute('href');
+  await perso.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(h => location.hash === h && document.querySelector('dialog[open]'), lien, {timeout: 8000});
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('graphiques à barres : ouverts en 2D, et chaque barre garde son nombre et sa fiche en 3D', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.evaluate(POSER);
+  const comparer = racine => page.evaluate(async racine => {
+    const L = [];
+    for (const h of document.querySelectorAll(`${racine} .dg:has(.dgb)`)) {
+      if (h.dataset.vue !== '2d') L.push(`${h.ariaLabel} : pas ouvert en 2D`);
+      const lire = (s, n) => [...h.querySelectorAll(s)].map(e => (e.getAttribute('href') || '') + ' ' + e.querySelector(n)?.textContent.trim());
+      const plat = lire('.br', '.v'), vol = lire('.dgl>*', '.nm b');
+      if (!plat.length || plat.join('|') !== vol.join('|')) L.push(`${h.ariaLabel} : ${plat.slice(0, 3)} / ${vol.slice(0, 3)}`);
+    }
+    return [document.querySelectorAll(`${racine} .dg:has(.dgb)`).length, L];
+  }, racine);
+  assert.deepEqual(await comparer('#chiffres'), [6, []]);
+  await page.evaluate(() => { location.hash = 'x-stats-sony-fox'; });
+  await page.waitForSelector('dialog[open] .dgb');
+  const [n, defauts] = await comparer('dialog[open]');
+  assert.ok(n >= 5, `${n} graphiques`);
+  assert.deepEqual(defauts, []);
+  /* Une suite d'années se traverse en tunnel */
+  assert.ok(await page.locator('dialog[open] .dg:has(.dgb) [data-v=tunnel]').count() > 0);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
 });
 
 describe('accessibilité', () => {
@@ -979,8 +1313,6 @@ describe('accessibilité', () => {
             rules: {'skip-link': {enabled: false}}
           });
           return resultat.violations.flatMap(v => v.nodes
-            /* Ces deux diagrammes tronquent ou coupent les noms affichés ; le nom lu reste complet */
-            .filter(n => !(v.id === 'label-content-name-mismatch' && document.querySelector(n.target.join(' '))?.closest('#vDia, #dmSvg')))
             .map(n => `${v.id} : ${n.target.join(' ')}`));
         });
         echecs.push(...violations.slice(0, 5).map(v => `${vue || 'page'} : ${v}`));
@@ -1024,14 +1356,14 @@ describe('accessibilité', () => {
 test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis les autres fiches', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const total = await page.locator('#cfGrid>*').count();
-  assert.equal(await page.locator('#cfR svg').count(), 0, 'portraits chargés trop tôt');
+  assert.equal(await page.locator('#cfR .dg').count(), 0, 'portraits chargés trop tôt');
   await page.locator('#cfF [data-f=E]').click();
   const ecran = await page.locator('#cfGrid>*').count();
   assert.ok(ecran > 5 && ecran < total);
   assert.equal(await page.locator('#cfGrid [href="#x-conflit-ecran-civil-war"]').count(), 1);
   /* Le diagramme ne charge ses portraits qu’à l’approche de l’écran */
   await page.locator('#cfS').scrollIntoViewIfNeeded();
-  await page.waitForSelector('#cfR svg');
+  await page.waitForSelector('#cfR .dg');
   /* Le chef d’Hydra de Secret Empire n’est pas le vrai Captain America */
   assert.ok(!(await page.locator('#cfR').innerHTML()).includes('Rick Jones'));
   /* Ni le Xavier de la Terre-838, tué par Wanda, le vrai Professeur X */
@@ -1039,7 +1371,7 @@ test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis
   assert.ok((await page.locator('#cfR').innerHTML()).includes('Magn'));
   assert.ok(!(await page.locator('#cfR').innerHTML()).includes('La Sorcière rouge'));
   await page.selectOption('#cfS', 'Knull');
-  assert.equal(await page.locator('#cfR svg a').count(), 5);
+  assert.equal(await page.locator('#cfR .dgl a').count(), 5);
   for (const [fiche, attendu] of [['p-knull', 'king-in-black'], ['x-saga-2006-civil-war', 'civil-war'], ['f-avengers-infinity-war', 'ecran-infinity-war']]) {
     await page.evaluate(h => { location.hash = h; }, fiche);
     await page.waitForSelector(`dialog[open] a[href="#x-conflit-${attendu}"]`, {state: 'attached'});
@@ -1051,23 +1383,30 @@ test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis
 for (const largeur of [1280, 360]) {
   test(`« Ça chauffe » : aucun trait ni numéro ne couvre un autre portrait en ${largeur} px`, async () => {
     const {contexte, page, erreurs} = await ouvrir({largeur});
+    await page.evaluate(POSER);
     const {vus, defauts} = await page.evaluate(async () => {
-      const defauts = [], centre = e => e.getAttribute('transform').match(/[-\d.]+/g).map(Number);
+      const defauts = [];
       let vus = 0;
       for (const href of [...document.querySelectorAll('#cfGrid a')].map(a => a.getAttribute('href'))) {
         document.querySelectorAll('dialog[open]').forEach(d => d.close());
         await new Promise(ok => { addEventListener('hashchange', ok, {once: true}); location.hash = href; });
-        const svg = document.querySelector('#xdC .cgraph'), noeuds = [...svg.querySelectorAll('a>g')].map(centre), numeros = [...svg.querySelectorAll('.cn')].map(t => centre(t.parentNode));
+        const scene = await window.poserDiagramme(document.querySelector('#xdC .dg')), {q, k, liens, bez} = scene.plan();
+        const noeuds = q.slice(0, -liens.length), numeros = q.slice(-liens.length);
         vus++;
-        for (const trait of svg.querySelectorAll('.cl')) {
-          const points = [];
-          for (let d = 0, l = trait.getTotalLength(); d <= l; d += 4) points.push(trait.getPointAtLength(d));
-          const loin = (n, q) => Math.hypot(n[0] - q.x, n[1] - q.y), bouts = [points[0], points.at(-1)];
-          for (const n of noeuds) if (bouts.every(q => loin(n, q) > 36) && points.some(q => loin(n, q) < 26)) defauts.push(`${href} : ${trait.textContent}`);
-        }
+        k.forEach((trait, j) => {
+          const loin = (n, p) => Math.hypot(n[0] - p[0], n[1] - p[1]);
+          noeuds.forEach((n, i) => {
+            if (i === liens[j].a || i === liens[j].b) return;
+            for (let t = 0; t <= 1; t += .01) if (loin(n, bez(trait, t)) < 26) { defauts.push(`${href} : trait ${j}`); return; }
+          });
+        });
         numeros.forEach((a, i) => {
           if (noeuds.some(n => Math.hypot(a[0] - n[0], a[1] - n[1]) < 33) || numeros.slice(i + 1).some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 21)) defauts.push(`${href} : numéro mal placé`);
         });
+        /* Ce qui est affiché est bien ce plan : chaque numéro est au centre de sa place */
+        const z = document.querySelector('#xdC .dgz').getBoundingClientRect(), c = scene.els.map(e => { const r = e.querySelector('.cn, .po').getBoundingClientRect(); return [r.left + r.width / 2 - z.left, r.top + r.height / 2 - z.top]; });
+        const bas = q.reduce((m, n, i) => n[1] > q[m][1] ? i : m, 0), haut = q.reduce((m, n, i) => n[1] < q[m][1] ? i : m, 0), e = (c[bas][1] - c[haut][1]) / (q[bas][1] - q[haut][1]);
+        if (!(e > .5) || c.some(([x, y], i) => Math.hypot(x - c[haut][0] - (q[i][0] - q[haut][0]) * e, y - c[haut][1] - (q[i][1] - q[haut][1]) * e) > 2)) defauts.push(`${href} : affichage différent du plan`);
       }
       return {vus, defauts};
     });
@@ -1081,10 +1420,10 @@ for (const largeur of [1280, 360]) {
 test('« Ça chauffe » : un numéro du diagramme affiche le texte de son combat, au toucher et au clavier', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   await page.evaluate(() => { location.hash = 'x-conflit-spider-verse'; });
-  const numero = k => page.locator(`#xdC .cnb[role=button][data-k="${k}"]`), panneau = page.locator('#xdC .cfp');
+  const numero = k => page.locator(`#xdC .cnb[aria-pressed][data-k="${k}"]`), panneau = page.locator('#xdC .cfp');
   await numero(0).waitFor();
   const recits = json('fiches.json').conflit['spider-verse'].due.map(d => d[2]);
-  assert.equal(await page.locator('#xdC .cnb[role=button]').count(), recits.length);
+  assert.equal(await page.locator('#xdC .cnb[aria-pressed]').count(), recits.length);
   assert.ok(!(await panneau.isVisible()));
   for (const k of [0, recits.length - 1]) {
     await numero(k).click();
@@ -1142,12 +1481,17 @@ test('sur grand écran, les listes sont entières', async () => {
 });
 
 test('les points des frises sont assez espacés pour être visés au doigt', async () => {
-  const {contexte, page} = await ouvrir({largeur: 360});
-  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['tvTrack', '.dot'], ['animTrack', '.dot'], ['sgList', '.pt'], ['histList', '.pt']]) {
-    const proches = await page.locator(`#${id} ${points}`).evaluateAll(l => {
-      const c = l.map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-      return c.flatMap((a, i) => c.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(d => d < 24).length;
-    });
+  const {contexte, page} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.evaluate(POSER);
+  for (const [id, points] of [['mcuTrack', '.dot'], ['hfTrack', '.dot'], ['tvTrack', '.dot'], ['animTrack', '.dot'], ['sgList', '.ev'], ['histList', '.ev']]) {
+    const {proches, total} = await page.evaluate(async ([id, points]) => {
+      const h = document.querySelector(`#${id} .dg`), scene = await window.poserDiagramme(h), {q} = scene.plan();
+      /* À l'écran, l'échelle est celle du plan : la place affichée de deux points visibles le confirme */
+      const [a, b] = scene.els.map((e, i) => [new DOMMatrix(e.style.transform), q[i], e]).filter(v => !v[2].matches('.hors'));
+      if (b && Math.abs((b[0].e - a[0].e) - (b[1][0] - a[1][0])) > 1) return {proches: -1};
+      return {total: h.querySelectorAll(points).length, proches: q.flatMap((a, i) => q.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(d => d < 24).length};
+    }, [id, points]);
+    assert.ok(total > 20, id);
     assert.equal(proches, 0, id);
   }
   await contexte.close();
@@ -1171,17 +1515,51 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
   await contexte.close();
 });
 
-test('les longues frises s’ouvrent sur les années récentes et gardent les noms de leurs lignes', async () => {
-  const {contexte, page} = await ouvrir({largeur: 360});
-  for (const id of ['hfTrack', 'tvTrack', 'animTrack']) {
-    const etat = await page.locator('#' + id).evaluate(tr => {
-      const cadre = tr.parentElement.getBoundingClientRect(), dedans = e => { const r = e.getBoundingClientRect(); return r.left >= cadre.left - 1 && r.right <= cadre.right + 1; };
-      return {choisie: dedans(tr.querySelector('.dot[aria-pressed=true]')), points: [...tr.querySelectorAll('.dot')].filter(dedans).length, lignes: [...tr.querySelectorAll('.lane span')].map(dedans)};
-    });
-    assert.ok(etat.choisie, `${id} : l’œuvre sélectionnée est hors du cadre`);
-    assert.ok(etat.points >= 5, `${id} : ${etat.points} points visibles`);
-    assert.ok(etat.lignes.length >= 4 && etat.lignes.every(Boolean), `${id} : noms de lignes hors du cadre`);
+test('frises : les trois vues s’ouvrent sur l’œuvre sélectionnée et gardent les noms de leurs lignes', async () => {
+  for (const largeur of [360, 1280]) {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    await page.evaluate(POSER);
+    for (const id of ['mcuTrack', 'hfTrack', 'tvTrack', 'animTrack']) for (const vue of ['3d', '2d', 'tunnel']) {
+      const etat = await page.evaluate(async ([id, vue]) => {
+        const h = document.querySelector(`#${id} .dg`);
+        await window.poserDiagramme(h, vue);
+        const cadre = h.querySelector('.dgz').getBoundingClientRect(), dedans = e => { const r = e.getBoundingClientRect(); return !e.closest('.hors') && r.left >= cadre.left - 1 && r.right <= cadre.right + 1 && r.top >= cadre.top - 1 && r.bottom <= cadre.bottom + 1; };
+        return {choisie: dedans(h.querySelector('.dot[aria-pressed=true] .po')), points: [...h.querySelectorAll('.dot .po')].filter(dedans).length, lignes: [...h.querySelectorAll('.dgr')].map(dedans)};
+      }, [id, vue]);
+      const dit = `${id}, ${vue}, ${largeur} px : ${JSON.stringify(etat)}`;
+      assert.ok(etat.choisie, `l’œuvre sélectionnée est hors du cadre (${dit})`);
+      /* Au bout du tunnel, il ne reste devant soi que les dernières œuvres */
+      assert.ok(etat.points >= (vue === 'tunnel' ? 2 : 5), `points visibles (${dit})`);
+      /* À plat, tous les noms ; en volume, un nom qui en couvrirait un autre peut manquer */
+      assert.ok(etat.lignes.length >= 3 && (vue === '2d' ? etat.lignes.every(Boolean) : etat.lignes.filter(Boolean).length >= Math.min(3, etat.lignes.length)), `noms de lignes (${dit})`);
+    }
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
   }
+});
+
+test('frises de l’histoire et des sagas : boutons, curseur, filtre et lecture montrent le texte de chaque étape', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  for (const [zone, filtres, lecture] of [['#histList', '#eraBtns', '#histPlay'], ['#sgList', '#sgDec', '#sgPlay']]) {
+    const d = page.locator(`${zone} .dg`), texte = () => d.locator('.dgi h3').innerText(), attendre = n => page.waitForFunction(([z, n]) => { const e = [...document.querySelectorAll(z + ' .ev')]; return e.findIndex(b => b.getAttribute('aria-pressed') === 'true') === n; }, [zone, n]);
+    await d.scrollIntoViewIfNeeded();
+    const noms = await d.locator('.ev .nm').allTextContents();
+    await d.locator('[data-m=avance]').click(); await attendre(1);
+    assert.ok((await texte()).startsWith(noms[1]), zone);
+    assert.equal(await d.locator('.dgi a.xmore').count(), 1, zone);
+    await d.locator('input[type=range]').fill(String(noms.length - 1)); await attendre(noms.length - 1);
+    assert.ok((await texte()).startsWith(noms.at(-1)), zone);
+    await d.locator('.ev').nth(noms.length - 1).click(); await attendre(noms.length - 1);
+    /* Un filtre redessine la frise dans la même vue */
+    await d.locator('[data-v=tunnel]').click();
+    await page.locator(`${filtres} button`).nth(2).click();
+    assert.ok(await d.locator('.ev').count() < noms.length, zone);
+    assert.equal(await d.getAttribute('data-vue'), 'tunnel', zone);
+    await page.locator(lecture).click(); await attendre(0);
+    await page.locator(lecture).click();
+    assert.equal(await page.locator(lecture).innerText(), '▶ Lecture animée');
+  }
+  assert.deepEqual(erreurs, []);
   await contexte.close();
 });
 
@@ -1539,7 +1917,7 @@ describe('Timeline', () => {
     /* Boutons assez grands pour le doigt */
     for (const r of await page.locator('#tl button:visible').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.width, r.height]))) assert.ok(r[0] >= 24 && r[1] >= 44, JSON.stringify(r));
 
-    await page.getByRole('button', {name: 'Plein écran', exact: true}).click();
+    await page.locator('#tlE').click();
     assert.ok(await page.locator('#tldlg[open] #tl').isVisible());
     for (const v of ['2d', 'tunnel', '3d']) { await page.locator(`#tl [data-v="${v}"]`).click(); await posee(page); assert.equal((await etatTl(page)).vue, v); }
     await page.getByRole('slider', {name: 'Année'}).fill('1963'); await posee(page);
@@ -1564,7 +1942,7 @@ describe('Timeline', () => {
     assert.ok(await page.locator('#tlHote #tl').isVisible());
 
     /* Un lien vers une section, suivi depuis une fiche, referme aussi le plein écran */
-    await page.getByRole('button', {name: 'Plein écran', exact: true}).click();
+    await page.locator('#tlE').click();
     await page.evaluate(() => { location.hash = 'x-verse-616'; });
     await page.waitForSelector('#xdlg[open] h4');
     await page.locator('#xdC a[href="#u-616"]').click();
@@ -1644,7 +2022,7 @@ describe('Timeline', () => {
   test('pincer à deux doigts plonge dans la Timeline', async () => {
     const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
     await aller(page);
-    await page.getByRole('button', {name: 'Plein écran', exact: true}).click(); await posee(page);
+    await page.locator('#tlE').click(); await posee(page);
     await page.locator('#tl [data-v="2d"]').click(); await posee(page);
     const echelle = async () => +(await etatTl(page)).echelle, avant = await echelle();
     await page.evaluate(() => {

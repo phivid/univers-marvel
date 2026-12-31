@@ -20,6 +20,7 @@ HTML, CSS, JavaScript et SVG sans framework. L'application s'ouvre telle quelle,
 | `app.js` | Code principal, tables des œuvres (`MCU`, `HORS`, `HGR`, `TELE`, `TGR`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
 | `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
 | `timeline.js` | Section Timeline : placement, caméra, dessin et commandes. Ses données viennent de `donneesTimeline()` dans `app.js`. |
+| `diagrammes.js` | Moteur commun des diagrammes : 3D, 2D, tunnel, plein écran (`window.UM3D`). |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `pages.js` | Adresse de la page publique de chaque sorte de fiche. |
 | `ouvrir.js`, `fiches.css` | Script et styles des pages publiques. |
@@ -47,12 +48,12 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - L'adresse d'une section (`#timeline`, `#mcu`…) ne change jamais, même quand la section est déplacée ou renommée : des liens partagés et les moteurs la visent (demandé le 31 décembre 2026). Le menu suit l'ordre de la page. Un test ouvre chaque adresse. Le défilement n'est animé (classe `doux`) qu'une fois les personnages affichés : pendant le chargement, il dépasserait la section demandée.
 - Les fiches qui ont une adresse (`#p-`, `#f-`, `#x-`) ont un bouton de partage, une icône nommée « Partager cette fiche » (`boutonPartage`, ajouté par `showSheet()`) : feuille de partage du téléphone, sinon lien copié. Il est dans le corps de la fiche : en 360 px, l'en-tête n'a pas la place. Il envoie une carte illustrée (image JPEG de 1080 × 1350 : portraits, titre, résumé sans révélations pour un film ou une série) avec le nom de la fiche et le lien en légende (demandé le 29 décembre 2026) ; sans envoi de fichier possible, le texte seul ; un lien copié reste seul. La carte est dessinée sur l'appareil par `dessineCarte()` au moment du partage : aucune image de Marvel n'entre dans le dépôt. Le navigateur n'accepte un partage que quelques secondes après un toucher : les images ont donc un délai court, et une carte refusée est gardée pour le toucher suivant. Un seul bouton pour tous les partages, sans sous-menu ni action à faire pour l'utilisateur (décidé le 29 décembre 2026, après essai d'un menu « Message / E-mail »). Dans un e-mail, la carte est donc une pièce jointe, et l'objet reste vide sur Android : Chrome ne transmet pas le titre quand on partage une seule image (`ShareHelper.java`, lu ce jour-là). Le lien envoyé est celui de la page publique de la fiche, suivi de `#app` : la messagerie y lit l'aperçu propre à la fiche, et `ouvrir.js` amène le lecteur dans l'application. Une sorte de fiche sans page garde son adresse en `#`, avec l'aperçu commun d'`index.html` (`icons/partage.jpg`).
 - L'en-tête d'une fiche de personnage se replie au défilement sans jamais rogner le nom : son `top` est calculé par `enTete`, pas fixé en CSS.
-- Diagramme des relations sous 640 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
-- À toute largeur, un trait entre deux personnages secondaires ne passe pas sous le personnage central (`fGraph` le courbe) : on le lui attribuerait.
+- Diagramme des relations à plat, sur un cadre de moins de 560 px : deux colonnes et le personnage central au milieu, sans défilement horizontal ni chevauchement.
+- À toute largeur, un trait entre deux personnages secondaires ne passe pas sous le personnage central (`fGraph` le courbe, en 2D comme en 3D) : on le lui attribuerait.
 - Aucune animation sans fin hors de l'écran ou derrière une fiche : les boucles JavaScript testent `inView()` et s'inscrivent dans `wakers` ; les animations CSS s'arrêtent sous la classe `fige`, posée sur les seules sections animées (la poser sur toute la page ralentit l'ouverture des fiches). Cela vaut aussi pour un calcul qui finit tout seul : le réseau des équipes ne se calcule qu'une fois à l'écran.
 - Ouverture sur réseau lent (mesurée le 31 décembre 2026) : la politique de sécurité étant dans une balise, Chrome n'anticipe aucun chargement et demande les scripts l'un après l'autre. Tout script de l'application a donc sa ligne `<link rel="preload" as="script">` dans l'en-tête d'`index.html` (un test le vérifie). Ne pas y ajouter les fichiers JSON : essayé, ils prennent le débit du code et la page répond plus tard.
 - Sous 640 px, les longues listes n'affichent que leur début : classe `plie` avec `p6`, `p8` ou `p12`, et un bouton `.deplier` juste après. Toute nouvelle longue liste fait de même ; un lien qui vise un de ses éléments passe par `montrer()`. La liste des personnages avance par 20 (60 sur grand écran).
-- Frises : deux points ne sont jamais à moins de 24 px l'un de l'autre (critère WCAG 2.5.8). Elles ajoutent une hauteur quand il le faut. Au-delà de 32 ans, une frise fait 30 px par année, ne date que tous les 5 ans et s'ouvre sur sa fin ; les noms des lignes restent visibles pendant le défilement.
+- Frises : à plat, deux points ne sont jamais à moins de 24 px l'un de l'autre (critère WCAG 2.5.8) ; `UM3D.frise()` ajoute une hauteur quand il le faut. Au-delà de 32 ans, une année fait 30 px et n'est datée que tous les 5 ans. La frise s'ouvre sur l'œuvre sélectionnée ; les noms des lignes restent au bord du cadre quand on avance.
 - Raccourcis de l'application installée : `./#rechercher` ouvre la recherche, `./#personnages` et `./#mcu` les sections. Les captures du manifeste sont prises sans les portraits (initiales) : ne pas mettre d'images de Marvel ou de Wikimedia dans le dépôt.
 
 ## Contenu
@@ -102,6 +103,23 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Chaque geste a son bouton et sa touche (critères WCAG 2.5.1, 2.5.7 et 2.1.1).
 - Rien n'est calculé avant l'approche de la section ni derrière une fiche ouverte (un lien partagé), et rien ne tourne quand rien ne bouge, hors de l'écran ou derrière une fiche. Les portraits ne sont demandés que lisibles et la vue posée, six à la fois.
 - Elle s'affiche sans attendre `bios.json`, le plus gros fichier, demandé en dernier (31 décembre 2026) : `donneesTimeline()` ne lit donc jamais `BIO`. Les surnoms et les liens avec les gemmes arrivent ensuite par l'événement `um:bios`, sans rien déplacer. Une page ouverte sur un personnage (`#p-`) demande les biographies tout de suite. `tests/pages.mjs` attend `um:bios` : sans lui, les pages publiques perdraient leurs biographies.
+
+## Diagrammes
+
+- Tous les diagrammes doivent s'afficher comme la Timeline, en 3D et en 2D, et en tunnel quand c'est une chronologie (demandé le 31 décembre 2026). Tous sont convertis : ceux des fiches (relations, lieux, affrontements, « Qui a affronté qui ? », personnages), les frises, la carte du multivers, la pyramide des puissances, les relations d'un univers, Yggdrasil, l'espace, les dimensions, le Gant, le réseau des équipes et les graphiques à barres. Tout nouveau diagramme passe par `UM3D` (`diagrammes.js`), sans bibliothèque, et s'ajoute à la liste du test « diagrammes de la page ». Deux exceptions ont leur propre dessin : la Timeline et le globe (d3), qui a aussi sa carte à plat (`#erV`).
+- Décisions de l'utilisateur, le même jour : ils s'ouvrent en 3D ; les graphiques à barres, eux, s'ouvrent en 2D et chaque barre garde son nombre ; le fond étoilé sombre est le même partout, thème clair compris.
+- `UM3D.poser(spec)` rend l'emplacement à insérer dans le HTML, `UM3D.monter(élément)` installe les scènes une fois le HTML en place. La forme de `spec` est décrite en tête de `diagrammes.js`. Les données restent dans `app.js`.
+- Le fond et les traits sont dessinés sur un canvas ; les portraits, lieux et numéros restent de vrais liens et boutons posés par-dessus, donc utilisables au clavier et par un lecteur d'écran. Ne pas dessiner de texte utile sur le canvas seul.
+- En 3D, un nom qui en couvrirait un autre s'efface mais reste lu ; tourner le diagramme ou l'atteindre au clavier le montre. L'angle de départ est calculé : c'est celui qui cache le moins de noms.
+- Chaque geste a son bouton ; un doigt tourne (3D) ou déplace (2D, chronologie), deux doigts rapprochent, la molette ne zoome qu'en plein écran ou avec Ctrl. Le plein écran (`#dgdlg`) reprend la même scène ; Retour ramène à la fiche.
+- Rien n'est dessiné au repos ni hors de l'écran. Un diagramme de la page (`loin`) ne se place qu'à l'approche de l'écran, sa hauteur étant réservée : les sections suivantes ne bougent pas.
+- Une foule (`pt` : réseau des équipes, personnages d'un univers, points des frises) est dessinée sur le canvas pendant un mouvement ; ses liens et boutons ne reprennent leur place qu'à l'arrêt. Sur un téléphone, déplacer des centaines d'éléments à chaque image saccaderait.
+- Graphiques à barres : `barres()` d'`app.js`. La vue 2D est la liste HTML d'origine (`feuille`), gardée dans les pages publiques ; en 3D, des barres couchées, ou des tours le long d'une avenue au-delà de douze ; les années et décennies ont aussi le tunnel.
+- Deux sortes de chronologie : `UM3D.chronologie()` espace les étapes par rang (événements, sagas, parcours d'un personnage) ; `UM3D.frise()` place les œuvres à leur date, sur une ligne par sorte.
+- À l'ouverture en 3D, aucun portrait ne passe devant le personnage central.
+- Un diagramme placé sur la fiche d'un personnage ne fait pas un lien de ce personnage : il mènerait à la fiche déjà ouverte.
+- La lisibilité (aucun chevauchement, aucun trait trompeur) se contrôle à plat, par `scene.plan()` ; la 3D, par le cadre, les noms superposés et la taille des cibles.
+- Fiche d'un personnage : « Ses relations en diagramme » montre seize proches au plus (`PROCHES`) et dit combien manquent ; « Son parcours, des comics à l'écran » suit l'ordre de publication et de sortie, espacé par étape et non par durée.
 
 ## Films hors MCU
 
@@ -155,7 +173,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Tout combattant a une fiche et figure dans un seul camp. Neuf personnages au plus pour les deux premiers camps, trois pour le troisième.
 - Un double (le Captain America d'Hydra, les Illuminati de la Terre-838, le Peter Parker de Miles, les habitants de la Terre-295) va dans `DOUBLES` (une liste par affrontement, ou par combat avec la clé `affrontement#n`) : ses combats ne comptent pas pour le vrai personnage dans « Qui a affronté qui ? ».
 - Dans le diagramme, chaque numéro est un bouton (demandé le 29 décembre 2026) : il affiche sous le diagramme le texte du combat (`combat()`), et met son trait en avant. Il n'y a pas d'autre liste des combats dans la fiche. Le panneau reste visible en bas de l'écran tant que le diagramme l'est.
-- « Qui a affronté qui ? » ne se dessine qu'à l'approche de l'écran : les images d'un SVG se chargent toutes d'un coup, au contraire de `loading="lazy"`.
+- « Qui a affronté qui ? » ne se dessine qu'à l'approche de l'écran.
 - Les fiches des personnages, sagas et films y renvoient d'elles-mêmes (8ᵉ indice de `CONFL` : adresse de la saga ou titre du film).
 
 ## Parcours de visionnage
@@ -265,7 +283,7 @@ npm test
 
 ## Limites connues (au 26 décembre 2026)
 
-- Timeline : fluidité mesurée dans Chromium sans carte graphique (30 à 45 images par seconde), pas sur un vrai téléphone.
+- Timeline : fluidité validée par l'utilisateur sur un vrai téléphone Android le 31 décembre 2026. Les diagrammes en 3D n'y ont pas encore été essayés.
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes (20 sur 961 font moins de 300 caractères, toutes déjà examinées : les sources consultées n'en disent pas plus), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 16 personnages sur 961 n'ont pas de portrait (initiales). Quinze n'ont aucune image à leur nom sur la Marvel Database, cherchés le 26 décembre 2026 puis, sous leurs autres noms et ceux de leurs acteurs, le 31 décembre 2026 : ne pas les redemander sans raison nouvelle. Films et séries anciens : Jake Berkowitz, Shake, Tom Kimball, Général Fleming, Julie Griffith, Amy Pratt, Bella Voshenko, Juzo Mamiya, Lou Brackett, Docteur Mobius. Animation : Emily Frankenstein, Cain (Leviathan), Docteur Cruller, Docteur Fump, Spike Hanrahan. Le seizième, Professeur Monster, n'a qu'une image, écartée par l'utilisateur.

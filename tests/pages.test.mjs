@@ -56,6 +56,12 @@ describe('pages publiques', () => {
     assert.deepEqual(defauts, []);
   });
 
+  test('une page garde les chiffres des graphiques à barres, sans les diagrammes qui demandent l’application', () => {
+    const equipe = contenu('equipes/XM/');
+    assert.ok((equipe.match(/class="br"/g) || []).length >= 3, 'barres de l’équipe');
+    for (const c of ['equipes/XM/', 'personnages/thor/', 'films-et-series/iron-man/', 'affrontements/civil-war/']) assert.doesNotMatch(contenu(c), /class="dg[ "]|<canvas/, c);
+  });
+
   test('le plan du site liste toutes les pages, et rien d’interne n’est publié', () => {
     const urls = [...readFileSync(join(dossier, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
     assert.deepEqual(urls, ['', ...bilan.chemins].map(c => ADRESSE + c));

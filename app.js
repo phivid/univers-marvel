@@ -1792,78 +1792,71 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bhb');if(tip){t
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.preventDefault();tip.remove();tip=null}});
 
 /* ---------- ORRERY ---------- */
-const svg=$('#orrery'),NS='http://www.w3.org/2000/svg',CX=300,CY=300,RR=[0,92,158,218,262],COL={c:'#e62429',f:'#4f86ff',a:'#2fc4ae'};
-let orb='';for(const r of RR.slice(1))orb+=`<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="#2c2a33" stroke-dasharray="3 6"/>`;
-orb+=`<circle cx="${CX}" cy="${CY}" r="58" fill="#e62429" opacity=".12"/><g class="nd" tabindex="0" role="button" data-id="616" aria-label="616 : Terre-616, univers principal"><circle cx="${CX}" cy="${CY}" r="40" fill="#e62429"/><circle cx="${CX-12}" cy="${CY-12}" r="14" fill="#ff6f73" opacity=".7"/><text x="${CX}" y="${CY+5}" text-anchor="middle" style="font:400 20px Anton,sans-serif;fill:#fff">616</text></g>`;
+const COL={c:'#e62429',f:'#4f86ff',a:'#2fc4ae'};
+/* Les diagrammes de la page se posent dans un bloc vide ; la scène rendue sert ensuite à la piloter */
+const pose=(el,spec)=>{$(el).innerHTML=UM3D.poser({loin:true,...spec});return UM3D.monter($(el))[0]};
+const cercle=(n,f)=>[...Array(n+1)].map((_,i)=>f(i/n*Math.PI*2));
+const bouleHTML=(tag,attrs,nom,col,cls='')=>`<${tag} class="dgn boule ${cls}" ${attrs} style="--c:${col}"><span class="po"></span><span class="nm">${esc(nom)}</span></${tag.split(' ')[0]}>`;
 const SH={62533:"Spider-Noir",20051:"Iron Man 2007",31690:"Marvel Heroes",517:"Realm of Champions",22145:"Midnight Suns",16720:"Hot Wheels",24610:"RacerVerse",TRN1630:"Bend and Flex",26238:"Epic Marvel",TRN1629:"Play-Doh",TRN1764:"Holiday Heroes",TRN1719:"Meet the FF",courts:"Courts",exc:"Excelsior",TRN1453:"Ultimate Comics",mhq:"Marvel HQ",33129:"Jeff",93342:"What The?!",13122:"LEGO",78210:"Phinéas et Ferb",16147:"Funko",TRN726:"Ant-Man courts",17154:"Hero Adventures",TRN896:"Battleworld",11052:"X-Men Evo",760207:"Spider-Man 03",135263:"4F 2006",26496:"Spectacular",904913:"Armored",91119:"Hero Squad",21127:"Marvel Knights",14042:"Disk Wars",17628:"Spider-Man 17",17741:"Future Avengers",21642:"Spidey",1226:"M.O.D.O.K.",32102:"Moon Girl",600026:"Super Heroes",6799:"Spider-Man 67",700089:"4F 1967",78909:"4F 1978",700974:"Chose 1979",700459:"Spider-Woman 79",8107:"Spider-Man 81",652975:"Pryde",534834:"Marvel Action",634962:"Surfer 98",751263:"Unlimited",730784:"United",800801:"Toei horreur",3488:"Ultimate Av.",199673:"Iron Man 2007",2772:"Strange animé",555326:"Next Avengers",8096:"Hulk vs.",10022:"Planet Hulk",101001:"Anime",14123:"Big Hero 6","heroes":"Heroes United","frost":"Frost Fight",12041:"USM",18878:"Rising",600001:"Cap 1944",400005:"Hulk TV",730911:"Spider-Man TV",57780:"Spidey",51778:"Toei",96173:"Strange 1978",600043:"Cap 1979",58470:"Howard",58627:"Punisher 1989",697064:"Cap 1990",635972:"Power Pack",700029:"Generation X",5724:"Nick Fury 1998",26320:"Blade",400083:"Hulk 2003",58732:"Punisher 2004",58460:"Man-Thing",47281:"War Zone",17040:'Legion',17372:'Gifted',helstrom:'Helstrom',raimi:'Raimi',webb:'Webb',ssu:'Venom',ffox:'4F',ff2015:'4F 2015',dfox:'Daredevil',grfilms:'Ghost Rider',midnight:'Midnight',bw:'Battleworld',sv:'Spider-Verse',wi:'What If',x97:'X-Men animé',yfn:'Spidey'};
 const ringNodes=[1,2,3,4].map(r=>VERSES.filter(v=>v.r===r));
-const ND=[];
-ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>{const a0=i/arr.length*Math.PI*2+ri*.6;ND.push({v,r:RR[ri+1],a0,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)});orb+=`<g class="nd" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc((/^\d+$/.test(v.num)?v.num:SH[v.id])+' : '+v.n)}"><circle r="${v.k==='c'?13:15}" fill="${COL[v.k]}" stroke="#0c0b10" stroke-width="3"/><circle r="5" cx="-4" cy="-4" fill="#fff" opacity=".35"/><text y="27" text-anchor="middle">${esc(/^\d+$/.test(v.num)?v.num:SH[v.id])}</text></g>`}));
-svg.innerHTML=orb;
-const gEls=[...svg.querySelectorAll('.nd')].slice(1);
-let paused=RM,tAcc=0,last=0,raf0=0;
-function place(t){gEls.forEach((g,i)=>{const n=ND[i],a=n.a0+t*n.sp;g.setAttribute('transform',`translate(${(CX+Math.cos(a)*n.r).toFixed(1)},${(CY+Math.sin(a)*n.r).toFixed(1)})`)})}
-function loop(now){raf0=0;tAcc+=Math.min(now-last,100)/1000;last=now;place(tAcc);spin()}
-/* Une image à la fois, et seulement si le système est à l'écran et en mouvement */
-function spin(){if(!raf0&&!paused&&inView(svg))raf0=requestAnimationFrame(loop)}
-place(0);sight.observe(svg);wakers.push(spin);
-$('#orbPause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',paused);e.currentTarget.textContent=paused?'Reprendre':'Pause';spin()};
-if(RM){$('#orbPause').textContent='Animation désactivée';$('#orbPause').disabled=true}
+/* En volume : un système dont chaque orbite est inclinée ; à plat, le même vu de dessus */
+const orbSc=(()=>{const RR=[0,92,158,218,262],ND=[],incl=[0,.1,-.16,.2,-.13],place=(n,t,m)=>{const a=n.a0+t*n.sp;return[Math.cos(a)*n.r*m,Math.sin(a)*n.r*m,n.ri]};
+ ringNodes.forEach((arr,ri)=>arr.forEach((v,i)=>ND.push({v,ri:ri+1,r:RR[ri+1],a0:i/arr.length*Math.PI*2+ri*.6,sp:[.05,.032,.022,.016][ri]*(ri%2?-1:1)})));
+ let t=0,ech=1,gr=1;const relief=([x,y,ri])=>[x,x*incl[ri],y],haut=([x,y])=>[x+ech*300,y+ech*300],libelle=v=>/^\d+$/.test(v.num)?v.num:SH[v.id];
+ const sc=pose('#orrery',{nom:'Carte interactive du multivers Marvel',tri:true,haut:560,hautM:390,oeil:{yaw:.5,pitch:.62},liens:[],
+  noeuds:[{r:30,centre:true,html:bouleHTML('button type="button"','data-id="616" aria-label="616 : Terre-616, univers principal"','616',COL.c,'soleil')},...ND.map(({v})=>({r:v.k==='c'?11:13,h:28,html:bouleHTML('button type="button"',`data-id="${v.id}" aria-label="${esc(libelle(v)+' : '+v.n)}"`,libelle(v),COL[v.k])}))],
+  traces:RR.slice(1).map(()=>({col:'#8d88a0',tiret:[3,6],a:.6})),
+  plat:l=>{ech=Math.min(l,660)/600;return{W:600*ech,H:600*ech+24,q:[haut([0,0]),...ND.map(n=>haut(place(n,t,ech)))],k:[],t:RR.slice(1).map(R=>cercle(60,a=>haut([Math.cos(a)*R*ech,Math.sin(a)*R*ech])))}},
+  volume:l=>{gr=l<560?.62:1;return{p:[[0,0,0],...ND.map(n=>relief(place(n,t,gr)))],k:[],t:RR.slice(1).map((R,i)=>cercle(60,a=>relief([Math.cos(a)*R*gr,Math.sin(a)*R*gr,i+1])))}},
+  actif:()=>inView($('#orrery')),tourne:(dt,plat,vol)=>{t+=dt;ND.forEach((n,i)=>{plat.q[i+1]=haut(place(n,t,ech));vol.p[i+1]=relief(place(n,t,gr))})},
+  clic:(b,sc)=>{sc.marquer(sc.els.indexOf(b));showVerse(b.dataset.id)}});
+ sight.observe($('#orrery'));wakers.push(sc.reveiller);
+ let pause=false;$('#orbPause').onclick=e=>{pause=!pause;e.currentTarget.setAttribute('aria-pressed',pause);e.currentTarget.textContent=pause?'Reprendre':'Pause';sc.jouer(!pause)};
+ if(RM){$('#orbPause').textContent='Animation désactivée';$('#orbPause').disabled=true}
+ return sc})();
 let CH=[];
 function showVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;const ppl=CH.filter(c=>String(c.u).split(/[ →]+/).includes(v.num)||c.u===v.id);
  const list=v.id==='616'?`<p class="small">${ppl.length} fiches de cette page vivent ici.</p>`:(ppl.length?`<p class="small">Fiches liées : ${ppl.map(c=>`<a href="#p-${c.s}">${esc(nomL(c))}</a>`).join(', ')}</p>`:'');
  $('#vinfo').innerHTML=`<h2>${esc(v.n)} ${v.num!=='—'?'· Terre-'+esc(v.num):''} ${v.b?bh(v.b):''}</h2><p class="small">${esc(v.d)} (${esc(v.y)})</p>${list}<a href="#u-${v.id}">Voir dans le multivers</a> ${more('verse',v.id)}`;
  }
-svg.addEventListener('click',e=>{const g=e.target.closest('.nd');if(g){showVerse(g.dataset.id)}});
-svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nd')){e.preventDefault();showVerse(e.target.closest('.nd').dataset.id)}});
 
 /* ---------- HISTOIRE ---------- */
 let era='';
 const ECOL={or:'#e62429',argent:'#4f86ff',bronze:'#2fc4ae',moderne:'#a98bff',mcu:'#f29a2e'};
-/* Défilement horizontal de la frise pour centrer le point i (lecture animée) */
-function hsTo(box,i){const s=box.parentElement,b=box.querySelectorAll('.pt')[i];if(b&&s.scrollWidth>s.clientWidth)s.scrollTo({left:parseFloat(b.style.left)-s.clientWidth/2,behavior:RM?'auto':'smooth'})}
-let frSel=-1,frPin=false,frTm=null,frPts=[],frL=[];
-function frClose(){clearTimeout(frTm);frSel=-1;frPin=false;const p=$('#frPop');if(p)p.hidden=true;frPts.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-expanded','false')});const h=$('#frHint');if(h)h.hidden=false}
-function frOpen(i,pin){clearTimeout(frTm);if(i<0||i>=frL.length)return;const pop=$('#frPop'),box=$('#histList'),b=frPts[i],h=frL[i];frSel=i;frPin=!!pin;
- frPts.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-expanded',k===i)});
- pop.innerHTML=`<div class="y">${h[0]}</div><a class="era" href="#x-era-${h.era[0]}">${esc(h.era[1])}</a><h3>${esc(h[1])} ${h.bh}</h3><p>${esc(h[2])}</p>${more('hist',slug(h[0]+' '+h[1]))}`;
- pop.style.setProperty('--c',ECOL[h.era[0]]);pop.hidden=false;$('#frHint').hidden=true;
- const W=box.clientWidth,pw=pop.offsetWidth,cx=parseFloat(b.style.left),l=Math.max(0,Math.min(W-pw,cx-pw/2));pop.style.left=l+'px';pop.style.setProperty('--cx',(cx-l)+'px');box.style.minHeight=Math.max(400,pop.offsetTop+pop.offsetHeight+16)+'px'}
-function frLayout(){const fr=$('#frTrack');if(!fr)return;const W=fr.clientWidth,pad=14,g=26;if(!W||!frL.length)return;
- const y0=Math.min(...frL.map(h=>h[0])),y1=Math.max(...frL.map(h=>h[0])),span=Math.max(1,y1-y0);
- const X=y=>pad+(y-y0)/span*(W-2*pad);
- [0,1].forEach(lane=>{const idx=frL.map((h,i)=>i).filter(i=>i%2===lane);const xs=idx.map(i=>X(frL[i][0]));
-  for(let k=1;k<xs.length;k++)xs[k]=Math.max(xs[k],xs[k-1]+g);
-  const over=xs.length?xs[xs.length-1]-(W-pad):0;if(over>0){xs[xs.length-1]-=over;for(let k=xs.length-2;k>=0;k--)xs[k]=Math.min(xs[k],xs[k+1]-g)}
-  idx.forEach((i,k)=>{frPts[i].style.left=xs[k]+'px'})});
- const step=[1,2,5,10,20,25,50].find(st=>st/span*(W-2*pad)>=54)||50;let tk='';for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step)tk+=`<span class="tick" style="left:${X(y)}px">${y}</span>`;
- fr.querySelectorAll('.tick').forEach(t=>t.remove());fr.insertAdjacentHTML('beforeend',tk);
- if(frSel>=0)frOpen(frSel,frPin)}
-function drawHist(){const E=era?ERAS.find(x=>x[0]===era):null;frL=HIST.filter(h=>!E||(h[0]>=E[2]&&h[0]<=E[3])).map(h=>{h.era=ERAS.find(e=>h[0]>=e[2]&&h[0]<=e[3]);h.bh=h[3]?bh(h[3]):'';return h});frSel=-1;frPin=false;
- $('#histList').innerHTML=`<div class="fr" id="frTrack"><div class="axis"></div>${frL.map((h,i)=>`<button type="button" class="pt ${i%2?'dn':'up'}" style="--c:${ECOL[h.era[0]]};top:${i%2?'88px':'44px'};animation-delay:${Math.min(i,20)*25}ms" data-i="${i}" aria-expanded="false" aria-controls="frPop" aria-label="${h[0]} : ${esc(h[1])}"></button>`).join('')}</div><p class="small fhint" id="frHint">Passez la souris sur un point (ou touchez-le) pour lire l'événement.</p><div class="fpop" id="frPop" role="region" aria-label="Détail de la date" aria-live="polite" hidden></div>`;
- frPts=$$('#frTrack .pt');frLayout()}
-{const box=$('#histList');
- box.addEventListener('pointerover',e=>{const b=e.target.closest('.pt');if(b&&e.pointerType!=='touch'&&!frPin)frOpen(+b.dataset.i,false);else if(e.target.closest('#frPop'))clearTimeout(frTm)});
- box.addEventListener('pointerout',e=>{if(frPin||e.pointerType==='touch')return;if(e.target.closest('.pt,#frPop')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pt,#frPop'))){clearTimeout(frTm);frTm=setTimeout(frClose,250)}});
- box.addEventListener('click',e=>{const b=e.target.closest('.pt');if(b){const i=+b.dataset.i;if(frSel===i&&frPin)frClose();else frOpen(i,true)}else if(!e.target.closest('#frPop'))frClose()});
- box.addEventListener('focusin',e=>{const b=e.target.closest('.pt');if(b&&!frPin)frOpen(+b.dataset.i,false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frSel>=0){const b=frPts[frSel];frClose();b&&box.contains(document.activeElement)&&b.focus()}});
- new ResizeObserver(frLayout).observe(box)}
+/* Frise d'événements (histoire de l'éditeur, sagas) : une étape par date ; le texte de l'étape atteinte s'affiche sous le dessin.
+   Éléments : {y année, nom, c couleur, html} */
+function evenements(box,nom,aide){let sc=null,L=[];
+ const lire=r=>{const p=sc.h.querySelector('.dgi');p.innerHTML=L[r].html;p.style.setProperty('--c',L[r].c);sc.els.forEach((e,k)=>e.setAttribute('aria-pressed',k===r))};
+ return{get n(){return L.length},aller:r=>sc.aller(r),draw(items){const vue=sc?.vue()||'3d';L=[...items].sort((a,b)=>a.y-b.y);
+  box.innerHTML=UM3D.poser({...UM3D.chronologie({nom,vue,items:L.map(o=>({an:o.y,nom:o.nom,col:o.c,html:`<button type="button" class="dgn et ev" aria-pressed="false" style="--c:${o.c}"><span class="po"><b>${o.y}</b></span><span class="nm">${esc(o.nom)}</span></button>`}))}),
+   loin:true,clic:(b,s)=>s.aller(s.els.indexOf(b)),arrive:lire,panneau:`<div class="dgi evt" role="region" aria-label="Étape choisie : ${esc(nom)}" aria-live="polite"><p class="small">${aide}</p></div>`});
+  [sc]=UM3D.monter(box)}}}
+/* Lecture animée d'une frise d'événements : bouton, frise, boutons qui la redessinent */
+function lecture(b,fr,filtres){let tm=null,k=0;const stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
+ b.onclick=()=>{if(tm){stop();return}k=0;b.textContent='■ Arrêter';const st=()=>{if(k>=fr.n){stop();return}fr.aller(k++)};st();tm=setInterval(st,RM?2600:1600)};
+ filtres.addEventListener('click',()=>{if(tm)stop()})}
+const histTL=evenements($('#histList'),'Frise de l’histoire de l’éditeur, de 1939 à aujourd’hui','Touchez une date, ou avancez d’étape en étape, pour lire l’événement.');
+function drawHist(){const E=era?ERAS.find(x=>x[0]===era):null;histTL.draw(HIST.filter(h=>!E||(h[0]>=E[2]&&h[0]<=E[3])).map(h=>{const e=ERAS.find(e=>h[0]>=e[2]&&h[0]<=e[3]);return{y:h[0],nom:h[1],c:ECOL[e[0]],
+ html:`<div class="y">${h[0]}</div><a class="era" href="#x-era-${e[0]}">${esc(e[1])}</a><h3>${esc(h[1])} ${h[3]?bh(h[3]):''}</h3><p>${esc(h[2])}</p>${more('hist',slug(h[0]+' '+h[1]))}`}}))}
 $('#eraBtns').innerHTML=`<button class="chip" data-e="" aria-pressed="true">Toutes</button>`+ERAS.map(e=>`<button class="chip" data-e="${e[0]}" aria-pressed="false">${esc(e[1])}</button>`).join('');
 $('#eraBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.e;$$('#eraBtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHist()};
 drawHist();
 $('#eraCards').innerHTML='<span class="small">Fiches des époques :</span>'+ERAS.map(e=>`<a class="chip xmore" style="margin:0" href="#x-era-${e[0]}">${esc(e[1])}</a>`).join('');
-{let tm=null,k=0;const b=$('#histPlay'),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
- b.onclick=()=>{if(tm){stop();frClose();return}k=0;b.textContent='■ Arrêter';const st=()=>{if(k>=frL.length){stop();return}hsTo($('#histList'),k);frOpen(k++,true)};st();tm=setInterval(st,RM?2600:1600)};
- $('#eraBtns').addEventListener('click',()=>{if(tm)stop()})}
+lecture($('#histPlay'),histTL,$('#eraBtns'));
 
 /* ---------- COSMOLOGIE ---------- */
 let cosI=1;
 const cosCh=i=>CH.filter(c=>(c.l??COSMO.length-1)===i).sort(parNom);
-function drawPyr(){$('#pyr').innerHTML=COSMO.map((c,i)=>`<button style="width:${30+i*10}%;background:${c[1]};color:${fgOn(c[1])};animation-delay:${i*80}ms" data-i="${i}" aria-pressed="${i===cosI}">${esc(c[0])}${CH.length?` <small>(${cosCh(i).length})</small>`:''}</button>`).join('')}
-drawPyr();
-function cos(i){cosI=i;const c=COSMO[i],L=cosCh(i);$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`+(CH.length?`<h4 style="margin:14px 0 0">${L.length} personnage${L.length>1?'s':''} avec une fiche</h4><ul class="cosl" style="--cc:${c[1]}">${L.map(x=>`<li><a href="#p-${x.s}">${esc(nomL(x))}</a></li>`).join('')}</ul>`:'<p class="small">Chargement des fiches…</p>')+more('cosmo',slug(c[0]));$$('#pyr button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
-$('#pyr').onclick=e=>{const b=e.target.closest('button');if(b)cos(+b.dataset.i)};cos(1);
+/* Une pyramide à étages : en volume, un bloc par étage ; à plat, un bandeau par étage. L'étiquette de chaque étage est un bouton */
+let pyrSc=null;
+function drawPyr(){const n=COSMO.length,vue=pyrSc?.vue()||'3d',PAS=50,faces=[];COSMO.forEach((c,i)=>{for(let k=0;k<5;k++)faces.push({col:c[1],n:i,o:[0,.12,.3,.42,.3][k]})});
+ pyrSc=pose('#pyr',{nom:'Pyramide des puissances cosmiques, de la plus haute à la plus humaine',vue,haut:560,oeil:{yaw:.55,pitch:.3},liens:[],faces,
+  noeuds:COSMO.map((c,i)=>({r:0,h:40,html:`<button type="button" class="dgn etage" data-i="${i}" aria-pressed="${i===cosI}" style="--c:${c[1]}"><span class="nm">${esc(c[0])}${CH.length?` <small>(${cosCh(i).length})</small>`:''}</span></button>`})),
+  plat:l=>{const W=Math.min(l,560),q=COSMO.map((_,i)=>[W/2,34+i*PAS]),f=[];COSMO.forEach((_,i)=>{const w=W*(.44+.54*i/(n-1))/2,y=q[i][1],b=[[W/2-w,y-22],[W/2+w,y-22],[W/2+w,y+22],[W/2-w,y+22]];for(let k=0;k<5;k++)f.push(b)});return{W,H:n*PAS+18,q,k:[],f}},
+  volume:l=>{const larg=i=>l<560?34+i*12:40+i*22,p=COSMO.map((_,i)=>[0,(i-(n-1)/2)*PAS,0]),f=[];/* Le nom descend jusqu'à la face avant de son étage */const noms=p.map((v,i)=>[0,v[1]+larg(i)*.6-20,0]);COSMO.forEach((_,i)=>{const w=larg(i),y=p[i][1],a=y-20,b=y+20,C=[[-w,-w],[w,-w],[w,w],[-w,w]];f.push(C.map(([x,z])=>[x,a,z]));for(let k=0;k<4;k++){const [x,z]=C[k],[u,v]=C[(k+1)%4];f.push([[x,a,z],[u,a,v],[u,b,v],[x,b,z]])}});return{p:noms,k:[],f}},
+  clic:b=>cos(+b.dataset.i)});pyrSc.marquer(cosI)}
+function cos(i){cosI=i;const c=COSMO[i],L=cosCh(i);$('#cosd').innerHTML=`<h3>${esc(c[0])} ${c[3]?bh(c[3]):''}</h3><p>${esc(c[2])}</p><p class="small">Niveau ${i+1} sur ${COSMO.length}, du plus puissant au plus humain.</p>`+(CH.length?`<h4 style="margin:14px 0 0">${L.length} personnage${L.length>1?'s':''} avec une fiche</h4><ul class="cosl" style="--cc:${c[1]}">${L.map(x=>`<li><a href="#p-${x.s}">${esc(nomL(x))}</a></li>`).join('')}</ul>`:'<p class="small">Chargement des fiches…</p>')+more('cosmo',slug(c[0]));pyrSc.marquer(i)}
+drawPyr();cos(1);
 document.querySelector('#cosmologie .lead').insertAdjacentHTML('beforeend',' '+bh("Ce classement n'est pas officiel : il change selon les auteurs et les époques (Al Ewing a par exemple ajouté le Premier Firmament dans Ultimates², en 2017)."));
 
 /* ---------- MULTIVERS ---------- */
@@ -1896,22 +1889,19 @@ let curV='616';
 const vShort=v=>SH[v.id]||(/^\d+$/.test(v.num)?v.num:v.n);
 function drawVMenu(){$('#vList').innerHTML=Object.entries(KN).map(([k,n])=>`<h4 class="k-${k}">${n}</h4>`+VERSES.filter(v=>v.k===k).map(v=>`<button type="button" class="k-${k}" role="menuitem" data-u="${v.id}" aria-current="${v.id===curV}"><span class="n">${esc(vNum(v))}</span><span>${esc(v.n)}</span></button>`).join('')).join('')}
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function vHilite(){const q=nrm($('#vSearch').value.trim()),d=$('#vDia'),h=$('#vHits');d.classList.toggle('searching',!!q);let n=0;d.querySelectorAll('a').forEach(a=>{const m=!!q&&a.dataset.q.includes(q);a.classList.toggle('hit',m);if(m)n++});h.textContent=q?(n?`${n} résultat${n>1?'s':''}`:'Aucun résultat dans ce diagramme'):''}
-function drawDia(v){const C=450,rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean),chs=vChars(v),N=chs.length,two=N>150;
- /* Tout tient dans 900x900 : 1 cercle (étiquettes vers l'extérieur) ou 2 cercles (le second a ses étiquettes vers l'intérieur) */
- const RU=two?95:N>70?150:185,R1=two?345:N>70?340:285,R2=250,n1=two?Math.round(N*R1/(R1+R2)):N;
- const rings=[{R:R1,list:chs.slice(0,n1),out:true}];if(two)rings.push({R:R2,list:chs.slice(n1),out:false});
- const sp=Math.min(...rings.map(r=>2*Math.PI*r.R/Math.max(1,r.list.length))),fs=Math.max(4.5,Math.min(12,sp*.85)),dot=Math.max(2.5,Math.min(9,sp*.32));
- let ln='',nd='';
- rel.forEach((u,i)=>{const a=-Math.PI/2+i/rel.length*Math.PI*2,x=C+Math.cos(a)*RU,y=C+Math.sin(a)*RU,r=two?10:17,lab=vShort(u);
-  ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.mid}" opacity=".4"/>`;
-  nd+=`<a href="#u-${u.id}" data-u="${u.id}" data-q="${esc(nrm(u.n+' '+u.num))}" aria-label="${esc(lab)} : univers ${esc(u.n)}"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(u.n)} (${esc(vNum(u))})</title><circle r="${r}" fill="${VC.mid}"/><text y="${r+14}" text-anchor="middle" style="font-size:${two?10:12}px">${esc(two&&lab.length>7?lab.slice(0,6)+'…':lab)}</text></g></a>`});
- rings.forEach(({R,list,out})=>list.forEach((c,i)=>{const deg=-90+(i+.5)/list.length*360,a=deg*Math.PI/180,x=C+Math.cos(a)*R,y=C+Math.sin(a)*R,left=Math.cos(a)<0,rot=left?deg+180:deg,
-  towardEnd=out?!left:left,anchor=towardEnd?'start':'end',tx=(towardEnd?1:-1)*(dot+5),
-  room=out?C-R-dot-8:R-dot-8-(RU+(two?28:0)),mx=Math.max(6,Math.floor(room/(fs*.52))),lab=nomC(c).length>mx?nomC(c).slice(0,mx-1)+'…':nomC(c);
-  if(N<=150)ln+=`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${VC.chr}" opacity="${N>60?.07:.12}"/>`;
-  nd+=`<a href="#p-${c.s}" data-q="${esc(nrm(nomC(c)+' '+(c.vo||'')+' '+c.n+' '+c.r))}" aria-label="${esc(nomC(c))} : fiche"><g class="nd2" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>Fiche : ${esc(nomC(c))}</title><circle r="${dot.toFixed(1)}" fill="${VC.chr}"/><text transform="rotate(${rot.toFixed(1)}) translate(${tx.toFixed(1)},${(fs*.33).toFixed(1)})" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(lab)}</text></g></a>`}));
- $('#vDia').innerHTML=ln+`<g class="ctr"><circle cx="${C}" cy="${C}" r="${two?44:62}" fill="${COL[v.k]}" opacity=".18"/><circle cx="${C}" cy="${C}" r="${two?34:48}" fill="${COL[v.k]}" stroke="var(--bg)" stroke-width="3"/><text x="${C}" y="${C+(two?6:8)}" text-anchor="middle" style="font-size:${two?18:24}px">${esc(/^\d+$/.test(v.num)?v.num:vShort(v).slice(0,10))}</text></g>`+nd;vHilite()}
+let vSc=null,vQ=[];
+function vHilite(){const q=nrm($('#vSearch').value.trim()),l=q?vQ.flatMap((t,i)=>t.includes(q)?[i]:[]):null;vSc?.filtrer(l);if(l?.length)vSc.montrer(l[0]);$('#vHits').textContent=l?(l.length?`${l.length} résultat${l.length>1?'s':''}`:'Aucun résultat dans ce diagramme'):''}
+/* L'univers choisi au centre, les univers en relation autour, puis ses personnages : avec leur portrait jusqu'à quarante, en nuée de points au-delà */
+function drawDia(v){const rel=(ADJ[v.id]||[]).map(id=>VERSES.find(x=>x.id===id)).filter(Boolean),chs=vChars(v),N=chs.length,pt=N>40,m=rel.length,vue=vSc?.vue()||'3d',num=/^\d+$/.test(v.num)?v.num:vShort(v);
+ vQ=['',...rel.map(u=>nrm(u.n+' '+u.num)),...chs.map(c=>nrm(nomC(c)+' '+(c.vo||'')+' '+c.n+' '+c.r))];
+ const noeuds=[{r:34,centre:true,html:`<span class="dgn boule soleil" style="--c:${COL[v.k]}"><span class="po"></span><span class="nm">${esc(num)}</span></span>`},
+  ...rel.map(u=>({r:14,html:bouleHTML('a',`href="#u-${u.id}" data-u="${u.id}" aria-label="${esc(vShort(u))} : univers ${esc(u.n)}"`,vShort(u),'#b57cff')})),
+  ...chs.map(c=>pt?{r:6,h:22,pt:true,col:VC.chr,html:`<a class="dgn pt" href="#p-${c.s}" style="--c:${VC.chr}"><span class="po"></span><span class="nm">${esc(nomC(c))}</span></a>`}:{r:20,html:noeud(c.n,VC.chr)})];
+ const plat=l=>{const rU=m?Math.max(74,m*46/6.283):0,q=[[0,0],...rel.map((_,i)=>{const a=-Math.PI/2+i/m*Math.PI*2;return[Math.cos(a)*rU,Math.sin(a)*rU]})],pas=pt?26:76;let R=Math.max(rU+(pt?44:78),pt?70:96),i=0;
+   while(i<N){const n=Math.min(N-i,Math.floor(2*Math.PI*R/pas));for(let k=0;k<n;k++){const a=-Math.PI/2+(k+.5)/n*Math.PI*2;q.push([Math.cos(a)*R,Math.sin(a)*R])}i+=n;R+=pas}
+   const D=Math.max(...q.map(p=>Math.hypot(...p)))+56,W=2*Math.max(D,Math.min(l,700)/2);q.forEach(p=>{p[0]+=W/2;p[1]+=D-8});return{W,H:2*D,q,k:rel.map((_,i)=>UM3D.droit([...q[0],0],[...q[i+1],0]))}};
+ const volume=l=>{const nar=l<560,p=[[0,0,0],...UM3D.sphere(m,nar?84:120,nar?84:104),...UM3D.sphere(N,nar?pt?190:150:pt?270:240,nar?pt?235:200:pt?235:190)];return{p,k:rel.map((_,i)=>UM3D.droit(p[0],p[i+1]))}};
+ vSc=pose('#vDia',{nom:`Diagramme des relations de l’univers : ${v.n}`,vue,tri:true,haut:620,hautM:440,hautPlat:760,noeuds,plat,volume,liens:rel.map((_,i)=>({a:0,b:i+1,col:'#b57cff'})),fils:N<=150?chs.map((_,i)=>[0,m+1+i]):[]});vHilite()}
 function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;curV=id;
  $('#vCur').textContent=v.n;drawVMenu();
  const rel=(ADJ[id]||[]).length,n=CH.length?vChars(v).length:0;
@@ -1940,32 +1930,35 @@ document.addEventListener('click',e=>{if(!e.target.closest('.vsw'))$('#vRes').hi
  document.addEventListener('click',e=>{if(!e.target.closest('.vmenu'))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!l.hidden){close();b.focus()}});
  $('#vDia').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
-  if(a.dataset.u)selectVerse(a.dataset.u);
+  if(a.dataset.u){selectVerse(a.dataset.u);/* Au clavier, on reste dans le nouveau diagramme */if(!e.detail)$(`#vDia [data-v="${vSc.vue()}"]`).focus({preventScroll:true})}
   else location.hash=a.getAttribute('href').slice(1)});
  /* Depuis une fiche, le lien vers un univers navigue normalement : Retour ramène à la fiche */
- document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#u-"]');if(a&&!a.closest('#vDia')&&!a.closest('dialog')){e.preventDefault();selectVerse(a.getAttribute('href').slice(3),true)}});
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#u-"]');if(a&&!e.defaultPrevented&&!a.closest('dialog')){e.preventDefault();selectVerse(a.getAttribute('href').slice(3),true)}});
 }
 selectVerse('616');
 
 /* ---------- MONDES ---------- */
-const ys=$('#yggsvg');
-let yg=`<path d="M250 540 C240 470 255 420 250 280 C245 200 260 140 250 70" stroke="#7a5a3a" stroke-width="22" fill="none" stroke-linecap="round"/>`;
-REALMS.forEach(r=>{yg+=`<path d="M250 ${r[2]+ (r[1]===250?0:20)} Q ${(250+r[1])/2} ${r[2]-30} ${r[1]} ${r[2]}" stroke="#8c6a45" stroke-width="7" fill="none" stroke-linecap="round"/>`});
-yg+=`<path d="M250 520 q-80 10 -150 30 M250 520 q80 10 150 30 M250 530 q-30 15 -60 25 M250 530 q30 15 60 25" stroke="#6b4c2e" stroke-width="6" fill="none" stroke-linecap="round"/>`;
 const RC=['#e8b923','#3fa36b','#8fd3ff','#b07a3c','#2f6bd8','#9fd8ee','#5a4d7a','#e65a1e','#7a8a96'];
-REALMS.forEach((r,i)=>{yg+=`<g class="rl" tabindex="0" role="button" data-i="${i}" aria-label="${esc(r[0])}"><circle cx="${r[1]}" cy="${r[2]}" r="30" fill="${RC[i]}" stroke="var(--card)" stroke-width="4"/><circle cx="${r[1]-9}" cy="${r[2]-9}" r="9" fill="#fff" opacity=".35"/><text x="${r[1]}" y="${r[2]+48}" text-anchor="middle">${esc(r[0])}</text></g>`});
-ys.innerHTML=yg;
+/* L'arbre-monde : à plat, comme une gravure ; en volume, les branches partent tout autour du tronc */
+const yggSc=(()=>{const tronc=[[250,548],[243,480],[247,410],[251,340],[249,280],[246,210],[251,140],[250,70]],racines=[[-150,40],[-90,30],[90,30],[150,40]],
+ courbe=(a,m,b)=>[...Array(13)].map((_,i)=>{const t=i/12,u=1-t;return a.map((v,k)=>u*u*v+2*u*t*m[k]+t*t*b[k])}),
+ /* Profondeur de chaque royaume : ceux de gauche et de droite alternent devant et derrière */
+ prof=REALMS.map((r,i)=>r[1]===250?0:(i%2?1:-1)*(70+(i*37)%60)),
+ br=REALMS.map((r,i)=>courbe([250,r[2]+(r[1]===250?0:34),0],[(250+r[1])/2,r[2]-26,prof[i]*.5],[r[1],r[2],prof[i]])),ra=racines.map(([x,y],i)=>courbe([250,520,0],[250+x*.5,524,(i%2?60:-60)*.5],[250+x,520+y,i%2?90:-90])),
+ T=[tronc.map(p=>[...p,0]),...br,...ra],v=([x,y,z])=>[x-250,(y-300)*.95,z];
+ return pose('#yggsvg',{nom:'Arbre Yggdrasil et les Neuf Royaumes',haut:580,tri:true,liens:[],traces:[{col:'#8a6440',larg:22,a:1,gros:1},...br.map(()=>({col:'#a87b4e',larg:7,a:1,gros:1})),...ra.map(()=>({col:'#7d5936',larg:6,a:1,gros:1}))],
+  noeuds:REALMS.map((r,i)=>({r:25,html:bouleHTML('button type="button"',`data-i="${i}" aria-haspopup="dialog"`,r[0],RC[i])})),
+  plat:l=>{const nar=l<560,e=nar?l/500:1,W=nar?l:Math.min(l,760),f=([x,y])=>[W/2+(x-250)*(nar?e*.92:1.25),y*.96+4];return{W,H:575,q:REALMS.map(r=>f([r[1],r[2]])),k:[],t:T.map(l=>l.map(f))}},
+  volume:()=>({p:REALMS.map((r,i)=>v([r[1],r[2],prof[i]])),k:[],t:T.map(l=>l.map(v))}),clic:(b,sc)=>{sc.quitter();realm(+b.dataset.i)}})})();
 const rdlg=$('#rdlg');
 function realm(i){const r=REALMS[i],bg=RC[i],fg=fgOn(bg);
  $('#rdC').innerHTML=`<div class="mh" style="background:${bg};color:${fg}"><div><h3 id="rdT">${esc(lieuL(r[0]))}</h3><span>Royaume ${i+1} sur ${REALMS.length} d'Yggdrasil</span></div><button class="xbtn" id="rdX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(r[3])}</p><dl><dt>Dans le MCU</dt><dd>${esc(r[4])}</dd></dl><p class="small">Les Neuf Royaumes apparaissent dès Journey into Mystery (1962). Les comics ont révélé en 2014 un dixième royaume, Heven, celui des anges.</p></div>`;
  $('#rdC .mb').insertAdjacentHTML('beforeend',xExtra('realm',slug(r[0])));
   $('#rdX').onclick=()=>rdlg.close();
- $$('#yggsvg .rl circle:first-child').forEach((c,j)=>c.setAttribute('stroke',j===i?'#e62429':'var(--card)'));
+ yggSc.marquer(i);
  showSheet(rdlg)}
 rdlg.addEventListener('click',e=>{if(e.target===rdlg)rdlg.close()});
-rdlg.addEventListener('close',()=>$$('#yggsvg .rl circle:first-child').forEach(c=>c.setAttribute('stroke','var(--card)')));
-ys.onclick=e=>{const g=e.target.closest('.rl');if(g)realm(+g.dataset.i)};
-ys.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rl')){e.preventDefault();realm(+e.target.closest('.rl').dataset.i)}};
+rdlg.addEventListener('close',()=>yggSc.marquer(-1));
 
 /* ----- Outils communs : tuile flottante + barre « burger + recherche » ----- */
 const tileHTML=(p,extra)=>`<h3>${esc(lieuL(p[0]))}</h3><p>${esc(p[1])}</p>${p[2]?`<span class="tag f">${esc(p[2])}</span>`:`<span class="tag">Comics seulement</span>`}${extra?`<p class="small" style="margin:10px 0 0">${extra}</p>`:''}`;
@@ -1992,12 +1985,10 @@ function finderBar(host,pre,label,names,pick,query){host.className='vbar';
 
 /* ----- Planètes et lieux de l'espace : un petit univers ----- */
 {
-const NSP='http://www.w3.org/2000/svg';
-/* x, y, rayon, couleur claire, couleur sombre, type de rendu (positions et teintes choisies pour la mise en scène) */
+/* x, y, rayon, couleur claire, couleur sombre, type de rendu (positions, profondeurs et teintes choisies pour la mise en scène) */
 const SPS=[[130,120,40,'#7be0b0','#1f6b5a','plain'],[340,90,30,'#a98bff','#3a2a6e','bands'],[570,130,44,'#f0a8d8','#7a2d6b','ring'],[690,270,38,'#f4b862','#8a4a14','bands'],
 [165,300,36,'#ffe27a','#c28a14','moon'],[420,270,42,'#d8b46a','#5a4020','bands'],[610,410,34,'#a89a86','#4a4036','skull'],[110,500,34,'#8ff0ff','#2a6fb8','plain'],
 [330,480,40,'#58b0ff','#1c6fb0','earth'],[520,580,26,'#d6d6de','#6c6c78','crater'],[710,540,36,'#e05a5a','#3b0f2a','plain'],[235,640,34,'#e0e0e0','#444','patch']];
-const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
 function planet(i,[x,y,r,c1,c2,k]){
  const defs=`<radialGradient id="pg${i}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient><radialGradient id="gl${i}"><stop offset=".5" stop-color="${c1}" stop-opacity=".35"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient><clipPath id="cp${i}"><circle r="${r}"/></clipPath>`;
  const sh=`<circle r="${r}" fill="url(#shd)"/>`,base=`<circle r="${r}" fill="url(#pg${i})"/>`;let back='',body='',front='';
@@ -2009,22 +2000,16 @@ function planet(i,[x,y,r,c1,c2,k]){
  else if(k==='patch')body=`<g clip-path="url(#cp${i})"><rect x="${-r}" y="${-r}" width="${r}" height="${r}" fill="#e05a5a"/><rect x="0" y="${-r}" width="${r}" height="${r}" fill="#4f86ff"/><rect x="${-r}" y="0" width="${r}" height="${r}" fill="#3fa36b"/><rect x="0" y="0" width="${r}" height="${r}" fill="#f2c14e"/><path d="M${-r} 0H${r}M0 ${-r}V${r}" stroke="#111" stroke-width="3"/></g>`+sh;
  else if(k==='skull')body=`<ellipse rx="${r*.95}" ry="${r*.82}" fill="url(#pg${i})"/><ellipse cx="${-r*.34}" cy="${-r*.08}" rx="${r*.22}" ry="${r*.26}" fill="#15110d"/><ellipse cx="${r*.34}" cy="${-r*.08}" rx="${r*.22}" ry="${r*.26}" fill="#15110d"/><path d="M${-r*.12} ${r*.2}L0 ${r*.05}L${r*.12} ${r*.2}Z" fill="#15110d"/><g fill="#ffd27a"><circle cx="${-r*.5}" cy="${r*.45}" r="2.2"/><circle cx="${r*.1}" cy="${r*.58}" r="2.2"/><circle cx="${r*.55}" cy="${r*.35}" r="2.2"/><circle cx="${r*.3}" cy="${-r*.6}" r="2.2"/></g>`;
  else body=base+sh;
- return `<defs>${defs}</defs><circle r="${r*1.5}" fill="url(#gl${i})"/>${back}<g class="body">${body}</g>${front}<circle class="halo" r="${r*1.35+8}"/>`}
-const sv=$('#spSvg'),scn=$('#spScn'),pop=$('#spPop');
-let s=`<defs><radialGradient id="shd" cx=".3" cy=".25" r=".95"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><radialGradient id="nb1"><stop offset="0" stop-color="#6a3fc9" stop-opacity=".35"/><stop offset="1" stop-color="#6a3fc9" stop-opacity="0"/></radialGradient><radialGradient id="nb2"><stop offset="0" stop-color="#e62429" stop-opacity=".25"/><stop offset="1" stop-color="#e62429" stop-opacity="0"/></radialGradient></defs><rect width="800" height="700" fill="#0c0b10"/><ellipse cx="220" cy="180" rx="320" ry="230" fill="url(#nb1)"/><ellipse cx="620" cy="520" rx="330" ry="250" fill="url(#nb2)"/>`;
-for(let i=0;i<150;i++){const x=rng()*800,y=rng()*700,r=.5+rng()*1.3;s+=`<circle class="${i%5?'':'st'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.3+rng()*.6).toFixed(2)}" style="animation-delay:${(rng()*3).toFixed(1)}s"/>`}
-SPACE.forEach((p,i)=>{const [x,y,r]=SPS[i];s+=`<g class="pn" tabindex="0" role="button" data-i="${i}" aria-label="${esc(p[0])}" transform="translate(${x},${y})"><g class="pw" style="animation-delay:${-i*.9}s;animation-duration:${6+i%4}s">${planet(i,SPS[i])}<text y="${r+24}" text-anchor="middle">${esc(p[0])}</text></g></g>`});
-sv.innerHTML=s;
-const pns=$$('#spSvg .pn'),tp=popper(pop,scn,i=>tileHTML(SPACE[i])+more('space',slug(SPACE[i][0])),i=>pns[i].querySelector('.body').getBoundingClientRect());
-const hl=set=>{sv.classList.toggle('srch',set.length>0);pns.forEach((g,i)=>g.classList.toggle('hit',set.includes(i)))};
-const fb=finderBar($('#spBar'),'sp','Lieu de l\'espace',SPACE.map(p=>lieuL(p[0])),i=>{hl([i]);tp.open(i,true)},q=>{tp.close();const m=q?SPACE.map((p,i)=>nrm(lieuL(p[0])+' '+p[1]+' '+p[2]).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
-sv.addEventListener('pointerover',e=>{const g=e.target.closest('.pn');if(g&&e.pointerType!=='touch'&&!tp.pin)tp.open(+g.dataset.i,false)});
-sv.addEventListener('pointerout',e=>{if(e.target.closest('.pn')&&e.pointerType!=='touch')tp.later()});
-sv.addEventListener('click',e=>{const g=e.target.closest('.pn');if(g){const i=+g.dataset.i;if(tp.sel===i&&tp.pin)tp.close();else{tp.open(i,true);hl([i]);fb.setCur(lieuL(SPACE[i][0]))}}else{tp.close();if(!$('#spBar input').value)hl([])}});
-sv.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pn')){e.preventDefault();e.target.closest('.pn').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-sv.addEventListener('focusin',e=>{const g=e.target.closest('.pn');if(g&&!tp.pin)tp.open(+g.dataset.i,false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')tp.close()});
-addEventListener('resize',()=>tp.refresh());
+ return `<defs>${defs}</defs><circle r="${r*1.5}" fill="url(#gl${i})"/>${back}<g class="body">${body}</g>${front}`}
+const R=SPS.map(p=>p[2]),nom=i=>lieuL(SPACE[i][0]),dessin=(i,v=2.3)=>`<svg viewBox="${-R[i]*v} ${-R[i]*v} ${2*R[i]*v} ${2*R[i]*v}" aria-hidden="true">${planet(i,SPS[i])}</svg>`;
+$('#spBar').insertAdjacentHTML('afterend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="shd" cx=".3" cy=".25" r=".95"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></svg>');
+const sc=pose('#spSvg',{nom:'Planètes et lieux de l’espace Marvel',tri:true,haut:600,hautM:480,taille:1,liens:[],
+ noeuds:SPACE.map((p,i)=>({r:R[i]*.8,html:`<button type="button" class="dgn astre" data-i="${i}" aria-pressed="false"><span class="po">${dessin(i)}</span><span class="nm">${esc(p[0])}</span></button>`})),
+ plat:l=>l<560?{W:l,H:4*128,q:SPACE.map((_,i)=>[l*[.18,.5,.79][i%3],48+Math.floor(i/3)*128]),k:[]}:{W:800,H:700,q:SPS.map(p=>[p[0],p[1]]),k:[]},
+ volume:l=>{const [a,b]=l<560?[.36,.62]:[.8,.6];return{p:SPS.map((p,i)=>[(p[0]-410)*a,(p[1]-360)*b,((i*5)%12-5.5)*(l<560?26:44)]),k:[]}},
+ clic:b=>ouvrir(+b.dataset.i),panneau:'<div class="dgi" id="spPop" role="region" aria-label="Détail de la planète" aria-live="polite" hidden></div>'});
+function ouvrir(i){const p=sc.h.querySelector('.dgi');sc.marquer(i);p.hidden=false;p.innerHTML=tileHTML(SPACE[i])+more('space',slug(SPACE[i][0]));fb.setCur(nom(i))}
+const fb=finderBar($('#spBar'),'sp','Lieu de l\'espace',SPACE.map((_,i)=>nom(i)),i=>{sc.filtrer(null);sc.montrer(i);ouvrir(i)},q=>{const m=q?SPACE.map((p,i)=>nrm(nom(i)+' '+p[1]+' '+p[2]).includes(q)?i:-1).filter(i=>i>=0):[];sc.filtrer(q?m:null);if(m.length)sc.montrer(m[0]);return m});
 }
 
 /* ----- Lieux de la Terre : un globe à faire tourner ----- */
@@ -2042,7 +2027,8 @@ if(!window.d3){wrap.innerHTML='<p class="small" style="padding:16px;color:#ddd">
 else{
 const ctx=cv.getContext('2d'),rad=Math.PI/180,deg=180/Math.PI;
 const it=EARTH.map((p,i)=>({p,i,g:EG[p[0]]||null}));
-const proj=d3.geoOrthographic().clipAngle(90).precision(.4).rotate([-15,-25,0]),path=d3.geoPath(proj,ctx),grat=d3.geoGraticule10(),sph={type:'Sphere'};
+/* Le globe, ou la même carte à plat */
+const boule=d3.geoOrthographic().clipAngle(90).precision(.4).rotate([-15,-25,0]),nappe=d3.geoNaturalEarth1().precision(.4);let aplat=false,proj=boule,path=d3.geoPath(proj,ctx),H=600,py=0;const grat=d3.geoGraticule10(),sph={type:'Sphere'};
 let W=600,k=1,LAND=null,hits=[],hover=-1,selI=-1,drag=null,anim=null,raf=0;
 fetch('land.json').then(r=>r.json()).then(g=>{LAND=g;dirty()}).catch(()=>{});
 const popr=popper(pop,wrap,i=>tileHTML(EARTH[i],it[i].g?'📍 '+esc(it[i].g[2]):'📍 '+MARS)+more('earth',slug(EARTH[i][0])),i=>{const o=it[i];const cr=cv.getBoundingClientRect();if(!o.g){const m=mars.getBoundingClientRect();return m}if(!o.vis)return null;return{left:cr.left+o.mx-9,top:cr.top+o.my-9,width:18,height:18,bottom:cr.top+o.my+9}});
@@ -2053,17 +2039,19 @@ const vrot=q=>[Math.atan2(2*(q[0]*q[1]+q[2]*q[3]),1-2*(q[1]*q[1]+q[2]*q[2]))*deg
 const vcart=e=>{const l=e[0]*rad,p=e[1]*rad,c=Math.cos(p);return[c*Math.cos(l),c*Math.sin(l),Math.sin(p)]};
 const vdelta=(a,b)=>{const w=cross(a,b),l=Math.sqrt(dot(w,w));if(!l)return[1,0,0,0];const t=Math.acos(Math.max(-1,Math.min(1,dot(a,b))))/2,s=Math.sin(t);return[Math.cos(t),w[2]/l*s,-w[1]/l*s,w[0]/l*s]};
 const vmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
-function size(){const w=Math.max(260,wrap.clientWidth),d=Math.min(devicePixelRatio||1,2);W=w;cv.width=cv.height=Math.round(w*d);ctx.setTransform(d,0,0,d,0,0);popr.refresh();dirty()}
-function layout(){proj.translate([W/2,W/2]).scale(W/2*.88*k);const c=proj.invert([W/2,W/2])||[0,0];const vs=[];
- it.forEach(o=>{o.vis=false;if(!o.g)return;if(d3.geoDistance([o.g[1],o.g[0]],c)>1.52)return;const q=proj([o.g[1],o.g[0]]);if(!q)return;o.x=o.mx=q[0];o.y=o.my=q[1];o.vis=true;o.grp=0;vs.push(o)});
+function size(){const w=Math.max(260,wrap.clientWidth),d=Math.min(devicePixelRatio||1,2);W=w;H=aplat?Math.round(Math.max(300,w*.56)):w;cv.style.height=H+'px';cv.width=Math.round(w*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);popr.refresh();dirty()}
+/* À plat, la carte remplit la hauteur du cadre ; elle glisse en longitude (rotation) et en latitude (py) */
+const bas=()=>Math.max(W/5.6,H/2.9)*k;
+function layout(){if(aplat){const m=Math.max(0,bas()*1.42-H/2+10);py=Math.max(-m,Math.min(m,py));proj.translate([W/2,H/2+py]).scale(bas())}else proj.translate([W/2,W/2]).scale(W/2*.88*k);const c=aplat?null:proj.invert([W/2,W/2])||[0,0];const vs=[];
+ it.forEach(o=>{o.vis=false;if(!o.g)return;if(c&&d3.geoDistance([o.g[1],o.g[0]],c)>1.52)return;const q=proj([o.g[1],o.g[0]]);if(!q||aplat&&(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20))return;o.x=o.mx=q[0];o.y=o.my=q[1];o.vis=true;o.grp=0;vs.push(o)});
  const used=new Set();vs.forEach(a=>{if(used.has(a))return;const g=[a];used.add(a);for(const b of vs)if(!used.has(b)&&g.some(m=>Math.hypot(m.x-b.x,m.y-b.y)<18)){g.push(b);used.add(b)}
   if(g.length>1){const cx=g.reduce((s,m)=>s+m.x,0)/g.length,cy=g.reduce((s,m)=>s+m.y,0)/g.length,rho=14+3.2*g.length;g.forEach((m,j)=>{const an=-Math.PI/2+j/g.length*Math.PI*2;m.mx=cx+Math.cos(an)*rho;m.my=cy+Math.sin(an)*rho;m.grp=1})}})}
-function draw(){layout();const R=W/2*.88*k,t=performance.now();ctx.clearRect(0,0,W,W);
- const gl=ctx.createRadialGradient(W/2,W/2,R*.95,W/2,W/2,R*1.15);gl.addColorStop(0,'rgba(110,170,255,.45)');gl.addColorStop(1,'rgba(110,170,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(W/2,W/2,R*1.15,0,7);ctx.fill();
- const og=ctx.createRadialGradient(W/2-R*.35,W/2-R*.35,R*.1,W/2,W/2,R);og.addColorStop(0,'#3a86c8');og.addColorStop(1,'#0c2a55');ctx.beginPath();path(sph);ctx.fillStyle=og;ctx.fill();
+function draw(){layout();const R=W/2*.88*k,t=performance.now(),r0=proj.rotate();UM3D.fond(ctx,W,H,-r0[0]*rad,r0[1]*rad*.4);
+ if(!aplat){ const gl=ctx.createRadialGradient(W/2,W/2,R*.95,W/2,W/2,R*1.15);gl.addColorStop(0,'rgba(110,170,255,.45)');gl.addColorStop(1,'rgba(110,170,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(W/2,W/2,R*1.15,0,7);ctx.fill()}
+ const og=aplat?ctx.createLinearGradient(0,0,0,H):ctx.createRadialGradient(W/2-R*.35,W/2-R*.35,R*.1,W/2,W/2,R);og.addColorStop(0,'#3a86c8');og.addColorStop(1,'#0c2a55');ctx.beginPath();path(sph);ctx.fillStyle=og;ctx.fill();
  ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=.6;ctx.stroke();
  if(LAND){ctx.beginPath();path(LAND);ctx.fillStyle='#3f9a56';ctx.fill();ctx.strokeStyle='#2c6e3f';ctx.lineWidth=.7;ctx.stroke()}
- const sd=ctx.createRadialGradient(W/2-R*.3,W/2-R*.3,R*.3,W/2,W/2,R);sd.addColorStop(0,'rgba(0,0,0,0)');sd.addColorStop(1,'rgba(0,0,20,.5)');ctx.beginPath();path(sph);ctx.fillStyle=sd;ctx.fill();
+ if(!aplat){const sd=ctx.createRadialGradient(W/2-R*.3,W/2-R*.3,R*.3,W/2,W/2,R);sd.addColorStop(0,'rgba(0,0,0,0)');sd.addColorStop(1,'rgba(0,0,20,.5)');ctx.beginPath();path(sph);ctx.fillStyle=sd;ctx.fill()}
  const vis=it.filter(o=>o.vis),dim=hits.length>0;
  vis.forEach(o=>{if(o.grp){ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.mx,o.my);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(o.x,o.y,2,0,7);ctx.fillStyle='#fff';ctx.fill()}});
  vis.forEach(o=>{const h=hits.includes(o.i),act=h||o.i===hover||o.i===selI;ctx.globalAlpha=dim&&!h?.28:1;
@@ -2075,23 +2063,26 @@ function draw(){layout();const R=W/2*.88*k,t=performance.now();ctx.clearRect(0,0
 function loop(){raf=0;if(anim)step();draw();if(anim||(hits.length&&!RM&&inView(wrap)))raf=requestAnimationFrame(loop)}
 function dirty(){if(!raf)raf=requestAnimationFrame(loop)}
 function step(){const a=anim,u=Math.min(1,(performance.now()-a.t0)/a.d),e=d3.easeCubicInOut(u);proj.rotate([a.r0[0]+(a.r1[0]-a.r0[0])*e,a.r0[1]+(a.r1[1]-a.r0[1])*e,a.r0[2]+(a.r1[2]-a.r0[2])*e]);k=a.k0+(a.k1-a.k0)*e;if(u>=1){const f=a.done;anim=null;f&&f()}}
-function rotateTo(r1,k1,done){const r0=proj.rotate();r1=[r0[0]+((r1[0]-r0[0]+540)%360-180),r1[1],0];if(RM){proj.rotate(r1);k=k1;dirty();done&&done();return}anim={t0:performance.now(),d:900,r0,r1,k0:k,k1,done};dirty()}
+function rotateTo(r1,k1,done){const r0=proj.rotate();if(aplat)py=r1[1]*-bas()/k*k1/57.3*-1;r1=[r0[0]+((r1[0]-r0[0]+540)%360-180),r1[1],0];if(RM){proj.rotate(r1);k=k1;dirty();done&&done();return}anim={t0:performance.now(),d:900,r0,r1,k0:k,k1,done};dirty()}
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const near=p=>{let b=-1,bd=15;it.forEach(o=>{if(!o.vis)return;const d=Math.hypot(o.mx-p[0],o.my-p[1]);if(d<bd){bd=d;b=o.i}});return b};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);anim=null;const p=pt(e),v=proj.invert(p);drag={p,moved:false,v0:v?vcart(v):null,q0:vers(proj.rotate()),r0:proj.rotate(),id:e.pointerId}});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);anim=null;const p=pt(e),v=proj.invert(p);drag={p,moved:false,v0:v?vcart(v):null,q0:vers(proj.rotate()),r0:proj.rotate(),py,id:e.pointerId}});
 cv.addEventListener('pointermove',e=>{const p=pt(e);
  if(drag){if(!drag.moved&&Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1])>5){drag.moved=true;popr.close();hover=-1}
+  if(drag.moved&&aplat){const d=[p[0]-drag.p[0],p[1]-drag.p[1]];proj.rotate([drag.r0[0]+d[0]/bas()*66,0,0]);py=drag.py+d[1];dirty();return}
   if(drag.moved&&drag.v0){proj.rotate(drag.r0);const v=proj.invert(p);if(v){const q=vmul(drag.q0,vdelta(drag.v0,vcart(v)));proj.rotate(vrot(q));dirty()}}return}
  if(e.pointerType==='touch')return;const h=near(p);if(h!==hover){hover=h;cv.style.cursor=h>=0?'pointer':'grab';if(h>=0&&!popr.pin)popr.open(h,false);else if(h<0)popr.later();dirty()}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;if(d.moved){proj.rotate(proj.rotate());popr.refresh();dirty();return}
  const h=near(pt(e));if(h>=0){if(popr.sel===h&&popr.pin){popr.close();selI=-1}else{popr.open(h,true);selI=h;fb.setCur(lieuL(EARTH[h][0]))}}else{popr.close();selI=-1}dirty()});
 cv.addEventListener('pointerleave',()=>{if(!drag){hover=-1;popr.later();dirty()}});
-cv.addEventListener('keydown',e=>{const r=proj.rotate(),s=8/k;const m={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){e.preventDefault();proj.rotate([r[0]+m[0],Math.max(-90,Math.min(90,r[1]+m[1])),r[2]]);popr.refresh();dirty()}else if(e.key==='+'||e.key==='='){k=Math.min(6,k*1.3);dirty()}else if(e.key==='-'){k=Math.max(1,k/1.3);dirty()}});
+cv.addEventListener('keydown',e=>{const r=proj.rotate(),s=8/k;const m={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m&&aplat){e.preventDefault();proj.rotate([r[0]+m[0],0,0]);py-=m[1]*4;popr.refresh();dirty()}else if(m){e.preventDefault();proj.rotate([r[0]+m[0],Math.max(-90,Math.min(90,r[1]+m[1])),r[2]]);popr.refresh();dirty()}else if(e.key==='+'||e.key==='='){k=Math.min(6,k*1.3);dirty()}else if(e.key==='-'){k=Math.max(1,k/1.3);dirty()}});
 $('#erZi').onclick=()=>{k=Math.min(6,k*1.4);popr.refresh();dirty()};$('#erZo').onclick=()=>{k=Math.max(1,k/1.4);popr.refresh();dirty()};
-$('#erZr').onclick=()=>{popr.close();selI=-1;hits=[];rotateTo([-15,-25,0],1)};
+$('#erZr').onclick=()=>{popr.close();selI=-1;hits=[];rotateTo([-15,aplat?0:-25,0],1)};
+$('#erV').onclick=e=>{const b=e.target.closest('button');if(!b||aplat===(b.dataset.v==='2d'))return;aplat=!aplat;$$('#erV button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=proj.rotate();anim=null;popr.close();
+ proj=aplat?nappe:boule;path=d3.geoPath(proj,ctx);proj.rotate([r[0],aplat?0:-25,0]);py=0;k=1;size()};
 const hl=a=>{hits=a;dirty()};
 const fb=finderBar($('#erBar'),'er','Lieu de la Terre',EARTH.map(p=>lieuL(p[0])),i=>{const o=it[i];hl([i]);selI=i;
-  if(!o.g){popr.open(i,true);return}popr.close();rotateTo([-o.g[1],-o.g[0],0],Math.max(k,1.6),()=>popr.open(i,true))},
+  if(!o.g){popr.open(i,true);return}popr.close();rotateTo([-o.g[1],aplat?0:-o.g[0],0],Math.max(k,1.6),()=>popr.open(i,true))},
  q=>{popr.close();const m=q?EARTH.map((p,i)=>nrm(lieuL(p[0])+' '+p[1]+' '+(EG[p[0]]?EG[p[0]][2]:'mars')).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);if(!q){selI=-1}return m});
 mars.onclick=()=>{const i=it.findIndex(o=>!o.g);if(popr.sel===i&&popr.pin)popr.close();else{popr.open(i,true);hl([i]);fb.setCur(lieuL(EARTH[i][0]))}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){popr.close();selI=-1;dirty()}});
@@ -2104,9 +2095,7 @@ new ResizeObserver(size).observe(wrap);size();sight.observe(wrap);wakers.push(()
 const FAM=[{n:'Magiques',c:'#9b6bff',d:'Ouvertes par la magie, les sortilèges et les pactes.',m:[0,3,8,5,7,11]},{n:'Scientifiques',c:'#27c3e6',d:'Mondes de la matière et de l\'énergie, atteints par la science.',m:[1,2]},
  {n:'Médiatiques et administratives',c:'#ff4fa3',d:'Réalités fabriquées, diffusées ou administrées.',m:[4,10]},{n:'Cosmiques',c:'#ffc83d',d:'Lieux liés aux forces fondamentales de l\'univers.',m:[6,9]}];
 const KIND=['vortex','neg','quantum','limbo','tv','astral','soul','hell','mirror','nexus','void','dream'];
-const H=1340,BY=[140,640,860,1080],ROWS=[[240,380,520],[740],[960],[1180]],XL=150,XR=650,PR=46;
-const sx=y=>400+14*Math.sin(y/80);
-const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(11);
+const PR=46;
 function art(k,i,c){const cl=`<clipPath id="dc${i}"><circle r="${PR}"/></clipPath>`;let b='';
  switch(k){
  case'vortex':b=`<circle r="${PR}" fill="#07040f"/><g class="rot"><path d="M-42 0A42 42 0 0 1 0 -42A32 32 0 0 1 32 0A22 22 0 0 1 0 22A12 12 0 0 1 -12 0" fill="none" stroke="#b57cff" stroke-width="4" stroke-linecap="round"/><path d="M42 0A42 42 0 0 1 0 42A32 32 0 0 1 -32 0A22 22 0 0 1 0 -22A12 12 0 0 1 12 0" fill="none" stroke="#6a3fc9" stroke-width="3" stroke-linecap="round"/></g><circle r="7" fill="#000" stroke="#d9c2ff" stroke-width="1.5"/>`;break;
@@ -2122,23 +2111,21 @@ function art(k,i,c){const cl=`<clipPath id="dc${i}"><circle r="${PR}"/></clipPat
  case'void':b=`<circle r="${PR}" fill="#000"/><circle r="40" fill="none" stroke="#f0883e" stroke-width="3.5"/><g class="rotr" style="animation-duration:12s" fill="#f0883e"><circle cy="-30" r="2.4"/><circle cx="26" cy="15" r="2.4"/><circle cx="-26" cy="15" r="2.4"/></g><g stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="0" y1="0" x2="0" y2="-22"/><g class="rot" style="animation-duration:20s"><line x1="0" y1="0" x2="14" y2="0"/></g></g>`;break;
  default:b=`<circle r="${PR}" fill="url(#dr)"/><path d="M8 -30A30 30 0 1 0 8 30A22 22 0 1 1 8 -30Z" fill="#ffe9a8"/><g fill="#fff"><circle class="tw" cx="22" cy="-22" r="2"/><circle class="tw" cx="30" cy="2" r="1.6" style="animation-delay:-.8s"/><circle class="tw" cx="18" cy="24" r="2" style="animation-delay:-1.5s"/><circle class="tw" cx="-34" cy="-8" r="1.6" style="animation-delay:-.4s"/></g><ellipse cx="-8" cy="34" rx="30" ry="7" fill="#fff" opacity=".25"/>`}
  return `<defs>${cl}</defs><g clip-path="${k==='tv'?'none':`url(#dc${i})`}">${b}</g>`}
-const sv=$('#dmSvg'),dl=$('#ddlg');
-let s=`<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="#fff"/><stop offset="${(BY[0]-10)/H}" stop-color="#9b6bff"/><stop offset="${(BY[1]-40)/H}" stop-color="#9b6bff"/><stop offset="${(BY[1]+20)/H}" stop-color="#27c3e6"/><stop offset="${(BY[2]-40)/H}" stop-color="#27c3e6"/><stop offset="${(BY[2]+20)/H}" stop-color="#ff4fa3"/><stop offset="${(BY[3]-40)/H}" stop-color="#ff4fa3"/><stop offset="${(BY[3]+20)/H}" stop-color="#ffc83d"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient>
-<filter id="blr" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
-<radialGradient id="ng"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8fd0ff"/></radialGradient><radialGradient id="lb"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#3a0808"/></radialGradient><radialGradient id="as" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a99ae8"/></radialGradient><radialGradient id="sl" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#7a2d00"/></radialGradient><linearGradient id="fh" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ffb23d"/></linearGradient><linearGradient id="dr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f9a"/><stop offset="1" stop-color="#7a3fc9"/></linearGradient>
-${FAM.map((f,i)=>`<radialGradient id="fg${i}"><stop offset=".55" stop-color="${f.c}" stop-opacity=".45"/><stop offset="1" stop-color="${f.c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
-<rect width="800" height="${H}" fill="#07060d"/><ellipse cx="120" cy="320" rx="260" ry="360" fill="#6a3fc9" opacity=".12"/><ellipse cx="700" cy="1000" rx="260" ry="340" fill="#e62429" opacity=".1"/>`;
-for(let i=0;i<170;i++){s+=`<circle class="${i%6?'':'tw'}" cx="${(rng()*800).toFixed(0)}" cy="${(rng()*H).toFixed(0)}" r="${(.5+rng()*1.2).toFixed(1)}" fill="#fff" opacity="${(.25+rng()*.5).toFixed(2)}" style="animation-delay:${(rng()*3).toFixed(1)}s"/>`}
-let sp='M'+sx(60).toFixed(1)+' 60';for(let y=70;y<=H-70;y+=10)sp+=`L${sx(y).toFixed(1)} ${y}`;
-s+=`<path d="${sp}" fill="none" stroke="url(#sg)" stroke-width="30" opacity=".28" filter="url(#blr)" stroke-linecap="round"/><path d="${sp}" fill="none" stroke="url(#sg)" stroke-width="9" stroke-linecap="round"/><path class="fl" d="${sp}" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".85" stroke-dasharray="2 24" stroke-linecap="round"/><circle cx="${sx(60)}" cy="52" r="22" fill="#fff" opacity=".9" filter="url(#blr)"/><text class="cap" x="400" y="22" text-anchor="middle">LE FLUX DES RÉALITÉS</text>`;
-FAM.forEach((f,fi)=>{const y=BY[fi],w=Math.max(150,f.n.length*13+36);s+=`<g class="fb"><rect x="${sx(y)-w/2}" y="${y-18}" width="${w}" height="36" rx="18" fill="#0b0a14" stroke="${f.c}" stroke-width="3"/><text x="${sx(y)}" y="${y+6}" text-anchor="middle" style="fill:${f.c}">${esc(f.n)}</text></g>`});
-const wrapName=n=>{if(n.length<=17)return[n];const w=n.split(' '),h=n.length/2;let a='',i=0;while(i<w.length&&(a+' '+w[i]).trim().length<=h+3){a=(a+' '+w[i]).trim();i++}return[a,w.slice(i).join(' ')]};
-FAM.forEach((f,fi)=>{ROWS[fi].forEach((y,ri)=>{[0,1].forEach(side=>{const di=f.m[ri*2+side],left=side===0,px=left?XL:XR,sy=y-34,ssx=sx(sy),ex=left?px+PR+4:px-PR-4,dir=left?-1:1,
-  br=`M${ssx.toFixed(1)} ${sy}C${(ssx+dir*100).toFixed(1)} ${sy} ${(ex-dir*120).toFixed(1)} ${y} ${ex} ${y}`,beam=`M${ssx.toFixed(1)} ${sy}L${px} ${y-PR*1.15}L${px} ${y+PR*1.15}Z`,nm=wrapName(DIMS[di][0]);
-  s+=`<g class="dm" data-i="${di}" data-f="${fi}" tabindex="0" role="button" aria-label="${esc(DIMS[di][0])}" style="--c:${f.c}"><path class="beam" d="${beam}"/><path class="bg2" d="${br}" stroke="${f.c}"/><path class="bc" d="${br}" stroke="${f.c}"/><path class="fl" d="${br}"/><g transform="translate(${px},${y})"><circle r="${PR+16}" fill="url(#fg${fi})"/><g class="pt">${art(KIND[di],di,f.c)}</g><circle class="halo" r="${PR+12}"/><circle class="hitr" r="${PR+8}"/><text y="${PR+28}" text-anchor="middle">${nm.map((t,k)=>`<tspan x="0" dy="${k?24:0}">${esc(t)}</tspan>`).join('')}</text></g></g>`})})});
-sv.innerHTML=s;
-const dms=$$('#dmSvg .dm'),byIdx=i=>dms.find(g=>+g.dataset.i===i);
-const hl=a=>{sv.classList.toggle('srch',a.length>0);dms.forEach(g=>g.classList.toggle('hit',a.includes(+g.dataset.i)))};
+const dl=$('#ddlg');
+/* Dégradés communs aux portails */
+$('#dmBar').insertAdjacentHTML('afterend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="ng"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8fd0ff"/></radialGradient><radialGradient id="lb"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#3a0808"/></radialGradient><radialGradient id="as" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a99ae8"/></radialGradient><radialGradient id="sl" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#7a2d00"/></radialGradient><linearGradient id="fh" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ffb23d"/></linearGradient><linearGradient id="dr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f9a"/><stop offset="1" stop-color="#7a3fc9"/></linearGradient></svg>`);
+/* Le flux : un axe vertical, quatre familles, deux portails par palier. En volume, les paliers tournent autour de l'axe comme un escalier */
+const paliers=FAM.flatMap((f,fi)=>[...Array(f.m.length/2)].map((_,k)=>({fi,d:[f.m[2*k],f.m[2*k+1]]}))),ordre=paliers.flatMap(p=>p.d.map(d=>({d,fi:p.fi}))),D0=FAM.length;
+const place=(PAS,TETE)=>{let y=TETE,fam=-1;const yF=[],yP=paliers.map(p=>{if(p.fi!==fam){fam=p.fi;yF.push(y);y+=TETE}const v=y+PAS*.32;y+=PAS;return v});return{yF,yP,H:y}};
+const sc=pose('#dmSvg',{nom:'Flux d’énergie des dimensions et plans d’existence',tri:true,haut:640,
+ noeuds:[...FAM.map(f=>({r:0,h:30,html:`<span class="dgn famille" style="--c:${f.c}"><span class="nm">${esc(f.n)}</span></span>`})),...ordre.map(({d,fi})=>({r:36,html:`<button type="button" class="dgn portail" data-i="${d}" aria-haspopup="dialog" style="--c:${FAM[fi].c}"><span class="po"><svg viewBox="-46 -46 92 92" aria-hidden="true">${art(KIND[d],d,FAM[fi].c)}</svg></span><span class="nm">${esc(DIMS[d][0])}</span></button>`}))],
+ liens:ordre.map(({fi},i)=>({a:fi,b:D0+i,col:FAM[fi].c,nu:true,larg:4})),traces:FAM.map((f,i)=>({col:f.c,larg:8,a:.9})),
+ plat:l=>{const W=Math.min(l,760),e=place(138,52),cx=W/2,dx=Math.min(250,W*.3),q=[...e.yF.map(y=>[cx,y]),...ordre.map((_,i)=>[cx+(i%2?dx:-dx),e.yP[i>>1]])];
+  return{W,H:e.H+6,q,k:ordre.map(({fi},i)=>{const a=q[fi],b=q[D0+i];return[[...a,0],[a[0],b[1],0],[(a[0]+b[0])/2,b[1],0],[...b,0]]}),t:FAM.map((_,i)=>[[cx,i?e.yF[i]:12],[cx,e.yF[i+1]??e.H-20]])}},
+ volume:l=>{const e=place(74,40),m=e.H/2,R=l<560?100:190,p=[...e.yF.map(y=>[0,y-m,0]),...ordre.map((_,i)=>{const a=(i>>1)*1.05+(i%2?Math.PI:0);return[Math.cos(a)*R,e.yP[i>>1]-m,Math.sin(a)*R]})];
+  return{p,k:ordre.map(({fi},i)=>{const a=p[fi],b=p[D0+i];return[a,[0,b[1],0],[b[0]*.4,b[1],b[2]*.4],b]}),t:FAM.map((_,i)=>[[0,(i?e.yF[i]:0)-m,0],[0,(e.yF[i+1]??e.H)-m,0]])}},
+ clic:(b,sc)=>{const i=+b.dataset.i;sc.quitter();fb.setCur(lieuL(DIMS[i][0]));open(i)}});
+const rangDe=i=>D0+ordre.findIndex(o=>o.d===i),hl=a=>{sc.filtrer(a.length?a.map(rangDe):null);if(a.length)sc.montrer(rangDe(a[0]))};
 const famOf=i=>FAM.find(f=>f.m.includes(i));
 function open(i){const f=famOf(i),p=DIMS[i],fg=fgOn(f.c);
  $('#ddC').innerHTML=`<div class="mh" style="background:${f.c};color:${fg}"><div><h3 id="ddT">${esc(lieuL(p[0]))}</h3><span>Famille : ${esc(f.n)}</span></div><button class="xbtn" id="ddX" aria-label="Fermer">×</button></div><div class="mb"><p>${esc(p[1])}</p><dl><dt>À l'écran</dt><dd>${esc(p[2]||'Comics seulement')}</dd><dt>Famille</dt><dd><b>${esc(f.n)}</b> : ${esc(f.d)}</dd></dl></div>`;
@@ -2146,18 +2133,19 @@ function open(i){const f=famOf(i),p=DIMS[i],fg=fgOn(f.c);
  $('#ddX').onclick=()=>dl.close();hl([i]);showSheet(dl)}
 dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
 dl.addEventListener('close',()=>{if(!$('#dmBar input').value)hl([])});
-const fb=finderBar($('#dmBar'),'dm','Dimension',DIMS.map(p=>lieuL(p[0])),i=>{byIdx(i).scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});open(i)},q=>{const m=q?DIMS.map((p,i)=>nrm(p[0]+' '+p[1]+' '+p[2]+' '+famOf(i).n).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
-sv.addEventListener('click',e=>{const g=e.target.closest('.dm');if(g){const i=+g.dataset.i;fb.setCur(lieuL(DIMS[i][0]));open(i)}});
-sv.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.dm')){e.preventDefault();e.target.closest('.dm').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+const fb=finderBar($('#dmBar'),'dm','Dimension',DIMS.map(p=>lieuL(p[0])),i=>{sc.h.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});open(i)},q=>{const m=q?DIMS.map((p,i)=>nrm(p[0]+' '+p[1]+' '+p[2]+' '+famOf(i).n).includes(q)?i:-1).filter(i=>i>=0):[];hl(m);return m});
 }
 
 /* ---------- GEMMES ---------- */
-let gMode=1;const gs=$('#gauntlet');
-function drawGems(){let s=`<circle cx="230" cy="230" r="170" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="230" cy="230" r="70" fill="var(--card)"/><text x="230" y="226" text-anchor="middle" style="font:400 22px Anton,sans-serif">GANT DE</text><text x="230" y="252" text-anchor="middle" style="font:400 22px Anton,sans-serif">L'INFINI</text>`;
- GEMS.forEach((g,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=230+Math.cos(a)*170,y=230+Math.sin(a)*170,c=g[gMode?2:1];s+=`<g class="gm" tabindex="0" role="button" data-i="${i}" aria-label="Gemme ${esc(g[0])}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="44" fill="${c}" opacity=".25" class="pulse" style="animation-delay:${i*.4}s"/><path d="M${x} ${y-30} L${x+26} ${y-6} L${x+16} ${y+26} L${x-16} ${y+26} L${x-26} ${y-6}Z" fill="${c}" stroke="#fff" stroke-width="2"/><path d="M${x} ${y-30} L${x+8} ${y-4} L${x} ${y+26} L${x-8} ${y-4}Z" fill="#fff" opacity=".3"/><text x="${x}" y="${y+48}" text-anchor="middle">${esc(g[0])}</text></g>`});gs.innerHTML=s}
-function gem(i){const g=GEMS[i];$('#gemd').innerHTML=`<h3 style="border-left:8px solid ${g[gMode?2:1]};padding-left:10px">Gemme : ${esc(g[0])}</h3><p>${esc(g[3])}</p><p><b>Dans le MCU :</b> ${esc(g[4])}</p><p class="small">Comics : d'abord « Gemmes de l'âme » (1972), réunies par Thanos en 1977, rebaptisées Gemmes de l'infini en 1990. Depuis 2018, leurs couleurs suivent celles du MCU.</p>${more('gem',slug(g[0]))}`;$$('#gauntlet .gm').forEach((x,j)=>x.setAttribute('aria-pressed',j===i))}
+let gMode=1,gemI=0,gSc=null;
+function drawGems(){const vue=gSc?.vue()||'3d',a=i=>-Math.PI/2+i*Math.PI/3,rond=(n,f)=>cercle(n,f);
+ gSc=pose('#gauntlet',{nom:'Les six Gemmes autour du Gant de l’Infini',vue,haut:480,hautM:370,tri:true,oeil:{yaw:.35,pitch:.5},traces:[{col:'#d9b45a',larg:2,tiret:[4,8]}],liens:GEMS.map((g,i)=>({a:0,b:i+1,col:g[gMode?2:1],nu:true,larg:1.6})),
+  noeuds:[{r:44,html:'<span class="dgn gant"><span class="po"><b>Gant de<br>l’Infini</b></span></span>'},...GEMS.map((g,i)=>({r:27,html:`<button type="button" class="dgn gm" data-i="${i}" aria-pressed="false" style="--c:${g[gMode?2:1]}"><span class="po"><svg viewBox="-30 -32 60 62" aria-hidden="true"><path d="M0 -30L26 -6L16 26L-16 26L-26 -6Z" fill="${g[gMode?2:1]}" stroke="#fff" stroke-width="2"/><path d="M0 -30L8 -4L0 26L-8 -4Z" fill="#fff" opacity=".3"/></svg></span><span class="nm">${esc(g[0])}</span></button>`}))],
+  plat:l=>{const W=Math.min(l,460),R=W/2-62;return{W,H:2*R+130,q:[[W/2,R+48],...GEMS.map((_,i)=>[W/2+Math.cos(a(i))*R,R+48+Math.sin(a(i))*R])],k:GEMS.map((_,i)=>UM3D.droit([W/2,R+48,0],[W/2+Math.cos(a(i))*R,R+48+Math.sin(a(i))*R,0])),t:[rond(60,t=>[W/2+Math.cos(t)*R,R+48+Math.sin(t)*R])]}},
+  volume:l=>{const R=l<560?104:160,p=[[0,0,0],...GEMS.map((_,i)=>[Math.cos(a(i))*R,(i%2?22:-22),Math.sin(a(i))*R])];return{p,k:GEMS.map((_,i)=>UM3D.droit(p[0],p[i+1])),t:[rond(60,t=>[Math.cos(t)*R,0,Math.sin(t)*R])]}},
+  clic:b=>gem(+b.dataset.i)});gSc.marquer(gemI+1)}
+function gem(i){gemI=i;const g=GEMS[i];$('#gemd').innerHTML=`<h3 style="border-left:8px solid ${g[gMode?2:1]};padding-left:10px">Gemme : ${esc(g[0])}</h3><p>${esc(g[3])}</p><p><b>Dans le MCU :</b> ${esc(g[4])}</p><p class="small">Comics : d'abord « Gemmes de l'âme » (1972), réunies par Thanos en 1977, rebaptisées Gemmes de l'infini en 1990. Depuis 2018, leurs couleurs suivent celles du MCU.</p>${more('gem',slug(g[0]))}`;gSc.marquer(i+1)}
 drawGems();gem(0);
-gs.onclick=e=>{const g=e.target.closest('.gm');if(g)gem(+g.dataset.i)};gs.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.gm')){e.preventDefault();gem(+e.target.closest('.gm').dataset.i)}};
 $('#gC').onclick=()=>{gMode=0;$('#gC').setAttribute('aria-pressed','true');$('#gM').setAttribute('aria-pressed','false');drawGems();gem(0)};
 $('#gM').onclick=()=>{gMode=1;$('#gM').setAttribute('aria-pressed','true');$('#gC').setAttribute('aria-pressed','false');drawGems();gem(0)};
 
@@ -2242,39 +2230,12 @@ const decs=[...new Set(SAGAS.map(s=>Math.floor(s[0]/10)*10))];
 $('#sgDec').innerHTML=`<button class="chip" data-d="" aria-pressed="true">Toutes (${SAGAS.length})</button>`+decs.map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">Années ${d}</button>`).join('');
 const DCOL={1960:'#e62429',1970:'#f29a2e',1980:'#2fc4ae',1990:'#4f86ff',2000:'#a98bff',2010:'#ff6aa8',2020:'#7bd389'};
 const dec=y=>Math.floor(y/10)*10;
-/* Frise générique : un point par élément, positionné selon l'année ; la tuile s'ouvre au survol, au toucher ou au clic */
-function mkTL(box,pre){let sel=-1,pin=false,tm=null,pts=[],L=[];const T=()=>$('#'+pre+'Track'),P=()=>$('#'+pre+'Pop');
- function close(){clearTimeout(tm);sel=-1;pin=false;const p=P();if(p)p.hidden=true;pts.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-expanded','false')});const h=$('#'+pre+'Hint');if(h)h.hidden=false}
- function open(i,p){clearTimeout(tm);if(i<0||i>=L.length)return;const pop=P(),b=pts[i];sel=i;pin=!!p;pts.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-expanded',k===i)});
-  pop.innerHTML=L[i].html;pop.style.setProperty('--c',L[i].c);pop.hidden=false;$('#'+pre+'Hint').hidden=true;
-  const W=box.clientWidth,pw=pop.offsetWidth,cx=parseFloat(b.style.left),l=Math.max(0,Math.min(W-pw,cx-pw/2));pop.style.left=l+'px';pop.style.setProperty('--cx',(cx-l)+'px');box.style.minHeight=Math.max(400,pop.offsetTop+pop.offsetHeight+16)+'px'}
- function layout(){const fr=T();if(!fr||!L.length)return;const W=fr.clientWidth,pad=14,g=26;if(!W)return;
-  const y0=Math.min(...L.map(h=>h.y)),y1=Math.max(...L.map(h=>h.y)),span=Math.max(1,y1-y0),X=y=>pad+(y-y0)/span*(W-2*pad);
-  [0,1].forEach(lane=>{const idx=L.map((h,i)=>i).filter(i=>i%2===lane),xs=idx.map(i=>X(L[i].y));
-   for(let k=1;k<xs.length;k++)xs[k]=Math.max(xs[k],xs[k-1]+g);
-   const over=xs.length?xs[xs.length-1]-(W-pad):0;if(over>0){xs[xs.length-1]-=over;for(let k=xs.length-2;k>=0;k--)xs[k]=Math.min(xs[k],xs[k+1]-g)}
-   idx.forEach((i,k)=>{pts[i].style.left=xs[k]+'px'})});
-  const step=[1,2,5,10,20,25,50].find(st=>st/span*(W-2*pad)>=54)||50;let tk='';for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step)tk+=`<span class="tick" style="left:${X(y)}px">${y}</span>`;
-  fr.querySelectorAll('.tick').forEach(t=>t.remove());fr.insertAdjacentHTML('beforeend',tk);if(sel>=0)open(sel,pin)}
- function draw(items,hint){L=items;sel=-1;pin=false;
-  box.innerHTML=`<div class="fr" id="${pre}Track"><div class="axis"></div>${L.map((h,i)=>`<button type="button" class="pt ${i%2?'dn':'up'}" style="--c:${h.c};top:${i%2?'88px':'44px'};animation-delay:${Math.min(i,20)*25}ms" data-i="${i}" aria-expanded="false" aria-controls="${pre}Pop" aria-label="${esc(h.label)}"></button>`).join('')}</div><p class="small fhint" id="${pre}Hint">${hint}</p><div class="fpop" id="${pre}Pop" role="region" aria-label="Détail de la saga" aria-live="polite" hidden></div>`;
-  pts=[...box.querySelectorAll('.pt')];layout()}
- box.addEventListener('pointerover',e=>{const b=e.target.closest('.pt');if(b&&e.pointerType!=='touch'&&!pin)open(+b.dataset.i,false);else if(e.target.closest('.fpop'))clearTimeout(tm)});
- box.addEventListener('pointerout',e=>{if(pin||e.pointerType==='touch')return;if(e.target.closest('.pt,.fpop')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pt,.fpop'))){clearTimeout(tm);tm=setTimeout(close,250)}});
- box.addEventListener('click',e=>{const b=e.target.closest('.pt');if(b){const i=+b.dataset.i;if(sel===i&&pin)close();else open(i,true)}else if(!e.target.closest('.fpop'))close()});
- box.addEventListener('focusin',e=>{const b=e.target.closest('.pt');if(b&&!pin)open(+b.dataset.i,false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel>=0){const b=pts[sel];close();b&&box.contains(document.activeElement)&&b.focus()}});
- new ResizeObserver(layout).observe(box);
- return{draw,open,close,get n(){return L.length}}}
-const sgTL=mkTL($('#sgList'),'sg');
-function drawS(){const L=SAGAS.filter(s=>!sd||dec(s[0])==sd).map(s=>({y:s[0],c:DCOL[dec(s[0])],label:`${s[0]} : ${s[1]}`,
-  html:`<div class="y">${s[0]}</div><span class="era">${esc(s[2])} · ${esc(s[3])}</span><h3>${esc(s[1])} ${s[6]?bh(s[6]):''} ${s[5]&&s[5].includes('à venir')?bh('Adaptation pas encore sortie.'):''}</h3><p>${esc(s[4])}</p>${s[5]?`<span class="tag f">À l'écran : ${esc(s[5])}</span><br>`:''}${more('saga',slug(s[0]+' '+s[1]))}`}));
- sgTL.draw(L,"Passez la souris sur un point (ou touchez-le) pour lire la saga.")}
+const sgTL=evenements($('#sgList'),'Frise des grandes sagas des comics','Touchez une saga, ou avancez d’étape en étape, pour la lire.');
+function drawS(){sgTL.draw(SAGAS.filter(s=>!sd||dec(s[0])==sd).map(s=>({y:s[0],nom:s[1],c:DCOL[dec(s[0])],
+ html:`<div class="y">${s[0]}</div><span class="era">${esc(s[2])} · ${esc(s[3])}</span><h3>${esc(s[1])} ${s[6]?bh(s[6]):''} ${s[5]&&s[5].includes('à venir')?bh('Adaptation pas encore sortie.'):''}</h3><p>${esc(s[4])}</p>${s[5]?`<span class="tag f">À l'écran : ${esc(s[5])}</span><br>`:''}${more('saga',slug(s[0]+' '+s[1]))}`})))}
 $('#sgDec').onclick=e=>{const b=e.target.closest('button');if(!b)return;sd=b.dataset.d;$$('#sgDec button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawS()};
 drawS();
-{let tm=null,k=0;const b=$('#sgPlay'),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
- b.onclick=()=>{if(tm){stop();sgTL.close();return}k=0;b.textContent='■ Arrêter';const st=()=>{if(k>=sgTL.n){stop();return}hsTo($('#sgList'),k);sgTL.open(k++,true)};st();tm=setInterval(st,RM?2600:1600)};
- $('#sgDec').addEventListener('click',()=>{if(tm)stop()})}
+lecture($('#sgPlay'),sgTL,$('#sgDec'));
 
 /* ---------- MCU ---------- */
 const PC=Object.fromEntries(PHASES.map(p=>[p[0],p[3]]));
@@ -2286,21 +2247,15 @@ const FJ=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numer
 const fmt=d=>d.length<5?d:(d.length>7?FJ:FM).format(iso(d)).replace(/^1 /,'1er ');
 /* Frise, carte de détail et liste d'œuvres (indices de OE) : le MCU et les films Sony et Fox fonctionnent pareil.
    box : préfixe des blocs ; btn : préfixe des boutons ; lanes : [libellé, hauteurs] ; story : [[titre de groupe, [[indice, époque]]]] */
-function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first}){
- const tr=$(`#${box}Track`),list=$(`#${box}List`),X=y=>(y-y0)/(y1-y0)*96+2,open=i=>{if(FILMS[OE[i][0]])location.hash='f-'+slug(OE[i][0])};
- const span=y1-y0,large=span>32?span*30:1100;
- let th='';for(let y=y0;y<=y1;y++)if(span<=32||y%5===0)th+=`<div class="yl" style="left:${X(y)}%"></div><div class="yr" style="left:${X(y)}%">${y}</div>`;
- /* Les points ne se touchent jamais : deux sorties rapprochées d'une ligne sont placées à des hauteurs différentes.
-    ECART est leur distance minimale en % de la frise, soit 26 px à sa largeur minimale */
- tr.style.minWidth=large+'px';
- const ECART=2600/large,last=lanes.map(()=>[]);
- const dots=idx.map((i,k)=>{const d=iso(OE[i][1]);return{i,k,x:X(d.getFullYear()+d.getMonth()/12+d.getDate()/365),l:lane(i)}});
- [...dots].sort((a,b)=>a.x-b.x).forEach(p=>{const l=last[p.l];let r=l.findIndex(v=>p.x-v>=ECART);if(r<0)r=l.length;l[r]=p.x;p.r=r});
- let y=18;const top=last.map(l=>{const t=y;y+=Math.max(1,l.length)*28+18;return t});
- dots.forEach(({i,k,x,l,r})=>th+=`<button class="dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="left:${x}%;top:${top[l]+r*28}px;background:${color(i)};animation-delay:${k*25}ms"></button>`);
- tr.style.height=y+36+'px';
- tr.innerHTML=th+lanes.map((n,l)=>`<div class="lane" style="top:${top[l]-18}px"><span class="small">${n}</span></div>`).join('');
- const info=i=>{$(`#${box}Info`).innerHTML=detail(i);tr.querySelectorAll('.dot').forEach(d=>d.setAttribute('aria-pressed',+d.dataset.i===i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
+function oeuvres({box,btn,idx,lanes,lane,color,tag,meta,detail,story,first}){
+ const tr=$(`#${box}Track`),list=$(`#${box}List`),open=i=>{if(FILMS[OE[i][0]])location.hash='f-'+slug(OE[i][0])};
+ /* Au-delà de 32 ans, une année fait 30 px. La frise s'ouvre sur l'œuvre sélectionnée */
+ const I=idx.map(i=>{const d=iso(OE[i][1]);return{i,d:d.getFullYear()+d.getMonth()/12+d.getDate()/365}}).sort((a,b)=>a.d-b.d),rang=new Map(I.map((o,k)=>[o.i,k]));
+ tr.innerHTML=UM3D.poser({...UM3D.frise({nom:tr.dataset.nom,lignes:lanes,pas:I.at(-1).d-I[0].d>32?30:56,items:I.map(({i,d})=>({d,an:OE[i][1].slice(0,4),nom:OE[i][0],col:color(i),l:lane(i),
+  html:`<button type="button" class="dgn pt fz dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="--c:${color(i)}"><span class="po"></span><span class="nm">${esc(OE[i][0])}</span></button>`}))}),
+  loin:true,depart:rang.get(first),arrive:r=>info(I[r].i),clic:(b,s)=>{const i=+b.dataset.i;info(i);s.quitter();open(i)}});
+ const [sc]=UM3D.monter(tr);
+ const info=i=>{$(`#${box}Info`).innerHTML=detail(i);sc.marquer(rang.get(i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
  const row=(i,n,sub,extra)=>{const [t,c]=tag(i);return `<button type="button" class="ml${FILMS[OE[i][0]]?' fm':''}" data-i="${i}"><span class="n">${n}</span><span><b>${esc(OE[i][0])}</b>${sub?` <span class="small">· ${sub}</span>`:''}${extra?`<br><span class="small">${extra}</span>`:''}</span><span class="tag" style="background:${c};color:#fff">${esc(t)}</span></button>`};
  let ord='r',tm=null;
  const draw=()=>{list.innerHTML=ord==='r'?idx.map((i,k)=>row(i,k+1,...meta(i))).join(''):story().map(([head,l])=>head+l.map(([i,when],j)=>row(i,j+1,when&&when!=='?'?'se déroule en '+esc(when):'')).join('')).join('')};
@@ -2308,16 +2263,13 @@ function oeuvres({box,btn,idx,y0,y1,lanes,lane,color,tag,meta,detail,story,first
  $(`#${btn}OrdR`).onclick=()=>order('r');$(`#${btn}OrdC`).onclick=()=>order('c');
  const b=$(`#${btn}Play`),stop=()=>{clearInterval(tm);tm=null;b.textContent='▶ Lecture animée'};
  b.onclick=()=>{if(tm){stop();return}let k=0;b.textContent='■ Arrêter';const seq=ord==='r'?idx:story().flatMap(([,l])=>l.map(([i])=>i));
-  const st=()=>{if(k>=seq.length){stop();return}const i=seq[k++];info(i);const d=tr.querySelector(`[data-i="${i}"]`);d&&d.scrollIntoView({block:'nearest',inline:'center'})};tm=setInterval(st,RM?2400:900);st()};
- tr.onclick=e=>{const d=e.target.closest('.dot');if(!d)return;const i=+d.dataset.i;info(i);open(i)};
+  const st=()=>{if(k>=seq.length){stop();return}const i=seq[k++];info(i);sc.aller(rang.get(i))};tm=setInterval(st,RM?2400:900);st()};
  list.onclick=e=>{const l=e.target.closest('.ml');if(!l)return;const i=+l.dataset.i;info(i);open(i)};
  draw();info(first);
- /* Une frise qui couvre des décennies s'ouvre sur sa fin, où se trouve l'œuvre sélectionnée, et non sur des années presque vides */
- if(span>32)tr.parentElement.scrollLeft=tr.scrollWidth;
  return info}
 const fiche=(m,quoi)=>FILMS[m[0]]?`<p><a href="#f-${slug(m[0])}">Ouvrir la fiche ${quoi} : synopsis, chronologie, relations →</a></p>`:'';
 const sortie=m=>(iso(m[1])>today?'Prévu le ':'Sorti le ')+fmt(m[1]);
-const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),y0:2008,y1:2028,lanes:['Films','Séries','Animation'],lane:i=>'FSA'.indexOf(MCU[i][2]),
+const mInfo=oeuvres({box:'mcu',btn:'m',idx:MCU.map((m,i)=>i),lanes:['Films','Séries','Animation'],lane:i=>'FSA'.indexOf(MCU[i][2]),
  color:i=>PC[MCU[i][3]],tag:i=>['P'+MCU[i][3],PC[MCU[i][3]]],meta:i=>[`${KL[MCU[i][2]]} · ${fmt(MCU[i][1])}`,esc(MCU[i][4]||'')],first:MCU.findIndex(m=>m[0]==='Avengers : Doomsday'),
  detail:i=>{const m=MCU[i],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${m[5]?bh(m[5]):''} ${fut&&!m[5]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${PC[m[3]]};color:#fff">Phase ${m[3]}</span><span class="tag">${KL[m[2]]}</span><span class="tag">${sortie(m)}</span>${m[4]?`<p>${esc(m[4])}</p>`:''}${fiche(m,m[2]==='F'?'du film':'détaillée')}`},
  story:()=>[[`<p class="small">Ordre de l'histoire tel que proposé par Disney+ pour l'Infinity Saga ${bh("Certaines places font débat entre fans et l'ordre de la Multiverse Saga n'est pas fixé de façon définitive.")}</p>`,CHRONO.map(([t,when])=>[MCU.findIndex(m=>m[0]===t),when])]]});
@@ -2498,69 +2450,79 @@ const fChrono=FL_.filter(i=>fUniv(i)==='199999'&&fYear(i)!==null).sort((a,b)=>{c
 const fdlg=$('#fdlg');
 /* Une série de films dans l'ordre de l'histoire : HSTORY, sinon l'ordre de sortie */
 const inStory=l=>{const o=HSTORY[fUniv(l[0])]||HSTORY[OE[l[0]]?.[3]];return o?[...l].sort((a,b)=>o.indexOf(OE[a][0])-o.indexOf(OE[b][0])):l};
-/* Un personnage dans un diagramme : portrait rond (initiales en attendant l'image), nom français dessous, lien vers sa fiche.
-   « id » distingue les découpes d'image de deux diagrammes présents dans la page */
-function noeud(p,[x,y],r,nar,id,cercle,sujet){const c0=CH.find(x=>x.n===p),c=c0&&enVue(c0,sujet),col=cercle||(c?TC[c.t]:'#77757d'),nm=c?nomC(c):p,two=nm.length>(nar?18:22)&&(nm.match(/^(.+?) (\(.+\)|\/ .+)$/)||nm.length>22&&nm.match(/^(.{1,20}) (.+)$/)),short=t=>esc(t.length>22?t.slice(0,21)+'…':t),lab=two?`<tspan x="0">${short(two[1])}</tspan><tspan x="0" dy="16">${short(two[2])}</tspan>`:short(nm),g=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(nm)}${c?' : ouvrir la fiche':''}</title><circle class="bg" r="${r}" fill="${col}"/><text class="ini" aria-hidden="true" y="5" text-anchor="middle" style="font:400 ${r<30?14:19}px Anton,sans-serif;fill:#fff">${esc(ini(nm))}</text>${c&&c.i?`<image href="${esc(c.i)}" ${c.ix==null?`x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${id}clip)"`:`x="${(-r-2.2*r*c.ix/100).toFixed(1)}" y="${-r}" width="${4.2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}clip${r})"`} data-pt/>`:''}<circle r="${r}" fill="none" stroke="${col}" stroke-width="3"/><text y="${r+16}" text-anchor="middle" class="fgl">${lab}</text></g>`;return c?`<a href="#p-${c.s}" aria-label="${esc(nm)} : fiche">${g}</a>`:g}
-const decoupes=id=>`<clipPath id="${id}clip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="${id}clip24"><circle r="24"/></clipPath><clipPath id="${id}clip34"><circle r="34"/></clipPath>`;
-/* Images SVG : Chrome ne signale leur chargement qu'à un écouteur posé sur l'image elle-même */
-const imagesSVG=el=>el.querySelectorAll('image[data-pt]').forEach(i=>{i.addEventListener('load',()=>i.parentNode.classList.add('ok'));i.addEventListener('error',()=>i.remove())});
-/* « seul » : diagramme sans légende ni version en texte, données à côté par l'appelant */
-function fGraph(f,id='f',seul='',sujet){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
+/* Un personnage dans un diagramme : portrait rond (initiales en attendant l'image), nom français dessous, lien vers sa fiche */
+function noeud(p,cercle,sujet,soi){const c0=charBy(p),c=c0&&enVue(c0,sujet),col=cercle||(c?TC[c.t]:'#77757d'),nm=c?nomC(c):p,po=`<span class="po"><b aria-hidden="true">${esc(ini(nm))}</b>${c?.i?`<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}>`:''}</span><span class="nm">${esc(nm)}</span>`;
+ return c&&!soi?`<a class="dgn" href="#p-${c.s}" style="--c:${col}">${po}</a>`:`<span class="dgn" style="--c:${col}">${po}</span>`}
+const CREDIT='<p class="small">Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.</p>';
+/* Relations entre personnages, le premier au centre (« soi » : sa propre fiche est ouverte, il n'est donc pas un lien). « seul » : diagramme sans légende ni version en texte, données à côté par l'appelant */
+function fGraph(f,seul='',sujet,soi){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
  if(!P.length)return '<p class="small">Pas encore de distribution connue.</p>';
- /* Grand écran : ellipse autour du personnage central. Petit écran : deux colonnes et le personnage central au milieu, sans défilement */
- const nar=matchMedia('(max-width:640px)').matches,rows=Math.ceil((P.length-1)/2),mid=Math.floor(rows/2),yr=r=>36+r*100;
- const ry=P.length>13?235:170,W=nar?340:720,H=nar?yr(rows)+72:2*ry+120,cx=W/2,cy=H/2-6,R=Math.min(240,90+P.length*14),
-  pos=P.map((p,k)=>{if(!nar)return k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry];
-   const r=Math.floor((k-1)/2);return k===0?[cx,yr(mid)]:[k%2?72:W-72,yr(r<mid?r:r+1)]});
- /* Diagramme : nom français seul, comme sous les portraits et dans sa version en texte */
- const court=P.map(p=>{const c=CH.find(x=>x.n===p);return c?nomC(c):p});
- const pair={};let ed='';E.forEach(([a,b,t])=>{const k=[a,b].sort().join('-'),n=pair[k]=(pair[k]||0)+1,[x1,y1]=pos[a],[x2,y2]=pos[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=(n-1)*(n%2?-1:1)*18,
-  /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
-  bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
-  /* Un trait entre deux autres personnages ne passe pas sous le personnage central : on le lui attribuerait */
-  let qx=mx,qy=my;
-  const [hx,hy]=pos[0],sous=(px,py)=>{for(let i=1;i<24;i++){const u=i/24,v=1-u;if(Math.hypot(v*v*x1+2*u*v*px+u*u*x2-hx,v*v*y1+2*u*v*py+u*u*y2-hy-6)<48)return true}return false};
-  for(let d=24;a&&b&&d<=480&&sous(qx,qy);d+=24)for(const s of [d,-d]){const e=s+Math.sign(s)*Math.abs(o);qx=mx-dy/l*e;qy=my+dx/l*e;if(!sous(qx,qy))break}
-  ed+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${RT[t][1]}" stroke-width="3" fill="none" ${t==='E'?'stroke-dasharray="7 5"':''} opacity=".85"><title>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0]}</title></path>`});
- const nd=P.map((p,k)=>noeud(p,pos[k],k?24:34,nar,id,'',sujet)).join('');
- return `<div class="scroll"><svg class="fgraph${nar?' nar':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(seul||'Diagramme des relations entre les personnages')}"><defs>${decoupes(id)}</defs>${ed}${nd}</svg></div>${seul?'':`
- <div class="fleg">${Object.values(RT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:#77757d"></i>Sans fiche</span></div>
- <p class="small">Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.</p>
- <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`}`}
+ const court=P.map(p=>{const c=charBy(p);return c?nomC(c):p}),R0=k=>k?24:34,vu={},rang=E.map(([a,b])=>{const k=[a,b].sort().join('-'),n=vu[k]=(vu[k]||0)+1;return(n-1)*(n%2?-1:1)});
+ /* À plat. Grand écran : ellipse autour du personnage central. Petit écran : deux colonnes et le personnage central au milieu */
+ const plat=l=>{const nar=l<560,rows=Math.ceil((P.length-1)/2),mid=Math.floor(rows/2),yr=r=>42+r*100,ry=P.length>13?258:170,W=nar?340:720,H=nar?yr(Math.max(rows,0))+72:2*ry+130,cx=W/2,cy=H/2-6,R=P.length>13?272:Math.min(240,90+P.length*14),
+   q=P.map((p,k)=>{if(!nar)return k===0?[cx,cy]:[cx+Math.cos((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*R,cy+Math.sin((k-1)/(P.length-1)*Math.PI*2-Math.PI/2)*ry];
+    const r=Math.floor((k-1)/2);return k===0?[cx,yr(mid)]:[k%2?72:W-72,yr(r<mid?r:r+1)]});
+  const k=E.map(([a,b],j)=>{const [x1,y1]=q[a],[x2,y2]=q[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=rang[j]*18,
+   /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
+   bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
+   /* Un trait entre deux autres personnages ne passe pas sous le personnage central : on le lui attribuerait */
+   let qx=mx,qy=my;
+   const [hx,hy]=q[0],sous=(px,py)=>{for(let i=1;i<24;i++){const u=i/24,v=1-u;if(Math.hypot(v*v*x1+2*u*v*px+u*u*x2-hx,v*v*y1+2*u*v*py+u*u*y2-hy-6)<48)return true}return false};
+   for(let d=24;a&&b&&d<=480&&sous(qx,qy);d+=24)for(const s of [d,-d]){const e=s+Math.sign(s)*Math.abs(o);qx=mx-dy/l*e;qy=my+dx/l*e;if(!sous(qx,qy))break}
+   return UM3D.bombe([x1,y1,0],[qx,qy,0],[x2,y2,0])});
+  return{W,H,q,k}};
+ /* En volume : le personnage central au milieu, les autres autour ; un trait entre deux d'entre eux passe par l'extérieur, jamais par le centre */
+ const volume=l=>{const [a,b]=l<560?[112,182]:[235,150],p=[[0,0,0],...UM3D.autour(P.length-1,E.filter(e=>e[0]&&e[1]).map(e=>[e[0]-1,e[1]-1]),a,b)];
+  return{p,k:E.map(([i,j],n)=>{const A=p[i],B=p[j],m=A.map((v,c)=>(v+B[c])/2),o=rang[n]*26;if(!i||!j)return UM3D.bombe(A,[m[0]+o,m[1]+o*.6,m[2]-o],B);const h=Math.hypot(m[0]/a,m[1]/b,m[2]/a)||.01,q=(1.45+Math.abs(rang[n])*.25)/h;
+   return UM3D.bombe(A,Math.hypot(...m)<8?[0,-b*1.5,a*.6]:m.map(v=>v*q),B)})}};
+ const types=[...new Set(E.map(e=>e[2]))];
+ return UM3D.poser({nom:seul||'Diagramme des relations entre les personnages',noeuds:P.map((p,k)=>({html:noeud(p,'',sujet,soi&&!k),r:R0(k)})),liens:E.map(([a,b,t])=>({a,b,col:RT[t][1],tiret:t==='E'})),plat,volume})+(seul?'':`
+ <div class="fleg">${Object.keys(RT).filter(t=>types.includes(t)).map(t=>`<span><i style="background:${RT[t][1]}"></i>${RT[t][0]}</span>`).join('')}${P.some(p=>!charBy(p))?'<span><i style="background:#77757d"></i>Sans fiche</span>':''}</div>${CREDIT}
+ <details class="small"><summary>Relations en texte</summary><ul>${E.map(([a,b,t])=>`<li>${esc(court[a])} → ${esc(court[b])} : ${RT[t][0].toLowerCase()}</li>`).join('')}</ul></details>`)}
+/* Les relations d'un personnage, d'après les listes de sa fiche : seize au plus pour rester lisible, celles de sa propre fiche d'abord */
+const PROCHES=16;
+function relGraph(c,r){const L=new Map(),T=[['fam','F'],['all','A'],['enn','E']],files=T.map(([k,t])=>[...new Set(r[k].map(x=>resolve(x).c).filter(o=>o&&o!==c))].map(o=>[o.n,t]));
+ while(L.size<PROCHES&&files.some(f=>f.length))for(const f of files){const e=f.shift();if(e&&(L.has(e[0])||L.size<PROCHES))L.set(e[0],new Set([...(L.get(e[0])||[]),e[1]]))}
+ files.flat().forEach(([n,t])=>L.get(n)?.add(t));
+ if(!L.size)return '';const ordre='FAE',P=[...L].sort((a,b)=>ordre.indexOf([...a[1]][0])-ordre.indexOf([...b[1]][0])),tous=new Set(T.flatMap(([k])=>r[k].map(x=>resolve(x).c).filter(o=>o&&o!==c))).size;
+ return fGraph([,,,[c.n,...P.map(p=>p[0])],P.flatMap(([,t],i)=>[...t].map(x=>`0-${i+1}${x}`)).join(' ')],`Diagramme des relations : ${nomC(c)}`,'',true)
+  +`<div class="fleg">${['F','A','E'].filter(t=>P.some(p=>p[1].has(t))).map(t=>`<span><i style="background:${RT[t][1]}"></i>${{F:'Famille et proches',A:'Alliés',E:'Ennemis'}[t]}</span>`).join('')}</div>${tous>P.length?`<p class="small">${P.length} personnages sur ${tous} ; les listes qui suivent sont complètes.</p>`:''}`}
+/* Le parcours d'un personnage : sa création, ses sagas, ses affrontements et ses œuvres, dans l'ordre de publication ou de sortie */
+function parcours(c,sagas){const L=[],add=(an,mois,nom,href,titre)=>L.push({an,mois,nom,href,c:enVue(c,titre)});
+ add(c.y,0,'Première apparition','#x-annee-'+c.y,'comics');
+ sagas.forEach(g=>add(g[0],.5,g[1],'#x-saga-'+slug(g[0]+' '+g[1]),'comics'));
+ CONFL.filter(x=>!ecranCf(x)&&dansConfl(x).includes(c.n)&&!sagas.some(g=>slug(g[0]+' '+g[1])===x[8])).forEach(x=>add(x[1],.6,x[2],'#x-conflit-'+x[0],'comics'));
+ W_.filter(i=>cast(i).includes(c.n)).forEach(i=>add(+OE[i][1].slice(0,4),(+OE[i][1].slice(5,7)||6)+(+OE[i][1].slice(8)||15)/40,OE[i][0],'#f-'+fSlug(i),OE[i][0]));
+ if(L.length<2)return '';L.sort((a,b)=>a.an-b.an||a.mois-b.mois);
+ const col=o=>o.href.startsWith('#f-')?'#d98a12':o.href.startsWith('#x-annee')?'#f2f0ec':'#d65fa8';
+ return `<p class="small">De sa création à aujourd’hui, dans l’ordre de publication et de sortie. L’espacement suit l’ordre, pas la durée.</p>`+UM3D.poser(UM3D.chronologie({nom:`Parcours de ${nomC(c)}`,loin:true,items:L.map(o=>({an:o.an,nom:o.nom,col:col(o),
+  html:`<a class="dgn et" href="${o.href}" style="--c:${col(o)}"><span class="po"><b aria-hidden="true">${esc(ini(nomC(c)))}</b>${o.c.i?`<img src="${esc(o.c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(o.c.ix)}>`:''}</span><span class="nm"><b>${o.an}</b> ${esc(o.nom)}</span></a>`}))}))
+  +`<div class="fleg"><span><i style="background:#8f8b85"></i>Création</span>${L.some(o=>col(o)==='#d65fa8')?'<span><i style="background:#d65fa8"></i>Comics</span>':''}${L.some(o=>col(o)==='#d98a12')?'<span><i style="background:#d98a12"></i>Films et séries</span>':''}</div>`}
 const wName=u=>{const v=VERSES.find(x=>x.id===u);return !v?u:/^\d+$/.test(v.num)?`Terre-${v.num} · ${v.n}`:v.n};
-const PK={T:['Terre','#0b8a7c'],E:['Espace','#1d5bd0'],R:['Neuf Royaumes','#a8770f'],D:['Dimensions et plans','#a3359f']};
+/* Nom, couleur de fond d'une étiquette, couleur sur le ciel sombre des diagrammes */
+const PK={T:['Terre','#0b8a7c','#2fc4ae'],E:['Espace','#1d5bd0','#5b93ff'],R:['Neuf Royaumes','#a8770f','#e0a63a'],D:['Dimensions et plans','#a3359f','#e07fdc']};
 const pDesc=n=>{const r=REALMS.find(x=>x[0]===n);if(r)return r[3];const o=[...SPACE,...EARTH,...DIMS].find(x=>x[0]===n);return PLD[n]||(o?o[1]:'')};
 const pList=t=>(FPL[t]||[]).map(([u,g])=>[u,Object.entries(g).map(([k,v])=>[k,v.split(';')])]);
 const fpVerse=u=>{const v=VERSES.find(x=>x.id===u);return !v?[u||'Hors univers','']:/^\d/.test(v.num)?['Terre-'+v.num,v.n]:[v.n,'']};
-let fPts=[];
-function fMap(i){const t=OE[i][0],L=pList(t);fPts=[];if(!L.length)return '<p class="small">Aucun lieu connu pour le moment.</p>';
- const RH=34,cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s,link=(x1,y1,x2,y2,c)=>`<path d="M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}" fill="none" stroke="${c}" stroke-width="2.5" opacity=".75"/>`;
- /* Petit écran : arborescence verticale, pour que les lieux restent visibles */
- const nar=matchMedia('(max-width:640px)').matches,W=nar?340:720;let y=4,ed='',nd='';
- const box=(x,cy,w,c,a,b)=>`<rect x="${x}" y="${cy-(b?21:14)}" width="${w}" height="${b?42:28}" rx="8" fill="${c}"/><text x="${x+w/2}" y="${cy+(b?-3:5)}" text-anchor="middle">${esc(a)}</text>${b?`<text x="${x+w/2}" y="${cy+13}" text-anchor="middle" class="sub">${esc(cut(b,26))}</text>`:''}`;
- const leaf=(x,cy,w,c,n,k,u)=>{const p=fPts.push({n,k,u})-1;nd+=`<g class="fpl" tabindex="0" role="button" data-p="${p}" aria-pressed="false" aria-label="${esc(n)} : afficher la description"><rect x="${x}" y="${cy-14}" width="${w}" height="28" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x+12}" y="${cy+5}" class="leaf">${esc(cut(n,36))}</text></g>`};
- const uBox=(u,cy,x,w)=>{const [a,b]=fpVerse(u),v=VERSES.find(z=>z.id===u),g=box(x,cy,w,u?'#4b3a8f':'#55535c',a,b);nd+=v?`<a href="#u-${v.id}" aria-label="Voir l'univers ${esc(v.n)} dans la section Multivers">${g}</a>`:g};
- const elbow=(x1,y1,x2,y2,c)=>`<path d="M${x1},${y1} V${y2} H${x2}" fill="none" stroke="${c}" stroke-width="2.5" opacity=".75"/>`;
- L.forEach(([u,G])=>{
-  if(nar){uBox(u,y+21,2,336);let from=y+(u?42:35);y+=50;
-   G.forEach(([k,names])=>{const c=PK[k][1],ky=y+14;ed+=elbow(14,from,26,ky,c);from=ky;nd+=box(26,ky,190,c,PK[k][0]);y+=RH;let prev=ky+14;
-    names.forEach(n=>{const cy=y+14;ed+=elbow(38,prev,50,cy,c);prev=cy;leaf(50,cy,288,c,n,k,u);y+=RH})});y+=10;return}
-  const y0=y,mids=[];
-  G.forEach(([k,names])=>{const top=y,c=PK[k][1];
-   names.forEach(n=>{leaf(452,y+RH/2,264,c,n,k,u);y+=RH});
-   const my=(top+y)/2;mids.push([my,c]);names.forEach((n,j)=>ed+=link(406,my,452,top+j*RH+RH/2,c));nd+=box(232,my,174,c,PK[k][0]);y+=6});
-  if(!G.length)y+=48;
-  const uy=(y0+y-(G.length?6:0))/2;uBox(u,uy,4,178);mids.forEach(([my,c])=>ed+=link(182,uy,232,my,c));y+=14});
+/* Lieux d'une œuvre. À plat : une arborescence. En volume : chaque univers porte ses lieux en couronnes, une par sorte */
+function fMap(i){const t=OE[i][0],L=pList(t);if(!L.length)return '<p class="small">Aucun lieu connu pour le moment.</p>';
+ const noeuds=[],liens=[],pts=[],q=[],k2=[],arbre=[];let y=26;
+ const pose=(html,r,px,py)=>{q.push([px,py]);return noeuds.push({html,r})-1},coude=(a,b)=>{const [x1,y1]=q[a],[x2,y2]=q[b];return[[x1,y1,0],[x1,y2,0],[x1,y2,0],[x2,y2,0]]},relie=(a,b,col)=>{liens.push({a,b,col,nu:true});k2.push(coude(a,b))};
+ L.forEach(([u,G])=>{const [a,b]=fpVerse(u),v=VERSES.find(z=>z.id===u),nm=`<span class="po"></span><span class="nm"><b>${esc(a)}</b>${b?` ${esc(b)}`:''}</span>`,
+   U=pose(v?`<a class="dgn uni aplat" href="#u-${v.id}" aria-label="Voir l'univers ${esc(v.n)} dans la section Multivers" style="--c:#6d57c9">${nm}</a>`:`<span class="dgn uni aplat" style="--c:#77757d">${nm}</span>`,16,24,y),br={U,G:[]};arbre.push(br);y+=42;
+  G.forEach(([k,names])=>{const col=PK[k][2],K=pose(`<span class="dgn sorte aplat" style="--c:${col}"><span class="po"></span><span class="nm">${PK[k][0]}</span></span>`,7,54,y);relie(U,K,col);y+=36;
+   br.G.push([K,names.map(n=>{const p=pts.push({n,k,u})-1,N=pose(`<button type="button" class="dgn fpl aplat" data-p="${p}" aria-pressed="false" aria-label="${esc(n)} : afficher la description" style="--c:${col}"><span class="po"></span><span class="nm">${esc(n)}</span></button>`,10,86,y);relie(K,N,col);y+=36;return N})])});y+=14});
+ const plat=l=>({W:Math.max(320,l),H:y,q,k:k2}),volume=l=>{const p=[],n=arbre.length,R=G=>Math.max(...G.map(([,l])=>Math.max(78,l.length*23)),60),tour=n>1?Math.max(...arbre.map(b=>R(b.G)))*(n>2?1.9:1.25):0;
+  arbre.forEach((b,j)=>{const a=j/n*Math.PI*2,cx=Math.cos(a)*tour,cz=Math.sin(a)*tour*.8,g=b.G.length;p[b.U]=[cx,-g*48-22,cz];
+   b.G.forEach(([K,l],e)=>{const y=(e-(g-1)/2)*96;p[K]=[cx,y,cz];const r=Math.max(78,l.length*23);l.forEach((N,m)=>{const t=m/l.length*Math.PI*2+e*.7+.4;p[N]=[cx+Math.cos(t)*r,y+(m%2?16:-10),cz+Math.sin(t)*r]})})});
+  return{p,k:liens.map(l=>UM3D.droit(p[l.a],p[l.b]))}};
+ const clic=(b,sc)=>{const p=pts[+b.dataset.p],box=sc.h.querySelector('.dgi'),also=W_.filter(j=>j!==i&&pList(OE[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
+  sc.h.querySelectorAll('.fpl').forEach(x=>x.setAttribute('aria-pressed',x===b));box.hidden=false;
+  box.innerHTML=`<b>${esc(lieuL(p.n))}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
+  box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})};
  return `<p class="small" style="margin:0 0 6px">Touchez un lieu pour le découvrir, ou un univers pour l'explorer dans le multivers. ${FPLN[t]?bh(FPLN[t]):''}</p>
- <div class="scroll"><svg class="fmap${nar?' nar':''}" viewBox="0 0 ${W} ${y}" role="group" aria-label="Diagramme des univers, dimensions et lieux">${ed}${nd}</svg></div>
- <div class="card" id="fpInfo" aria-live="polite" hidden></div>
+ ${UM3D.poser({nom:'Diagramme des univers, dimensions et lieux',noeuds,liens,plat,volume,clic,panneau:'<div class="dgi" id="fpInfo" aria-live="polite" hidden></div>'})}
  <details class="small"><summary>Lieux en texte</summary><ul>${L.map(([u,G])=>`<li>${esc(fpVerse(u).filter(Boolean).join(' · '))}${G.length?`<ul>${G.map(([k,n])=>`<li>${PK[k][0]} : ${n.map(x=>`<a href="${placeHref(x)}">${esc(lieuL(x))}</a>`).join(', ')}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></details>`}
-function fPlace(i,g){const p=fPts[+g.dataset.p],box=$('#fpInfo'),also=W_.filter(j=>j!==i&&pList(OE[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
- $$('#fdC .fpl').forEach(x=>x.setAttribute('aria-pressed',x===g));box.hidden=false;
- box.innerHTML=`<b>${esc(lieuL(p.n))}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
- box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
-$('#fdC').addEventListener('click',e=>{const g=e.target.closest('.fpl');if(g)fPlace(W_.find(j=>OE[j][0]===$('#fdT').textContent),g)});
-$('#fdC').addEventListener('keydown',e=>{const g=e.target.closest('.fpl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* Pays de la date quand ce n'est pas celle de la sortie américaine */
 const PAYS={'Spider-Man (série japonaise)':'Japon','Spider-Man (film japonais, 1978)':'Japon','Dracula : Sovereign of the Damned':'Japon','Frankenstein : Legend of Terror':'Japon',"Marvel Anime : Iron Man":'Japon',"Marvel Anime : Wolverine":'Japon',"Marvel Anime : X-Men":'Japon',"Marvel Anime : Blade":'Japon',"Marvel Disk Wars: The Avengers":'Japon',"Marvel Future Avengers, saison 1":'Japon',"Marvel Future Avengers, saison 2":'Japon'};
 function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const m=OE[i],f=FILMS[m[0]],h=isH(i),t=isT(i),g=h?HGR[m[3]]:t?TGR[m[3]]:null,ph=g?null:PHASES.find(p=>p[0]===m[3]),fut=iso(m[1])>today,u=fUniv(i),film=h||m[2]==='F',court=m[2]==='C';
@@ -2606,7 +2568,7 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  ${sec('Ce qui se passe (avec révélations)',paras(d?.txt))}
  <h4>Chronologie</h4>
  ${chrono}
- <h4>Relations entre les personnages</h4>${f[3].length||film?fGraph(f,'f','',m[0]):'<p class="small">Pas de personnage récurrent à relier.</p>'}
+ <h4>Relations entre les personnages</h4>${f[3].length||film?fGraph(f,'',m[0]):'<p class="small">Pas de personnage récurrent à relier.</p>'}
  ${sec('Aussi à l\'écran',chips(f[7]))}
  ${sec('Ça chauffe : l’affrontement en diagramme',conflLinks(CONFL.filter(x=>x[8]===m[0])))}
  <h4>Lieux, univers et dimensions</h4>${fMap(i)}
@@ -2618,8 +2580,8 @@ function openF(s){const i=W_.find(j=>fSlug(j)===s);if(i===undefined)return;const
  ${sec('Le saviez-vous ?',text(d?.fait))}
  <p class="links small"><a href="https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(m[0]+(film?' film':' série')+' Marvel')}">Wikipédia (non officiel)</a>${h?'':`<a href="https://www.marvel.com/${film?'movies':'tv-shows'}">Marvel.com (officiel)</a>`}</p></div>`;
  $('#fdX').onclick=closeF;
- imagesSVG($('#fdC'));if(dlg.open)dlg.close();showSheet(fdlg);
- const on=$('#fdC .fchip.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});const gs=$('#fdC .fgraph');if(gs){const sc=gs.parentElement;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2}fdlg.scrollTop=0;(isA(i)?aInfo:t?tInfo:h?hInfo:mInfo)(i)}
+ if(dlg.open)dlg.close();showSheet(fdlg);UM3D.monter($('#fdC'));
+ const on=$('#fdC .fchip.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});fdlg.scrollTop=0;(isA(i)?aInfo:t?tInfo:h?hInfo:mInfo)(i)}
 const fHome=()=>{const s=location.hash.slice(3);return HF.some(i=>fSlug(i)===s)?'#sony-fox':TVA.some(i=>fSlug(i)===s)?'#series-animees':TV.some(i=>fSlug(i)===s)?'#series':'#mcu'};
 function closeF(){quit(fdlg,fHome())}
 fdlg.addEventListener('click',e=>{if(e.target===fdlg)closeF()});
@@ -2629,7 +2591,7 @@ fdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(fdlg,fHome())});
 const hfAll=[...HF].sort(byDate),hgKeys=Object.keys(HGR).filter(k=>horsOf(k).length);
 const hSpan=l=>{const a=OE[l[0]][1].slice(0,4),b=OE[l[l.length-1]][1].slice(0,4);return a===b?a:a+'–'+b};
 $('#hfPhases').innerHTML=hgKeys.map(k=>{const [nom,studio,col]=HGR[k],l=horsOf(k);return `<a class="ph" href="#x-franchise-${k}" style="background:${col}"><b>${esc(nom)}</b>${esc(studio)} · ${hSpan(l)}<br>${l.length} films</a>`}).join('');
-const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,y0:+OE[hfAll[0]][1].slice(0,4),y1:2028,lanes:['Fox','Sony','Autres studios','Animation'],
+const hInfo=oeuvres({box:'hf',btn:'h',idx:hfAll,lanes:['Fox','Sony','Autres studios','Animation'],
  lane:i=>{const s=HGR[OE[i][3]][1];return OE[i][2]==='A'?3:s==='Fox'?0:s.startsWith('Sony')?1:2},color:i=>HGR[OE[i][3]][2],tag:i=>[HGR[OE[i][3]][3],HGR[OE[i][3]][2]],
  meta:i=>[`${OE[i][2]==='A'?'Animation':'Film'} · ${fmt(OE[i][1])}`],first:hfAll[hfAll.length-1],
  detail:i=>{const m=OE[i],f=FILMS[m[0]],[nom,studio,col]=HGR[m[3]],fut=iso(m[1])>today;return `<h3>${esc(m[0])} ${f[6]?bh(f[6]):''} ${fut&&!f[6]?bh('Œuvre pas encore sortie.'):''}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(studio)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'du film')}`},
@@ -2645,7 +2607,7 @@ const tvCards=keys=>keys.map(k=>{const [nom,diff,col]=TGR[k],l=tvOf(k);return `<
 /* Carte de détail d'une série, filmée ou animée */
 const tvDetail=i=>{const m=OE[i],f=FILMS[m[0]],[nom,diff,col]=TGR[m[3]];return `<h3>${esc(m[0])}</h3><span class="tag" style="background:${col};color:#fff">${esc(nom)}</span><span class="tag">${esc(diff)}</span><span class="tag">${sortie(m)}</span><p>${esc(f[2])}</p>${fiche(m,'détaillée')}`};
 $('#tvPhases').innerHTML=tvCards(tlKeys);
-const tInfo=oeuvres({box:'tv',btn:'n',idx:tvAll,y0:+OE[tvAll[0]][1].slice(0,4),y1:+OE[tvAll[tvAll.length-1]][1].slice(0,4)+1,lanes:['Netflix','ABC','Hulu, FX, MGM+ et autres','Courts métrages','Avant 2013'],
+const tInfo=oeuvres({box:'tv',btn:'n',idx:tvAll,lanes:['Netflix','ABC','Hulu, FX, MGM+ et autres','Courts métrages','Avant 2013'],
  lane:i=>OE[i][2]==='C'?3:OE[i][1]<'2013'?4:({Netflix:0,ABC:1})[TGR[OE[i][3]][1]]??2,color:i=>TGR[OE[i][3]][2],tag:i=>[TGR[OE[i][3]][3],TGR[OE[i][3]][2]],
  meta:i=>[`${KL[OE[i][2]]} · ${fmt(OE[i][1])}`],first:tvAll[tvAll.length-1],
  detail:tvDetail,
@@ -2657,7 +2619,7 @@ const tInfo=oeuvres({box:'tv',btn:'n',idx:tvAll,y0:+OE[tvAll[0]][1].slice(0,4),y
 
 /* ---------- SÉRIES ANIMÉES ---------- */
 $('#animPhases').innerHTML=tvCards(taKeys);
-const aInfo=oeuvres({box:'anim',btn:'a',idx:taAll,y0:+OE[taAll[0]][1].slice(0,4),y1:+OE[taAll[taAll.length-1]][1].slice(0,4)+1,lanes:['ABC','NBC','Fox Kids','Syndication et UPN','Disney','Autres chaînes','Japon','Courts, spéciaux et webséries','Motion comics'],
+const aInfo=oeuvres({box:'anim',btn:'a',idx:taAll,lanes:['ABC','NBC','Fox Kids','Syndication et UPN','Disney','Autres chaînes','Japon','Courts, spéciaux et webséries','Motion comics'],
  lane:i=>{if(OE[i][2]==='M')return 8;if(OE[i][2]!=='A')return 7;const d=TGR[OE[i][3]][1];return /^Disney/.test(d)?4:/^(Animax|TV Tokyo|Dlife)$/.test(d)?6:({ABC:0,NBC:1,'Fox Kids':2,Syndication:3,UPN:3})[d]??5},color:i=>TGR[OE[i][3]][2],tag:i=>[TGR[OE[i][3]][3],TGR[OE[i][3]][2]],
  meta:i=>[`${OE[i][2]==='A'?'':KL[OE[i][2]]+' · '}${esc(TGR[OE[i][3]][1])} · ${fmt(OE[i][1])}`],first:taAll[taAll.length-1],detail:tvDetail,
  /* Les univers animés n'ont pas de chronologie commune : un bloc par univers */
@@ -2879,8 +2841,10 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
  <h4>Biographie</h4><p>${esc(c.o)} ${c.b?bh(c.b):''}</p>${paras(b.bio)}${BIO[c.n]?'':attente(bErr)}
  <h4>Pouvoirs et capacités</h4><p>${esc(c.p)}</p>${text(b.pou)}${b.fai?`<p><b>Points faibles :</b> ${esc(b.fai)}</p>`:''}
  ${sec('Signes et objets emblématiques',marks(b.sig))}
+ ${sec('Ses relations en diagramme',relGraph(c,r))}
  ${sec('Alliés',chips(r.all))}${sec('Ennemis',chips(r.enn))}${sec('Famille et proches',chips(r.fam))}
  ${sec('Histoires marquantes',bullets(b.his))}
+ ${sec('Son parcours, des comics à l’écran',parcours(c,inS))}
  <h4>À l'écran</h4>${c.m||!b.ecr?`<p>${scrF(c.m)}</p>`:''}${text(b.ecr)}
  ${sec(`Films du MCU avec sa fiche (${films.length})`,films.length?filmLinks(films):'')}
  ${sec(`Séries et spéciaux avec sa fiche (${series.length})`,series.length?filmLinks(series):'')}
@@ -2892,7 +2856,7 @@ function openC(s){const c=CH.find(x=>x.s===(ANCIENNES[s]||s));if(!c)return;const
  ${sec('Le saviez-vous ?',text(b.fait))}
  ${c.i?`<p class="small" style="margin-top:22px">${c.v?'Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.':`Image © Marvel, affichée depuis ${c.i.includes('wikimedia')?'Wikipédia':c.i.includes('wikia')?'la Marvel Database':'Marvel.com'}.`}</p>`:''}
  <p class="links small"><a href="https://marvel.fandom.com/wiki/Special:Search?query=${q}">Marvel Database (non officiel)</a><a href="https://fr.wikipedia.org/w/index.php?search=${q}+Marvel">Wikipédia (non officiel)</a><a href="${/^https:\/\/www\.marvel\.com\/(characters|teams-and-groups)\/[\w-]+(\/[\w-]+)?$/.test(c.w||'')?c.w:'https://www.marvel.com/characters'}">Marvel.com (officiel)</a></p></div>`;
- $('#dlgC .xbtn').onclick=closeC;showSheet(dlg);enTete.disconnect();enTete.observe($('#dlgC .mh'))}
+ $('#dlgC .xbtn').onclick=closeC;showSheet(dlg);UM3D.monter($('#dlgC'));enTete.disconnect();enTete.observe($('#dlgC .mh'))}
 
 /* ----- Autres fiches : équipes, dates, sagas, univers, lieux, gemmes, espèces, cosmologie, époques ----- */
 const PLACES={realm:[REALMS,"Royaume d'Yggdrasil",'#8a5f0c',3,4],space:[SPACE,"Planète ou lieu de l'espace",'#1d5bd0',1,2],earth:[EARTH,'Lieu de la Terre','#0b8a7c',1,2],dim:[DIMS,'Dimension ou plan d’existence','#a3359f',1,2]};
@@ -2940,7 +2904,8 @@ XF.lieu=k=>{const p=LIEUX.find(x=>slug(x.n)===k);if(!p)return;const same=LIEUX.f
  return{title:lieuL(p.n),sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k])+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>lieuL(x.n))}};
 
 /* ----- Ça chauffe ! : une bataille face à face, puis « Qui a affronté qui ? » ----- */
-const CAMP=['#1d5bd0','#c3141a','#6a3fc9'];
+/* Couleur de chaque camp : étiquette, puis cercle sur le ciel sombre */
+const CAMP=[['#1d5bd0','#5b93ff'],['#c3141a','#ff5a5f'],['#6a3fc9','#a98bff']];
 /* Issue d'un combat : a ou b l'emporte, n sans vainqueur, i interrompu ; sinon le texte tel quel */
 const noms=l=>l.split('+').map(p=>{const c=charBy(p);return c?nomC(c):p}).join(', ').replace(/, ([^,]*)$/,' et $1');
 const issue=([a,b,,r])=>r==='a'||r==='b'?`${noms(r==='a'?a:b)} ${(r==='a'?a:b).includes('+')?'l’emportent':'l’emporte'}`:r==='n'?'Sans vainqueur':r==='i'?'Combat interrompu':r;
@@ -2950,41 +2915,48 @@ function enFace(camps,due){const L=camps.map(c=>[...c[1]]),V={};due.forEach(d=>d
  const rang=p=>{for(const l of L.slice(0,2)){const i=l.indexOf(p);if(i>=0)return i-(l.length-1)/2}return 9};
  for(let t=0;t<6;t++){const k=t%2?0:1,m=new Map(L[k].map((p,i)=>{const v=(V[p]||[]).map(rang);return[p,v.length?v.reduce((a,b)=>a+b,0)/v.length:20+i]}));L[k].sort((a,b)=>m.get(a)-m.get(b))}
  return camps.map((c,k)=>[c[0],L[k]])}
-function cGraph(x,due){const nar=matchMedia('(max-width:640px)').matches,W=nar?340:720,X=[nar?62:130,W-(nar?62:130)],pas=96,camps=enFace(x[9],due),n=Math.max(camps[0][1].length,camps[1][1].length),pos={},col={};
- [0,1].forEach(k=>camps[k][1].forEach((p,i)=>{pos[p]=[X[k],36+(i+(n-camps[k][1].length)/2)*pas];col[p]=k}));
- const T=camps[2],yT=36+n*pas+34,H=T?yT+88:20+n*pas;
- if(T)T[1].forEach((p,i)=>{const m=T[1].length;pos[p]=[m===1?W/2:m===2?W/2+(i?1:-1)*(nar?65:100):W/2+(i-1)*(nar?108:200),yT];col[p]=2});
- const E=[];due.forEach((d,k)=>d[0].split('+').forEach(a=>d[1].split('+').forEach(b=>E.push({k,a,b,r:d[3]}))));
- /* Les traits qui arrivent sur un même portrait s'écartent les uns des autres */
- const bouts={};E.forEach(e=>[[e.a,e.b,'pa'],[e.b,e.a,'pb']].forEach(([p,o,q])=>(bouts[p]=bouts[p]||[]).push([e,q,pos[o][1]])));
- Object.values(bouts).forEach(l=>l.sort((u,v)=>u[2]-v[2]||u[0].k-v[0].k).forEach(([e,q],i)=>{e[q]=(i-(l.length-1)/2)*Math.min(11,34/l.length)}));
- const vus=[],R=24,dits=new Set();let ed='',nb='',zn='';
- E.forEach(e=>{const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b],ca=col[e.a],cb=col[e.b],m=W/2,coude=c=>x1===x2&&ca<2?x1+(x1<m?1:-1)*(nar?96:150):c<2?m:null;
-  let c1=[coude(ca)??m+(x1-m)*.35,ca===2?y1-(cb===2?70:55):y1+e.pa*2.4],c2=[coude(cb)??m+(x2-m)*.35,cb===2?y2-(ca===2?70:55):y2+e.pb*2.4];
-  const bord=([px,py],[qx,qy],r)=>{const l=Math.hypot(qx-px,qy-py)||1;return[px+(qx-px)/l*r,py+(qy-py)/l*r]},va=e.r==='b',fl=e.r==='a'||e.r==='b',A=bord([x1,y1],c1,R+(va?9:3)),B=bord([x2,y2],c2,R+(e.r==='a'?9:3)),
-   pt=t=>{const u=1-t;return[0,1].map(i=>u*u*u*A[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*B[i])};
-  /* Le numéro se pose là où il gêne le moins */
-  const dist=q=>Math.min(...vus.map(v=>Math.hypot(v[0]-q[0],v[1]-q[1])),...Object.values(pos).map(v=>Math.hypot(v[0]-q[0],v[1]-q[1])-14),99);
-  let q=pt(.5);for(const t of [.42,.58,.34,.66,.26,.74,.2,.8]){if(dist(q)>=27)break;const w=pt(t);if(dist(w)>dist(q))q=w}
-  vus.push(q);const f=v=>v.toFixed(1);
-  ed+=`<path data-t="${e.k}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="M${f(A[0])},${f(A[1])} C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(B[0])},${f(B[1])}" fill="none" class="cl" ${fl?`marker-${va?'start':'end'}="url(#cfl)"`:'stroke-dasharray="7 5"'}><title>${esc(noms(e.a))} contre ${esc(noms(e.b))} : ${esc(issue(due[e.k]))}</title></path>`;
-  /* Le numéro est un bouton ; répété pour un combat à plusieurs, un seul des boutons est au clavier. La zone du doigt (zn) passe sous les portraits */
-  zn+=`<circle data-k="${e.k}" cx="${f(q[0])}" cy="${f(q[1])}" r="19" fill="transparent"/>`;
-  nb+=`<g transform="translate(${f(q[0])},${f(q[1])})" data-k="${e.k}" class="cnb" ${dits.has(e.k)?'aria-hidden="true"':`role="button" tabindex="0" aria-pressed="false" aria-label="Combat ${e.k+1} : ${esc(noms(due[e.k][0]))} contre ${esc(noms(due[e.k][1]))}"`}><circle r="11" fill="#141416" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" class="cn">${e.k+1}</text></g>`;dits.add(e.k)});
- const nd=Object.entries(pos).map(([p,xy])=>noeud(p,xy,R,nar,'c',CAMP[col[p]],sujetCf(x))).join('');
- return `<div class="cvs"><b style="background:${CAMP[0]}">${esc(camps[0][0])}</b><i aria-hidden="true">VS</i><b style="background:${CAMP[1]}">${esc(camps[1][0])}</b></div>
+function cGraph(x,due){const camps=enFace(x[9],due),T=camps[2],col={},P=[];camps.forEach(([,l],k)=>l.forEach(p=>{col[p]=k;P.push(p)}));
+ const E=[];due.forEach((d,k)=>d[0].split('+').forEach(a=>d[1].split('+').forEach(b=>E.push({k,a,b,r:d[3]}))));const rg=p=>P.indexOf(p);
+ const plat=l=>{const nar=l<560,W=nar?340:720,X=[nar?62:130,W-(nar?62:130)],pas=96,n=Math.max(camps[0][1].length,camps[1][1].length),pos={};
+  [0,1].forEach(k=>camps[k][1].forEach((p,i)=>{pos[p]=[X[k],36+(i+(n-camps[k][1].length)/2)*pas]}));
+  const yT=36+n*pas+34,H=T?yT+70:20+n*pas;
+  if(T)T[1].forEach((p,i)=>{const m=T[1].length;pos[p]=[m===1?W/2:m===2?W/2+(i?1:-1)*(nar?65:100):W/2+(i-1)*(nar?108:200),yT]});
+  /* Les traits qui arrivent sur un même portrait s'écartent les uns des autres */
+  const bouts={},ec=E.map(()=>({}));E.forEach((e,j)=>[[e.a,e.b,'pa'],[e.b,e.a,'pb']].forEach(([p,o,q])=>(bouts[p]=bouts[p]||[]).push([j,q,pos[o][1]])));
+  Object.values(bouts).forEach(l=>l.sort((u,v)=>u[2]-v[2]||E[u[0]].k-E[v[0]].k).forEach(([j,q],i)=>{ec[j][q]=(i-(l.length-1)/2)*Math.min(11,34/l.length)}));
+  const vus=[],ts=[],k=E.map((e,j)=>{const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b],ca=col[e.a],cb=col[e.b],m=W/2,coude=c=>x1===x2&&ca<2?x1+(x1<m?1:-1)*(nar?96:150):c<2?m:null,
+    c1=[coude(ca)??m+(x1-m)*.35,ca===2?y1-(cb===2?70:55):y1+ec[j].pa*2.4],c2=[coude(cb)??m+(x2-m)*.35,cb===2?y2-(ca===2?70:55):y2+ec[j].pb*2.4],
+    pt=t=>{const u=1-t;return[0,1].map(i=>u*u*u*pos[e.a][i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*pos[e.b][i])};
+   /* Le numéro se pose là où il gêne le moins */
+   const dist=q=>Math.min(...vus.map(v=>Math.hypot(v[0]-q[0],v[1]-q[1])),...Object.values(pos).map(v=>Math.hypot(v[0]-q[0],v[1]-q[1])-14),99);
+   let q=pt(.5),tq=.5;for(const t of [.42,.58,.34,.66,.26,.74,.2,.8]){if(dist(q)>=27)break;const w=pt(t);if(dist(w)>dist(q)){q=w;tq=t}}
+   vus.push(q);ts.push(tq);return[[x1,y1,0],[...c1,0],[...c2,0],[x2,y2,0]]});
+  E.forEach((e,j)=>{(sur[P.length+j]??=[j])[1]=ts[j]});
+  return{W,H,q:[...P.map(p=>pos[p]),...vus],k}};
+ /* En volume : deux armées en vis-à-vis, sur deux rangs que la vue de trois quarts écarte ; le troisième camp surplombe la mêlée */
+ const volume=l=>{const nar=l<560,dx=nar?96:190,p={};[0,1].forEach(k=>{const l=camps[k][1],n=l.length;l.forEach((q,i)=>{const r=n>2?i%2:0,y=(i-(n-1)/2)*(n>2?nar?64:54:120);p[q]=[(k?1:-1)*(dx+r*(nar?76:120)),y,(k?-1:1)*(r?80:-20)]})});
+  const haut=Math.min(...Object.values(p).map(v=>v[1]))-96;T?.[1].forEach((q,i)=>{p[q]=[(i-(T[1].length-1)/2)*(nar?104:150),haut,34]});
+  const k=E.map((e,j)=>{const A=p[e.a],B=p[e.b],m=A.map((v,c)=>(v+B[c])/2),z=((j*2)%5-2)*40;return UM3D.bombe(A,A[0]*B[0]>0&&col[e.a]===col[e.b]?[-m[0]*.25,m[1],m[2]]:[m[0],m[1]+((j%3)-1)*30,m[2]+z],B)});
+  return{p:[...P.map(q=>p[q]),...E.map(()=>[0,0,0])],k}};
+ const sur={},dits=new Set(),noeuds=[...P.map(p=>({html:noeud(p,CAMP[col[p]][1],sujetCf(x)),r:24})),
+  /* Le numéro est un bouton ; répété pour un combat à plusieurs, un seul des boutons est au clavier */
+  ...E.map(e=>{const d=dits.has(e.k);dits.add(e.k);return{r:0,fixe:true,g:e.k,html:`<button type="button" class="dgn cnb" data-k="${e.k}" ${d?'aria-hidden="true" tabindex="-1"':`aria-pressed="false" aria-label="Combat ${e.k+1} : ${esc(noms(due[e.k][0]))} contre ${esc(noms(due[e.k][1]))}"`}><span class="cn">${e.k+1}</span></button>`}})];
+ return `<div class="cvs"><b style="background:${CAMP[0][0]}">${esc(camps[0][0])}</b><i aria-hidden="true">VS</i><b style="background:${CAMP[1][0]}">${esc(camps[1][0])}</b></div>${T?`<p class="c3"><i style="background:${CAMP[2][1]}"></i>${esc(T[0])}</p>`:''}
  <p class="small">Touchez un numéro pour lire le combat, un portrait pour ouvrir sa fiche.</p>
- <div class="cfz" data-c="${x[0]}"><svg class="fgraph nar cgraph" style="max-width:${nar?440:760}px" viewBox="0 0 ${W} ${H}" role="group" aria-label="Diagramme de l’affrontement : les camps face à face, un trait numéroté par combat"><defs>${decoupes('c')}<marker id="cfl" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cfl"/></marker></defs>${T?`<text x="${W/2}" y="${yT+72}" text-anchor="middle" class="c3">${esc(T[0])}</text>`:''}${ed}${zn}${nd}${nb}</svg>
- <div class="cfp" role="region" aria-label="Le combat choisi" aria-live="polite" hidden></div></div>
+ <div class="cfz" data-c="${x[0]}">${UM3D.poser({nom:'Diagramme de l’affrontement : les camps face à face, un trait numéroté par combat',face:.34,taille:1.15,haut:560,noeuds,sur,plat,volume,
+  liens:E.map(e=>({a:rg(e.a),b:rg(e.b),g:e.k,col:'#a9a4b3',nu:true,tiret:e.r!=='a'&&e.r!=='b',fl:e.r==='a'?'b':e.r==='b'?'a':''})),
+  clic:(b,sc)=>'va' in b.dataset?vaCombat(b,due,sc):combat(+b.dataset.k,due,sc),panneau:'<div class="cfp" role="region" aria-label="Le combat choisi" aria-live="polite" hidden></div>'})}</div>
  <p class="small">La flèche va du vainqueur au vaincu ; un trait en pointillé signale un combat sans vainqueur.</p>`}
 /* Affiche sous le diagramme le combat du numéro touché ; -1, ou le même numéro, referme */
-function combat(k){const z=$('#xdC .cfz'),p=z.querySelector('.cfp'),L=XD.conflit[z.dataset.c].due,n=L.length,e=L[k];if(k<0||+p.dataset.n===k)k=-1;
- p.hidden=k<0;p.dataset.n=k;z.classList.toggle('sel',k>=0);
- z.querySelectorAll('.cl,.cnb').forEach(e=>{const on=+(e.dataset.t??e.dataset.k)===k;e.classList.toggle('on',on);if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed',on)});
+function combat(k,due,sc){const h=sc.h,p=h.querySelector('.cfp'),n=due.length,e=due[k];if(k<0||+p.dataset.n===k)k=-1;
+ p.hidden=k<0;p.dataset.n=k;sc.choisir(k<0?null:k);
+ h.querySelectorAll('.cnb').forEach(e=>{const on=+e.dataset.k===k;e.classList.toggle('on',on);if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed',on)});
  if(k<0){p.innerHTML='';return}
  p.innerHTML=`<div class="cfh"><strong>Combat ${k+1} sur ${n}</strong><button type="button" data-va="${(k+n-1)%n}" aria-label="Combat précédent">‹</button><button type="button" data-va="${(k+1)%n}" aria-label="Combat suivant">›</button><button type="button" data-va="-1" aria-label="Fermer le combat">✕</button></div><b>${duel(e[0])} contre ${duel(e[1])}</b>${issue(e)?` <span class="tag">${esc(issue(e))}</span>`:''}<p>${esc(e[2])}</p>`;
  /* Le numéro choisi ne reste ni sous le panneau, ni hors de l'écran */
- const b=z.querySelector('.cnb.on'),r=b.getBoundingClientRect();if(r.bottom>p.getBoundingClientRect().top-8||r.top<120)b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
+ const b=h.querySelector('.cnb.on'),r=b.getBoundingClientRect();if(!b.closest('#dgdlg')&&(r.bottom>p.getBoundingClientRect().top-8||r.top<120))b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
+/* Combat précédent, suivant ou fermeture : le focus reste sur le même bouton, ou revient au numéro */
+function vaCombat(b,due,sc){const k=+b.dataset.va,i=[...b.parentNode.children].indexOf(b),av=sc.h.querySelector('.cfp').dataset.n;combat(k,due,sc);(k<0?sc.h.querySelector(`.cnb[aria-pressed][data-k="${av}"]`):sc.h.querySelector('.cfh').children[i]).focus({preventScroll:true})}
 const duel=l=>l.split('+').map(p=>{const c=charBy(p);return c?`<a href="#p-${c.s}">${esc(nomL(c))}</a>`:esc(p)}).join(', ');
 XF.conflit=k=>{const i=CONFL.findIndex(x=>x[0]===k),x=CONFL[i];if(!x)return;const [,an,titre,g,ech,ter,ref,res,lien,camps,note]=x,d=XD.conflit?.[k],f=W_.find(j=>OE[j][0]===lien),s=SAGAS.find(z=>slug(z[0]+' '+z[1])===lien);
  return{title:titre,sub:`${CG[g][0]} · ${f===undefined?'comics':'à l’écran'} · ${g==='R'?'depuis ':''}${an}`,bg:CG[g][1],html:`<p>${esc(res)} ${note?bh(note):''}</p><p class="small">Attention, cette fiche raconte toute l’histoire, fin comprise.</p>`
@@ -3010,25 +2982,21 @@ drawCf();
 const DOUBLES={'days-of-future-past#6':['Wolverine','Tornade','Colossus'],'secret-empire':['Captain America'],'ecran-multivers':['Professeur X','Mr Fantastique','Baron Mordo'],'ecran-new-generation':['Spider-Man'],'ere-apocalypse':['Magneto','Malicia','Dents-de-sabre','Vif-Argent','Tornade','Apocalypse','Mister Sinistre','Havok','Strong Guy','Wolverine','Jean Grey','Cyclope']};
 function rivaux(n){const R=new Map();CONFL.forEach(x=>(XD.conflit?.[x[0]]?.due||[]).forEach((d,k)=>{const dbl=p=>DOUBLES[x[0]]?.includes(p)||DOUBLES[x[0]+'#'+k]?.includes(p),A=d[0].split('+'),B=d[1].split('+'),o=dbl(n)?[]:A.includes(n)?B:B.includes(n)?A:[];o.forEach(p=>{if(dbl(p))return;if(!R.has(p))R.set(p,[]);R.get(p).push([x,d])})}));return[...R].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'fr'))}
 function drawRiv(){const n=$('#cfS').value,c=charBy(n);if(!c)return;const R=rivaux(n),P=R.slice(0,15).map(r=>r[0]);
- $('#cfR').innerHTML=fGraph([,,,[n,...P],P.map((_,i)=>`0-${i+1}E`).join(' ')],'r',`Diagramme des adversaires : ${nomC(c)}`)
+ $('#cfR').innerHTML=fGraph([,,,[n,...P],P.map((_,i)=>`0-${i+1}E`).join(' ')],`Diagramme des adversaires : ${nomC(c)}`)
   +`<details><summary>Ses combats, un par un (${R.reduce((s,r)=>s+r[1].length,0)})</summary><ul class="xl">${R.map(([p,l])=>{const o=charBy(p);return `<li><b><a href="#p-${o.s}">${esc(nomL(o))}</a></b> : ${l.map(([x,d])=>`<a href="#x-conflit-${x[0]}">${esc(x[2])}</a> (${x[1]})${issue(d)?`, ${esc(issue(d))}`:''}`).join(' ; ')}</li>`}).join('')}</ul></details>`;
- $('#cfR').classList.remove('attente');imagesSVG($('#cfR'))}
+ $('#cfR').classList.remove('attente');UM3D.monter($('#cfR'))}
 function rivUI(){if(!CH.length||!XD.conflit)return;const l=[...new Set(CONFL.flatMap(dansConfl))].map(n=>[charBy(n),rivaux(n).length]).filter(([c,k])=>c&&k).sort((a,b)=>parNom(a[0],b[0]));
  $('#cfS').innerHTML=l.map(([c,k])=>`<option value="${esc(c.n)}">${esc(nomL(c))} (${k})</option>`).join('');$('#cfS').value='Captain America';
- /* Les images d'un SVG se chargent toutes d'un coup : le diagramme attend d'approcher de l'écran. Sa place est réservée (.attente) */
+ /* Le diagramme attend d'approcher de l'écran. Sa place est réservée (.attente) */
  const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){o.disconnect();if($('#cfR').classList.contains('attente'))drawRiv()}},{rootMargin:'600px'});o.observe($('#cfR'))}
 $('#cfS').onchange=drawRiv;
-matchMedia('(max-width:640px)').addEventListener('change',()=>{if(!$('#cfR').classList.contains('attente'))drawRiv()});
 const xdlg=$('#xdlg');
 function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])&&XF[m[1]](m[2]);if(!d){if(xdlg.open)xdlg.close();return}
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
- $('#xdC .xbtn').onclick=closeX;imagesSVG($('#xdC'));showSheet(xdlg)}
+ $('#xdC .xbtn').onclick=closeX;showSheet(xdlg);UM3D.monter($('#xdC'))}
 function closeX(){quit(xdlg,'')}
 xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);quitterTimeline();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
- const cb=e.target.closest('.cfz [data-k]'),va=e.target.closest('.cfp [data-va]');if(cb)combat(+cb.dataset.k);
- if(va){const k=+va.dataset.va,i=[...va.parentNode.children].indexOf(va),av=$('#xdC .cfp').dataset.n;combat(k);(k<0?$(`#xdC .cnb[role][data-k="${av}"]`):$('#xdC .cfh').children[i]).focus({preventScroll:true})}
  const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);quitterTimeline();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
-xdlg.addEventListener('keydown',e=>{const b=e.target.closest('.cnb');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();combat(+b.dataset.k)}});
 xdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(xdlg,'')});
 /* Retour à la fiche précédente */
 document.addEventListener('click',e=>{if(e.target.closest('.bkb'))history.back()});
@@ -3056,35 +3024,30 @@ function teamsUI(){const cnt=g=>CH.filter(c=>c.g.includes(g)).length;
  const top=Object.keys(TEAMS).sort((a,b)=>cnt(b)-cnt(a));
  $('#gFilt').innerHTML=`<button class="chip" data-g="" aria-pressed="true">Toutes</button>`+top.slice(0,14).map(k=>`<button class="chip" data-g="${k}" aria-pressed="false">${esc(TEAMS[k][0])}</button>`).join('');
  $('#fG').insertAdjacentHTML('beforeend',top.map(k=>`<option value="${k}">${esc(TEAMS[k][0])}</option>`).join(''));
- if(!window.d3){$('#gStat').textContent="Le graphe n'a pas pu se charger (bibliothèque d3 indisponible). Les fiches d'équipe ci-dessous restent complètes.";return}
- const gsv=d3.select('#graph'),W=$('#graph').clientWidth||900,H=600;gsv.attr('viewBox',`0 0 ${W} ${H}`);
- const nodes=[],links=[];Object.entries(TEAMS).forEach(([k,t])=>nodes.push({id:'T'+k,k,team:1,label:t[0],col:t[3],r:10+Math.sqrt(cnt(k))*3}));
- CH.filter(c=>c.g.length).forEach(c=>{nodes.push({id:c.s,label:nomC(c),col:TC[c.t],r:c.g.length>1?6:4,c});c.g.forEach(g=>links.push({source:c.s,target:'T'+g}))});
- $('#gStat').textContent=`${nodes.length-Object.keys(TEAMS).length} personnages, ${Object.keys(TEAMS).length} équipes, ${links.length} liens.`;
- const zg=gsv.append('g');
- const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.target.team?42:30).strength(.35)).force('charge',d3.forceManyBody().strength(d=>d.team?-260:-22)).force('center',d3.forceCenter(W/2,H/2)).force('collide',d3.forceCollide(d=>d.r+2)).force('x',d3.forceX(W/2).strength(.04)).force('y',d3.forceY(H/2).strength(.06));
- const lk=zg.append('g').attr('stroke','var(--line)').selectAll('line').data(links).join('line').attr('stroke-width',1);
- const nd=zg.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>d.team?'tm':'ch').style('cursor','pointer');
- nd.append('circle').attr('r',d=>d.r).attr('fill',d=>d.col).attr('stroke','var(--card)').attr('stroke-width',1.5);
- nd.filter(d=>d.team).append('text').attr('text-anchor','middle').attr('dy',d=>-d.r-4).text(d=>d.label);
- nd.filter(d=>!d.team).append('title').text(d=>d.label);
- const lab=zg.append('text').attr('class','hl').style('font-weight','700');
- nd.on('mouseenter',(e,d)=>{if(!d.team)lab.attr('x',d.x+8).attr('y',d.y-8).text(d.label)}).on('mouseleave',()=>lab.text(''));
- nd.on('click',(e,d)=>{if(d.team)selTeam(d.k,'tile');else location.hash='p-'+d.c.s});
- nd.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
- gsv.call(d3.zoom().scaleExtent([.4,4]).on('zoom',e=>zg.attr('transform',e.transform)));
- const tick=()=>{nodes.forEach(d=>{const m=d.team?70:12;d.x=Math.max(m,Math.min(W-m,d.x));d.y=Math.max(d.team?40:20,Math.min(H-(d.team?30:12),d.y))});lk.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('transform',d=>`translate(${d.x},${d.y})`)};
- /* Rien n'est calculé tant que le réseau n'est pas à l'écran : il est loin sous la Timeline, qui s'ouvre en même temps que la page */
- sim.stop();let pose=false;if(!RM)sim.on('tick',tick);
- const agite=()=>{if(!inView(gsv.node())){sim.stop();return}if(!RM){if(sim.alpha()>=sim.alphaMin())sim.restart()}else if(!pose){pose=true;for(let i=0;i<300;i++)sim.tick();tick()}};
- sight.observe(gsv.node());wakers.push(agite);
- selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));const on=d=>!k||d.id==='T'+k||(d.c&&d.c.g.includes(k));nd.style('opacity',d=>on(d)?1:.12);lk.style('opacity',l=>!k||l.target.id==='T'+k?1:.05);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile'){const t=document.getElementById('t-'+k);if(t)montrer(t);t?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}};
+ /* Chaque équipe est un astre ; ses membres gravitent autour, et ceux de plusieurs équipes se tiennent entre elles */
+ const cles=Object.keys(TEAMS),membres=CH.filter(c=>c.g.length),E=cles.length,rg=Object.fromEntries(cles.map((k,i)=>[k,i])),fils=membres.flatMap((c,j)=>c.g.filter(g=>g in rg).map(g=>[E+j,rg[g]])),liees={};
+ membres.forEach(c=>c.g.forEach((a,i)=>c.g.slice(i+1).forEach(b=>{if(a in rg&&b in rg){const [u,v]=[rg[a],rg[b]].sort((x,y)=>x-y);liees[u+'-'+v]=(liees[u+'-'+v]||0)+1}})));
+ const paires=Object.entries(liees).map(([k,n])=>[...k.split('-').map(Number),Math.min(1.5,n/4)]),seuls=cles.map(()=>[]);membres.forEach((c,j)=>{if(c.g.length===1&&c.g[0]in rg)seuls[rg[c.g[0]]].push(j)});
+ $('#gStat').textContent=`${membres.length} personnages, ${E} équipes, ${fils.length} liens.`;
+ const rayon=i=>10+Math.sqrt(cnt(cles[i]))*2;
+ /* Entre ses équipes, légèrement écarté pour que deux personnages des mêmes équipes ne se confondent pas */
+ const entre=(p,c,j,e)=>{const l=c.g.filter(g=>g in rg).map(g=>p[rg[g]]),a=j*2.39996;return p[0].map((_,k)=>l.reduce((s,v)=>s+v[k],0)/l.length+[Math.cos(a),Math.sin(a),Math.cos(a*1.7)][k]*(e+(j%5)*e*.55))};
+ const gSceneq=pose('#graph',{nom:'Réseau des personnages et de leurs équipes',haut:640,hautM:480,hautPlat:640,tri:true,liens:[],fils,
+  noeuds:[...cles.map((k,i)=>({r:rayon(i),html:`<button type="button" class="dgn boule equipe" data-k="${k}" aria-pressed="false" aria-label="${esc(TEAMS[k][0])} : ${cnt(k)} fiches" style="--c:${TEAMS[k][3]}"><span class="po"></span><span class="nm">${esc(TEAMS[k][0])}</span></button>`})),
+   ...membres.map(c=>({r:c.g.length>1?7:5,h:20,pt:true,col:TC[c.t],html:`<a class="dgn pt" href="#p-${c.s}" style="--c:${TC[c.t]}"><span class="po"></span><span class="nm">${esc(nomC(c))}</span></a>`}))],
+  plat:l=>{const p=UM3D.nappe(cles.map((_,i)=>rayon(i)+26+Math.sqrt(seuls[i].length)*9),paires,l<560?.8:1.8),q=[...p];seuls.forEach((L,i)=>L.forEach((j,n)=>{const a=n*2.39996,d=rayon(i)+16+Math.sqrt(n)*9.5;q[E+j]=[p[i][0]+Math.cos(a)*d,p[i][1]+Math.sin(a)*d]}));membres.forEach((c,j)=>{q[E+j]??=entre(p,c,j,9).slice(0,2)});
+   const x0=Math.min(...q.map(v=>v[0]))-60,x1=Math.max(...q.map(v=>v[0]))+60,y0=Math.min(...q.map(v=>v[1]))-30,y1=Math.max(...q.map(v=>v[1]))+50;return{W:x1-x0,H:y1-y0,q:q.map(v=>[v[0]-x0,v[1]-y0]),k:[]}},
+  volume:l=>{const [a,b]=l<560?[165,265]:[390,260],p=UM3D.autour(E,paires.map(v=>v.slice(0,2)),a,b).map((v,i)=>v.map(u=>u*(.72+(i%3)*.16))),q=[...p];seuls.forEach((L,i)=>UM3D.sphere(L.length,rayon(i)+14+Math.sqrt(L.length)*5).forEach((v,n)=>{q[E+L[n]]=v.map((u,k)=>u+p[i][k])}));membres.forEach((c,j)=>{q[E+j]??=entre(p,c,j,12)});return{p:q,k:[]}},
+  clic:(b,sc)=>{sc.quitter();selTeam(b.dataset.k,'tile')}});
+ selTeam=(k,mode)=>{$$('.tcard').forEach(c=>c.classList.toggle('sel',!!k&&c.id==='t-'+k));$$('#gFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(k||'')));gSceneq.filtrer(k?[rg[k],...membres.flatMap((c,j)=>c.g.includes(k)?[E+j]:[])]:null);gSceneq.marquer(k?rg[k]:-1);if(k&&mode!=='page')gSceneq.montrer(rg[k]);if(k&&mode==='page')$('#equipes').scrollIntoView();else if(k&&mode==='tile'){const t=document.getElementById('t-'+k);if(t)montrer(t);t?.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}};
  $('#gFilt').onclick=e=>{const b=e.target.closest('button');if(b)selTeam(b.dataset.g)}}
 
 /* ---------- GRAPHIQUES ---------- */
 /* Barres horizontales ; chaque ligne [libellé, valeur, couleur, lien] est cliquable quand elle a un lien */
 function barsHTML(rows,max,col){const mx=max||Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v,c,h],i)=>{const t=h?'a':'div';return `<${t} class="br"${h?` href="${h}" title="${esc(l)} : voir le détail"`:''}><span>${esc(l)}</span><div><div class="bar" style="width:${(v/mx*100).toFixed(1)}%;background:${c||col||'var(--red)'};animation-delay:${Math.min(i,16)*50}ms"></div></div><span class="v">${v}</span></${t}>`}).join('')}
-function bars(el,rows,max,col){$(el).innerHTML=barsHTML(rows,max,col)}
+/* Le même graphique, qui s'ouvre à plat et passe en volume ; en tunnel aussi quand ses lignes sont des années ou des décennies */
+function barres(nom,rows,max,col,feuille=barsHTML(rows,max,col)){return UM3D.poser(UM3D.barres({nom,feuille,max:max||Math.max(1,...rows.map(r=>r[1])),temps:rows.length>2&&rows.every(([l])=>/^(Années )?\d{4}$/.test(l)),lignes:rows.map(([l,v,c,h,parts])=>({nom:l,v,href:h,parts:Array.isArray(parts)?parts:[[v,c||col||'var(--red)']]}))}))}
+function bars(el,rows,max,col){const e=$(el);e.innerHTML=barres(e.closest('.card').querySelector('h3').textContent,rows,max,col);UM3D.monter(e)}
 const TP={H:'Héros',V:'Vilains',A:'Ambigus',C:'Entités cosmiques'};
 const GREY='#8f8f99';
 const decOf=c=>Math.floor(c.y/10)*10;
@@ -3098,6 +3061,7 @@ const teamRows=(L,n)=>tally(L,c=>c.g).slice(0,n).filter(([k])=>TEAMS[k]).map(([k
 const typeRows=(L,href)=>Object.keys(TP).map(t=>{const v=L.filter(c=>c.t===t).length;return[TP[t],v,TC[t],v?href(t):'']});
 const decRows=(L,href)=>decades().map(d=>{const v=L.filter(c=>decOf(c)===d).length;return[`Années ${d}`,v,GREY,v&&href?href(d):'']});
 const workKinds=[['F','films','var(--red)'],['S','séries et spéciaux','var(--blu)'],['A','animation','var(--tea)']];
+const phaseBars=()=>barres('Œuvres du MCU par phase',PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);return[`Phase ${p[0]}`,f.length,'',`#x-phase-${p[0]}`,workKinds.map(([k,,c])=>[f.filter(m=>m[2]===k).length,c])]}),0,'',phaseRows());
 const phaseRows=()=>{const mxx=Math.max(...PHASES.map(q=>MCU.filter(m=>m[3]===q[0]).length));return PHASES.map(p=>{const f=MCU.filter(m=>m[3]===p[0]);return `<a class="br" href="#x-phase-${p[0]}" title="Phase ${p[0]} : voir le détail"><span>Phase ${p[0]}</span><div class="stk" style="width:${f.length/mxx*100}%">${workKinds.map(([k,,c])=>`<i style="flex:${f.filter(m=>m[2]===k).length};background:${c}"></i>`).join('')}</div><span class="v">${f.length}</span></a>`}).join('')};
 /* Films Sony et Fox par série, de la plus fournie à la moins fournie */
 /* Films dont le studio n'est pas le premier de leur série */
@@ -3107,7 +3071,7 @@ function charts(){const dr=decRows(CH,d=>'#x-dec-'+d),mx=Math.max(...dr.map(r=>r
  const top=dr.reduce((a,b)=>b[1]>a[1]?b:a);$('#chTitle').textContent=`Les ${top[0].toLowerCase()} ont créé le plus de personnages de ces fiches`;
  bars('#chType',typeRows(CH,t=>'#x-type-'+t));
  bars('#chCre',creRows(CH,12));
- $('#chMcu').innerHTML=phaseRows();
+ $('#chMcu').innerHTML=phaseBars();UM3D.monter($('#chMcu'));
  bars('#chHors',horsRows());
  $('#chHorsN').textContent=`${HF.length} films, dont ${HF.filter(i=>iso(OE[i][1])<=today).length} déjà sortis`;
  bars('#chTeam',Object.entries(TEAMS).map(([k,t])=>[t[0],teamN(k),t[3],'#x-team-'+k]).sort((a,b)=>b[1]-a[1]).slice(0,12))}
@@ -3118,7 +3082,7 @@ const rankOf=(list,k)=>{const i=list.findIndex(x=>x[0]===k),r=list.filter(x=>x[1
 const byYear=L=>[...L].sort((a,b)=>a.y-b.y||parNom(a,b));
 const charBox=L=>`<div class="lbox">${links(byYear(L).map(c=>['#p-'+c.s,nomL(c),String(c.y)]))}</div>`;
 const listBtn=(f,label)=>`<p><button type="button" class="chip" data-list='${JSON.stringify(f)}'>${label||'Voir dans la liste des personnages'}</button></p>`;
-const barSec=(t,rows,max)=>sec(t,rows.length?`<div class="bsec">${barsHTML(rows,max)}</div>`:'');
+const barSec=(t,rows,max)=>sec(t,rows.length?`<div class="bsec">${barres(t,rows,max)}</div>`:'');
 const xtable=(head,rows)=>`<div class="scroll"><table class="xt"><thead><tr><td></td>${head.map(([l,h])=>`<th scope="col">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,h,cells])=>`<tr><th scope="row">${h?`<a href="${h}">${esc(l)}</a>`:esc(l)}</th>${cells.map(([v,u])=>`<td>${v&&u?`<a href="${u}">${v}</a>`:v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* Personnages et lieux les plus présents dans un ensemble d'œuvres */
 const onScreen=(works,n)=>tally(works,cast).filter(([p])=>charBy(p)).slice(0,n).map(([p,v])=>{const c=charBy(p);return[nomL(c),v,TC[c.t],'#p-'+c.s,c]});
@@ -3167,7 +3131,7 @@ const STATS={
  createurs:['Tous les créateurs',()=>{const all=tally(CH,creOf),duos=tally(CH,c=>{const l=creOf(c).sort((a,b)=>a.localeCompare(b,'fr')),o=[];l.forEach((a,i)=>l.slice(i+1).forEach(b=>o.push(a+' et '+b)));return o}).slice(0,10);
   return `<p>${all.length} noms sont crédités dans les fiches ; un personnage compte pour chacun de ses créateurs. Touchez un nom pour sa fiche.</p>`+barSec('Les duos les plus fréquents',duos.map(([d,v])=>[d,v,purple,'#x-createur-'+slug(d.split(' et ')[0])]))+barSec('Classement complet',all.map(([n,v],i)=>[n,v,i<2?'var(--red)':GREY,'#x-createur-'+slug(n)]))}],
  mcu:['Le MCU en chiffres',()=>{const years=tally(MCU,m=>m[1].slice(0,4)).sort((a,b)=>a[0].localeCompare(b[0]));
-  return `<div class="bsec">${phaseRows()}</div>`+sec('Phases et formats',xtable(workKinds.map(([,l])=>[l,'']),PHASES.map(p=>[`Phase ${p[0]}`,'#x-phase-'+p[0],workKinds.map(([k])=>[MCU.filter(m=>m[3]===p[0]&&m[2]===k).length,''])])))+barSec('Sorties par année',years.map(([y,v])=>[y,v,blue,'#x-annee-'+y]))+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(MW_,20))+barSec('Lieux les plus vus',placeRows(MW_,15))}],
+  return `<div class="bsec">${phaseBars()}</div>`+sec('Phases et formats',xtable(workKinds.map(([,l])=>[l,'']),PHASES.map(p=>[`Phase ${p[0]}`,'#x-phase-'+p[0],workKinds.map(([k])=>[MCU.filter(m=>m[3]===p[0]&&m[2]===k).length,''])])))+barSec('Sorties par année',years.map(([y,v])=>[y,v,blue,'#x-annee-'+y]))+barSec('Personnages les plus présents (nombre d’œuvres)',onScreen(MW_,20))+barSec('Lieux les plus vus',placeRows(MW_,15))}],
  'sony-fox':['Les films hors MCU en chiffres',()=>{const year=i=>+OE[i][1].slice(0,4),dec=i=>Math.floor(year(i)/10)*10,D=[...new Set(HF.map(dec))].sort((a,b)=>a-b),studio=i=>HSTU[OE[i][0]]||HGR[OE[i][3]][1].split(',')[0];
   return `<p>Les longs métrages Marvel hors MCU (Sony, Fox, New Line et d’autres studios), films annoncés compris. Touchez une barre ou le nom d’une série pour sa fiche.</p>`+barSec('Films par série',horsRows())+sec('Séries et décennies de sortie',xtable(D.map(d=>[`Années ${d}`,'']),hgKeys.map(k=>[HGR[k][0],'#x-franchise-'+k,D.map(d=>[horsOf(k).filter(i=>dec(i)===d).length,''])])))+sec('Studios et formats',xtable([['Prises de vues réelles',''],['Animation','']],tally(HF,studio).map(([s])=>[s,'',['F','A'].map(f=>[HF.filter(i=>studio(i)===s&&OE[i][2]===f).length,''])])))+barSec('Sorties par année',tally(HF,year).sort((a,b)=>a[0]-b[0]).map(([y,v])=>[String(y),v,blue,'#x-annee-'+y]))+barSec('Films par univers',tally(HF,fUniv).map(([u,v])=>[wName(u),v,purple,uHref(u)]))+barSec('Personnages les plus présents (nombre de films)',onScreen(HF,20))+barSec('Lieux les plus vus',placeRows(HF,15))}],
  equipes:['Toutes les équipes',()=>{const all=Object.keys(TEAMS).map(g=>[g,teamN(g)]).sort((a,b)=>b[1]-a[1]),T=Object.keys(TP);
