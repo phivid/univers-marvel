@@ -19,6 +19,7 @@ HTML, CSS, JavaScript et SVG sans framework ni étape de compilation.
 | `index.html` | Structure, styles, politique de sécurité. Aucun script en ligne. |
 | `app.js` | Code principal, tables des œuvres (`MCU`, `HORS`, `HGR`, `TELE`, `TGR`, `FILMS`, `FPL`) et construction des fiches (`XF`). |
 | `recherche.js` | Recherche globale : affichage et classement des résultats. L'index est construit par `searchIndex()` dans `app.js`. |
+| `timeline.js` | Section Timeline : placement, caméra, dessin et commandes. Ses données viennent de `donneesTimeline()` dans `app.js`. |
 | `nav.js`, `install.js` | Menu ; enregistrement du service worker et bandeau d'installation. |
 | `sw.js` | Hors-ligne. |
 | `manifest.webmanifest`, `icons/`, `captures/` | Installation : icônes, raccourcis et captures d'écran. |
@@ -82,6 +83,19 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Un nom français n'est retenu que s'il est établi (titre ou mention « en VF » de Wikipédia en français) ; sinon le nom original reste seul. Ni la géographie réelle ni les descriptions (« Ferme des Barton ») n'ont de nom original.
 - Les textes rédigés (biographies, récits, résumés) ne sont pas concernés.
 - Sans nom français établi trouvé, donc en anglais : Captain Britain, Captain Carter, Hellcat, Spider-Ham, Whirlwind, Silver Sable, Mister Negative.
+
+## Timeline
+
+- Section `#timeline` (demandée le 31 décembre 2026) : toute l'application sur une seule ligne du temps à branches, dessinée sur un canvas, en 3D, en tunnel (le regard suit le temps) ou en 2D. Moteur propre au projet, sans bibliothèque : ne pas en ajouter une pour cela.
+- La place d'un élément est sa date de publication ou de sortie, jamais une date de l'histoire : les univers n'ont pas de chronologie commune. La Terre-616 est le tronc ; chaque univers en part à sa première œuvre, ce qui n'est pas une filiation dans l'histoire (la page le dit). L'histoire de l'éditeur et les créateurs ont leur propre branche.
+- Tout ce qui a une fiche y figure, sauf les années, décennies, types et pages « En chiffres », qui sont des regroupements (un test le vérifie). Toute nouvelle sorte de fiche s'ajoute à `donneesTimeline()`, avec un calque dans `CAL`.
+- Un élément sans date propre (lieu, gemme, créateur, la plupart des espèces…) est placé au premier élément daté de l'application qui le concerne, et sa carte le dit (`rep`). Ne pas lui inventer de date.
+- Ce qui revient est répété autant de fois que nécessaire (demandé le 31 décembre 2026) : un lieu et un personnage à chaque œuvre où on les voit, une gemme à chaque œuvre citée dans sa fiche, un personnage à chaque saga ou affrontement des comics, un créateur à chaque année où il crée (`retours` de `donneesTimeline()`). La première apparition est en grand, les autres en petit autour de leur œuvre, avec l'image du personnage dans cette œuvre ; un fil les relie et le calque « Réapparitions » les masque. Pas de doublon là où l'original est déjà.
+- Un personnage rattaché à un univers d'écran, mais paru plus tôt dans les comics, est placé sur le tronc. Aucun élément ne précède la naissance de son univers (`y` de `VERSES`).
+- Six teintes au plus, contrôlées sur le fond sombre : c'est la forme qui distingue les sortes.
+- Le même bloc `#tl` sert dans la page et en plein écran (`#tldlg`). Dans la page, un doigt fait glisser la Timeline de côté et la page de haut en bas ; la molette ne zoome qu'en plein écran ou avec Ctrl. Une fiche s'ouvre par-dessus le plein écran et Retour y ramène. Un lien vers autre chose qu'une fiche referme le plein écran (`quitterTimeline()`).
+- Chaque geste a son bouton et sa touche (critères WCAG 2.5.1, 2.5.7 et 2.1.1).
+- Rien n'est calculé avant l'approche de la section, et rien ne tourne quand rien ne bouge, hors de l'écran ou derrière une fiche. Les portraits ne sont demandés que lisibles et la vue posée, six à la fois.
 
 ## Films hors MCU
 
@@ -229,6 +243,7 @@ npm test
 
 ## Limites connues (au 26 décembre 2026)
 
+- Timeline : fluidité mesurée dans Chromium sans carte graphique (30 à 45 images par seconde), pas sur un vrai téléphone.
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes (20 sur 961 font moins de 300 caractères, toutes déjà examinées : les sources consultées n'en disent pas plus), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 16 personnages sur 961 n'ont pas de portrait (initiales). Quinze n'ont aucune image à leur nom sur la Marvel Database, cherchés le 26 décembre 2026 puis, sous leurs autres noms et ceux de leurs acteurs, le 31 décembre 2026 : ne pas les redemander sans raison nouvelle. Films et séries anciens : Jake Berkowitz, Shake, Tom Kimball, Général Fleming, Julie Griffith, Amy Pratt, Bella Voshenko, Juzo Mamiya, Lou Brackett, Docteur Mobius. Animation : Emily Frankenstein, Cain (Leviathan), Docteur Cruller, Docteur Fump, Spike Hanrahan. Le seizième, Professeur Monster, n'a qu'une image, écartée par l'utilisateur.

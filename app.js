@@ -95,6 +95,8 @@ function quit(d,fallback){if(!isSheet(location.hash))return stay(d);
  const n=window.navigation,l=n?.entries()||[],i=n?.currentEntry?.index??0;let j=i-1;while(j>=0&&isSheet(l[j].url))j--;
  if(j<0||!l[j].sameDocument)return stay(d,fallback);
  if(d.open)d.close();returning=true;history.go(j-i)}
+/* La Timeline en plein écran couvre la page : un lien qui mène ailleurs que vers une fiche la referme */
+const quitterTimeline=()=>document.dispatchEvent(new Event('um:page'));
 function stepBack(d,fallback){if(prevSheet())history.back();else quit(d,fallback)}
 /* Sur téléphone, une liste .plie n'affiche que son début : son bouton .deplier donne le reste.
    montrer() l'ouvre quand on vise un de ses éléments */
@@ -315,7 +317,7 @@ const VERSES=[
 {id:"26496",n:"Spectacular Spider-Man",num:"26496",k:"a",r:5,y:"2008",d:"La série de Greg Weisman et Victor Cook."},
 {id:"904913",n:"Iron Man : Armored Adventures",num:"904913",k:"a",r:5,y:"2009",d:"La série d’Iron Man adolescent."},
 {id:"91119",n:"Super Hero Squad",num:"91119",k:"a",r:5,y:"2009",d:"L’univers parodique de la gamme de jouets."},
-{id:"21127",n:"Marvel Knights Animation",num:"21127",k:"a",r:5,y:"2010",d:"Les motion comics de Marvel Knights Animation et la mini-série « Black Panther » de 2010."},
+{id:"21127",n:"Marvel Knights Animation",num:"21127",k:"a",r:5,y:"2009",d:"Les motion comics de Marvel Knights Animation et la mini-série « Black Panther » de 2010."},
 {id:"14042",n:"Marvel Disk Wars",num:"14042",k:"a",r:5,y:"2014",d:"L’anime de Toei Animation."},
 {id:"17628",n:"Spider-Man (2017) et les Gardiens",num:"17628",k:"a",r:5,y:"2015",d:"La continuité de la série des Gardiens de 2015 et de Spider-Man de 2017."},
 {id:"17741",n:"Marvel Future Avengers",num:"17741",k:"a",r:5,y:"2017",d:"L’anime du studio Madhouse."},
@@ -3018,10 +3020,10 @@ function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
  $('#xdC .xbtn').onclick=closeX;imagesSVG($('#xdC'));showSheet(xdlg)}
 function closeX(){quit(xdlg,'')}
-xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
+xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);quitterTimeline();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
  const cb=e.target.closest('.cfz [data-k]'),va=e.target.closest('.cfp [data-va]');if(cb)combat(+cb.dataset.k);
  if(va){const k=+va.dataset.va,i=[...va.parentNode.children].indexOf(va),av=$('#xdC .cfp').dataset.n;combat(k);(k<0?$(`#xdC .cnb[role][data-k="${av}"]`):$('#xdC .cfh').children[i]).focus({preventScroll:true})}
- const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
+ const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);quitterTimeline();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
 xdlg.addEventListener('keydown',e=>{const b=e.target.closest('.cnb');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();combat(+b.dataset.k)}});
 xdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(xdlg,'')});
 /* Retour à la fiche précédente */
@@ -3037,6 +3039,7 @@ function route(e){const h=location.hash.slice(1),wasReturning=returning;returnin
  else{closeSheets();
   /* En revenant d'une fiche, la page est laissée là où elle était */
   if(wasReturning)return;
+  quitterTimeline();
   if(h.startsWith('u-')){selectVerse(h.slice(2),true);const t=$('#vSel');t.tabIndex=-1;t.focus({preventScroll:true})}
   else if(h.startsWith('g-')){const t=document.getElementById(h);if(t){montrer(t);t.focus()}}}}
 addEventListener('hashchange',route);
@@ -3194,7 +3197,76 @@ function searchIndex(){const L=[],add=(group,href,title,sub,keys,text,noms)=>L.p
  Object.entries(STATS).forEach(([k,[t]])=>add('Époques, années et chiffres','#x-stats-'+k,t,'En chiffres'));
  GLOSS.forEach(g=>add('Glossaire','#g-'+slug(g[0]),g[0],'Définition',[],g[1]));
  return L}
-const publishIndex=()=>{if(CH.length)document.dispatchEvent(new CustomEvent('um:index',{detail:searchIndex()}))};
+const publishIndex=()=>{if(!CH.length)return;document.dispatchEvent(new CustomEvent('um:index',{detail:searchIndex()}));
+ /* La Timeline attend que tous les textes soient là (ou en échec), et ne calcule ses données que si elle s'affiche */
+ if(XD.team||xErr)document.dispatchEvent(new CustomEvent('um:timeline',{detail:donneesTimeline}))};
+
+/* ---------- TIMELINE ---------- */
+/* Tout ce qui a une fiche, avec sa date de publication ou de sortie et sa branche (un univers, ou « edit » pour le monde réel) ;
+   timeline.js s'occupe du dessin. Un élément : h adresse de sa fiche, c calque, n nom court, l nom complet, y année, m fraction de
+   l'année quand la date est connue, d date affichée, b branche, t sorte, s résumé, col couleur, img() images, rep repère quand
+   l'élément n'a pas de date à lui : il est alors placé au premier élément daté qui le concerne, et sa carte le dit */
+function donneesTimeline(){
+ const items=[],par=new Map(),branches=new Map(),liens=new Map(),noms=new Map(CH.map(c=>[c.n,c]));
+ const an=t=>+(String(t).match(/\d{4}/)||[0])[0],perso=c=>'#p-'+c.s,oeuvre=i=>'#f-'+fSlug(i);
+ const branche=u0=>{const u=String(u0).split(' → ')[0],v=VERSES.find(x=>x.id===u)||VERSES.find(x=>x.num===u)||VERSES.find(x=>x.id===U_ALIAS[u]),id=v?v.id:u;
+  if(!branches.has(id))branches.set(id,{id,n:v?v.n:uName(u),num:v?vNum(v):'',k:v?v.k:/TVA/.test(u)?'f':'c',h:v?'#x-verse-'+v.id:uHref(u)});return id};
+ branches.set('edit',{id:'edit',n:'Le monde réel : éditeur et créateurs',num:'',k:'e',h:''});
+ const add=o=>{if(!par.has(o.h)){items.push(o);par.set(o.h,o)}};
+ const lier=(a,b)=>{if(a===b||!par.has(a)||!par.has(b))return;for(const [p,q] of [[a,b],[b,a]]){if(!liens.has(p))liens.set(p,new Set());liens.get(p).add(q)}};
+ const image=(c,t)=>{if(!c)return[];const e=enVue(c,t);return e.i?[[e.i,e.ix]]:[]};
+ const fraction=d=>d.length<7?undefined:(+d.slice(5,7)-1+((+d.slice(8)||15)-1)/31)/12;
+ const premier=l=>[...l].sort(byDate)[0],tot=l=>l.filter(Boolean).sort((a,b)=>a.y-b.y)[0];
+ /* Première œuvre dont le titre est cité dans un texte ; « Avengers » ne compte pas dans « Avengers : Infinity War » */
+ const citees=t=>{let r=String(t);return W_.filter(i=>r.includes(OE[i][0])).sort((a,b)=>OE[b][0].length-OE[a][0].length).filter(i=>{const la=r.includes(OE[i][0]);if(la)r=r.replaceAll(OE[i][0],'|');return la})},citee=t=>premier(citees(t));
+ const ouOeuvre=(i,rep)=>({y:+OE[i][1].slice(0,4),m:fraction(OE[i][1]),b:branche(fUniv(i)),de:oeuvre(i),rep:`${rep} : ${OE[i][0]} (${OE[i][1].slice(0,4)})`});
+ const ouPerso=(c,rep)=>({y:c.y,b:ouNe(c),rep:`${rep} : ${nomC(c)} (${c.y})`});
+ /* Un personnage propre à un univers d'écran, mais venu de comics plus anciens que cet univers, est né sur le tronc */
+ const ouNe=c=>{const b=branche(c.u),v=VERSES.find(x=>x.id===b);return v&&v.k!=='c'&&c.y<an(v.y)?'616':b};
+ branche('616');
+ VERSES.forEach(v=>add({h:'#x-verse-'+v.id,c:'u',n:v.n,l:v.n,y:an(v.y),d:'Depuis '+v.y,b:branche(v.id),t:`Univers · ${vNum(v)}`,s:v.d,ini:SH[v.id]||v.n}));
+ CH.forEach(c=>add({h:perso(c),c:'p',ty:c.t,n:nomC(c),l:nomL(c),alt:[c.n,c.r,...(BIO[c.n]?.ali||[])],y:c.y,d:premiere(c),b:ouNe(c),t:TN[c.t],s:c.o,ini:ini(nomC(c)),img:()=>image(c),vu:t=>image(c,t)}));
+ W_.forEach(i=>{const m=OE[i],f=FILMS[m[0]],anime=isA(i)||m[2]==='A';
+  add({h:oeuvre(i),c:anime?'a':m[2]==='F'?'f':'s',n:m[0],l:m[0],y:+m[1].slice(0,4),m:fraction(m[1]),d:(iso(m[1])>today?'Prévu : ':'')+fmt(m[1]),b:branche(fUniv(i)),t:KL[m[2]]+(isT(i)?' · '+TGR[m[3]][1]:isH(i)?' · '+HGR[m[3]][1].split(',')[0]:' · MCU'),s:f[2],img:()=>image(cast(i).map(n=>noms.get(n)).find(c=>c?.i),m[0])})});
+ SAGAS.forEach(g=>{const h='#x-saga-'+slug(g[0]+' '+g[1]),pe=(XD.saga?.[slug(g[0]+' '+g[1])]?.pers||[]).map(p=>resolve(p).c).filter(Boolean);
+  add({h,c:'g',n:g[1],l:g[1],y:g[0],d:String(g[0]),b:'616',t:'Saga des comics',s:g[4],img:()=>image(pe[0],'comics')});pe.forEach(c=>lier(h,perso(c)))});
+ CONFL.forEach(x=>{const i=OE.findIndex(m=>m[0]===x[8]);
+  add({h:'#x-conflit-'+x[0],c:'k',n:x[2],l:x[2],...(i<0?{y:x[1],b:'616'}:{...ouOeuvre(i),rep:''}),d:String(x[1]),t:CG[x[3]][0],s:x[7],img:()=>x[9].slice(0,2).flatMap(([,l])=>image(noms.get(l[0]),sujetCf(x)))})});
+ Object.entries(TEAMS).forEach(([k,t])=>add({h:'#x-team-'+k,c:'e',n:t[0],l:t[0],y:an(t[1]),d:t[1],b:'616',t:'Équipe ou organisation',s:t[2],ini:ini(t[0])}));
+ HIST.forEach(h=>add({h:'#x-hist-'+slug(h[0]+' '+h[1]),c:'d',n:h[1],l:h[1],y:h[0],d:String(h[0]),b:'edit',t:'Grande date',s:h[2]}));
+ ERAS.forEach(e=>add({h:'#x-era-'+e[0],c:'d',n:e[1].replace(/ \(.*/,''),l:e[1],y:e[2],d:'À partir de '+e[2],b:'edit',t:'Époque des comics',s:XD.era?.[e[0]]?.txt?.[0]||''}));
+ PHASES.forEach(p=>{const l=MW_.filter(i=>MCU[i][3]===p[0]);add({h:'#x-phase-'+p[0],c:'d',n:'Phase '+p[0],l:`Phase ${p[0]} du MCU`,...ouOeuvre(premier(l)),rep:'',d:p[1],t:p[2],s:XD.phase?.[p[0]]?.txt?.[0]||''})});
+ [...tgKeys.map(k=>[k,TGR[k],tvOf(k)]),...hgKeys.map(k=>[k,HGR[k],horsOf(k)])].forEach(([k,[nom,qui],l])=>{const h='#x-franchise-'+k;
+  add({h,c:'q',n:nom,l:nom,...ouOeuvre(l[0]),rep:'',d:hSpan(l),t:'Série d’œuvres · '+qui,s:XD.franchise?.[k]?.txt?.[0]||''});l.forEach(i=>lier(h,oeuvre(i)))});
+ /* Lieux, espèces, gemmes, cosmologie et créateurs : pas de date propre dans l'application, sauf « Première apparition » de trois espèces */
+ const lieu=(h,n,sorte,txt,fi)=>{const f=premier(placeFilms(n)),c=tot((fi?.pers||[]).map(p=>resolve(p).c));
+  const o=f!==undefined?ouOeuvre(f,'Placé à la première œuvre où il apparaît'):c&&ouPerso(c,'Placé au premier personnage cité dans sa fiche');
+  if(o)add({h,c:'l',n,l:lieuL(n),alt:[VOL[n]||''],...o,d:String(o.y),t:sorte,s:txt});placeFilms(n).forEach(i=>lier(h,oeuvre(i)));(fi?.pers||[]).forEach(p=>{const q=resolve(p).c;if(q)lier(h,perso(q))})};
+ Object.entries(PLACES).forEach(([t,[l,sorte,,di]])=>l.forEach(p=>lieu(`#x-${t}-${slug(p[0])}`,p[0],sorte,p[di],XD[t]?.[slug(p[0])])));
+ LIEUX.forEach(p=>lieu(placeHref(p.n),p.n,LK[p.k][0],pDesc(p.n)||XD.lieu?.[slug(p.n)]?.txt?.[0]||'',XD.lieu?.[slug(p.n)]));
+ SPEC.forEach((e,i)=>{const h='#x-species-'+slug(e[0]),l=SPCH[i].f.map(n=>noms.get(n)).filter(Boolean),pa=(XD.species?.[slug(e[0])]?.inf||[]).find(x=>x[0]==='Première apparition'),c=tot(l),f=citee(e.join(' '));
+  const o=pa?{y:an(pa[1]),b:'616',rep:''}:c?ouPerso(c,'Placé au premier de ses membres qui a une fiche'):f!==undefined&&ouOeuvre(f,'Placé à la première œuvre citée dans sa fiche');
+  if(o)add({h,c:'x',n:e[0],l:e[0],...o,d:pa?pa[1]:String(o.y),t:'Espèce ou peuple',s:e[1]});l.forEach(c=>lier(h,perso(c)))});
+ GEMS.forEach(g=>{const h='#x-gem-'+slug(g[0]),f=citee(g[4]);if(f!==undefined)add({h,c:'x',n:'Gemme : '+g[0],l:'Gemme : '+g[0],...ouOeuvre(f,'Placé à la première œuvre du MCU citée dans sa fiche'),d:OE[f][1].slice(0,4),t:'Gemme de l’infini',s:g[3]});
+  if(f!==undefined)lier(h,oeuvre(f));CH.forEach(c=>{if((BIO[c.n]?.sig||[]).some(x=>x[2]===h))lier(h,perso(c))})});
+ COSMO.forEach((e,i)=>{const h='#x-cosmo-'+slug(e[0]),l=cosCh(i),c=tot(l);if(c)add({h,c:'x',n:e[0],l:e[0],...ouPerso(c,'Placé au premier personnage de ce niveau'),b:'616',d:String(c.y),t:'Cosmologie',s:e[2]})});
+ const crees=new Map();CH.forEach(c=>creOf(c).forEach(n=>{if(!crees.has(n))crees.set(n,[]);crees.get(n).push(c)}));
+ crees.forEach((l,n)=>{const c=tot(l),h='#x-createur-'+slug(n);add({h,c:'c',n,l:n,...ouPerso(c,'Placé à sa première création parmi les fiches'),b:'edit',d:String(c.y),t:'Créateur',s:`${l.length} personnage${l.length>1?'s':''} parmi les fiches`,ini:ini(n)});l.forEach(c=>lier(h,perso(c)))});
+ /* Liens montrés en arcs autour de l'élément choisi */
+ W_.forEach(i=>{const h=oeuvre(i),u=branche(fUniv(i));new Set(cast(i)).forEach(n=>{const c=noms.get(n);if(c)lier(h,perso(c))});lier(h,'#x-verse-'+u);if(i<MCU.length)lier(h,'#x-phase-'+MCU[i][3])});
+ CH.forEach(c=>{c.g.forEach(g=>lier(perso(c),'#x-team-'+g));if(c.u!=='616')lier(perso(c),'#x-verse-'+branche(c.u))});
+ CONFL.forEach(x=>{const h='#x-conflit-'+x[0],i=OE.findIndex(m=>m[0]===x[8]);dansConfl(x).forEach(n=>{const c=noms.get(n);if(c)lier(h,perso(c))});lier(h,i<0?'#x-saga-'+x[8]:oeuvre(i))});
+ REL.forEach(([a,b])=>lier('#x-verse-'+a,'#x-verse-'+b));
+ /* Réapparitions : [élément, œuvre ou saga où il revient]. Un lieu ou un personnage est montré à chaque œuvre où on le voit, une gemme à chaque
+    œuvre citée dans sa fiche, un personnage à chaque saga ou affrontement, un créateur à chaque année où il crée */
+ const retours=[];
+ W_.forEach(i=>{const h=oeuvre(i);placesIn(i).forEach(n=>retours.push([placeHref(n),h]));new Set(cast(i)).forEach(n=>{const c=noms.get(n);if(c)retours.push([perso(c),h])})});
+ GEMS.forEach(g=>citees(g[4]).forEach(i=>retours.push(['#x-gem-'+slug(g[0]),oeuvre(i)])));
+ const deja=new Set();SAGAS.forEach(g=>{const k=slug(g[0]+' '+g[1]);(XD.saga?.[k]?.pers||[]).forEach(p=>{const c=resolve(p).c;if(c&&!deja.has(k+c.n)){deja.add(k+c.n);retours.push([perso(c),'#x-saga-'+k])}})});
+ CONFL.filter(x=>!ecranCf(x)).forEach(x=>new Set(dansConfl(x)).forEach(n=>{const c=noms.get(n);if(c&&!deja.has(x[8]+n))retours.push([perso(c),'#x-conflit-'+x[0]])}));
+ crees.forEach((l,n)=>{const vues=new Set();byYear(l).forEach(c=>{if(!vues.has(c.y)){vues.add(c.y);retours.push(['#x-createur-'+slug(n),perso(c)])}})});
+ const annees=new Set([...CH.map(c=>c.y),...HIST.map(h=>h[0]),...SAGAS.map(g=>g[0]),...[...MW_,...HF,...TV].map(i=>+OE[i][1].slice(0,4))]);
+ return{items,branches:[...branches.values()],liens,retours,annees,epoques:ERAS.map(e=>({k:e[0],n:e[1].replace(/ \(.*/,''),de:e[2],a:e[3],c:ECOL[e[0]]}))}}
 
 /* ---------- CHARGEMENT DES FICHES ---------- */
 const kp=$$('#kpis b');kp[2].textContent=SAGAS.length;

@@ -26,8 +26,10 @@ async function ouvrir({largeur = 1280, serviceWorker = false, url = site.url, th
   const contexte = await navigateur.newContext({viewport: {width: largeur, height: 800}, colorScheme: theme, reducedMotion, serviceWorkers: serviceWorker ? 'allow' : 'block'});
   await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PIXEL}));
   const page = await contexte.newPage();
+  suivre(page);
   /* L'index de la recherche globale est gardé pour être contrôlé */
   await page.addInitScript(() => document.addEventListener('um:index', e => { window.__index = e.detail; }));
+  await page.addInitScript(() => document.addEventListener('um:timeline', e => { window.__timeline = e.detail; }));
   const erreurs = [], tiers = [];
   page.on('pageerror', e => erreurs.push(e.message));
   page.on('console', m => { if (m.type() === 'error') erreurs.push(m.text()); });
@@ -37,9 +39,24 @@ async function ouvrir({largeur = 1280, serviceWorker = false, url = site.url, th
   return {contexte, page, erreurs, tiers};
 }
 
+const suivis = new WeakMap();
+function suivre(page) {
+  const s = {enCours: new Set(), depuis: Date.now()}, fin = r => { s.enCours.delete(r); s.depuis = Date.now(); };
+  suivis.set(page, s);
+  page.on('request', r => { s.enCours.add(r); s.depuis = Date.now(); });
+  page.on('requestfinished', fin);
+  page.on('requestfailed', fin);
+}
+
 async function pret(page) {
   await page.waitForFunction(() => document.querySelectorAll('#cGrid .pc').length > 0);
-  await page.waitForLoadState('networkidle');
+  /* Aucune requête en cours pendant une demi-seconde. « networkidle » de Playwright n'est parfois jamais signalé,
+     alors que plus rien n'est en vol, quand la page s'ouvre directement sur une fiche */
+  const s = suivis.get(page), limite = Date.now() + 30_000;
+  while (s.enCours.size || Date.now() - s.depuis < 500) {
+    if (Date.now() > limite) throw new Error(`requêtes sans fin : ${[...s.enCours].map(r => r.url()).join(', ')}`);
+    await new Promise(r => setTimeout(r, 50));
+  }
 }
 
 const etat = page => page.evaluate(async () => {
@@ -919,7 +936,7 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-conflit-civil-war', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'recherche'];
+  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-conflit-civil-war', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'timeline', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -927,8 +944,13 @@ describe('accessibilité', () => {
       await page.evaluate(axe);
       const echecs = [];
       for (const vue of VUES) {
-        await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, vue === 'recherche' ? '' : vue);
+        await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, ['recherche', 'timeline'].includes(vue) ? '' : vue);
         if (vue === 'recherche') { await page.keyboard.press('Control+k'); await page.keyboard.type('thor'); }
+        else if (vue === 'timeline') {
+          /* Plein écran, avec un élément choisi et le volet des calques ouvert */
+          await page.locator('#timeline').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.getElementById('tl').dataset.elements);
+          await page.locator('#tlE').click(); await page.locator('#tlS').click(); await page.locator('#tlI').fill('thor'); await page.keyboard.press('Enter'); await page.locator('#tlF').click();
+        }
         else if (vue) await page.waitForSelector('dialog[open] h3', {timeout: 5000}).catch(() => { throw new Error(`la fiche ${vue} ne s’ouvre pas`); });
         const violations = await page.evaluate(async () => {
           const resultat = await window.axe.run(document.querySelector('dialog[open]') || document, {
@@ -1331,6 +1353,184 @@ describe('hors-ligne', () => {
     await page.evaluate(() => { location.hash = 'p-thor'; });
     await page.waitForSelector('#dlg[open] h4');
     assert.deepEqual(erreurs.filter(m => !/Failed to load resource|ERR_/.test(m)), []);
+    await contexte.close();
+  });
+});
+
+describe('Timeline', () => {
+  const etatTl = page => page.evaluate(() => ({...document.getElementById('tl').dataset}));
+  /* La scène est posée quand plus rien ne bouge, portraits demandés compris */
+  const posee = page => page.evaluate(() => new Promise((ok, non) => {
+    const s = document.getElementById('tl'), debut = Date.now();
+    let calme = 0;
+    const voir = () => { calme = s.dataset.bouge ? 0 : calme + 1; if (calme > 2) ok(); else if (Date.now() - debut > 15000) non(new Error('la Timeline ne se pose pas')); else setTimeout(voir, 80); };
+    voir();
+  }));
+  const aller = async page => { await page.evaluate(() => document.getElementById('timeline').scrollIntoView({behavior: 'instant'})); await page.waitForFunction(() => document.getElementById('tl').dataset.elements); await posee(page); };
+  const images = page => page.evaluate(async () => { let n = 0; const vrai = window.requestAnimationFrame; window.requestAnimationFrame = f => { if (/active\(\)/.test(f)) n++; return vrai.call(window, f); }; await new Promise(r => setTimeout(r, 500)); window.requestAnimationFrame = vrai; return n; });
+
+  test('toutes les fiches y sont, à leur date et sur une branche déjà née', async () => {
+    const {contexte, page, erreurs} = await ouvrir();
+    await page.waitForFunction(() => window.__timeline);
+    const b = await page.evaluate(() => {
+      const d = window.__timeline(), h = new Map(d.items.map(i => [i.h, i])), ne = new Map(d.items.filter(i => i.c === 'u').map(i => [i.b, i.y])), branches = new Set(d.branches.map(x => x.id));
+      const index = window.__index.map(e => e.href);
+      return {n: d.items.length, doubles: d.items.length - h.size,
+        absentes: index.filter(x => /^#[pfx]-/.test(x) && !/^#x-(annee|dec|type|stats)-/.test(x) && !h.has(x)),
+        inconnues: d.items.map(i => i.h).filter(x => !index.includes(x)),
+        mal: d.items.filter(i => !(i.y >= 1939 && i.y < 2100) || !i.n || !i.d || !i.t || !branches.has(i.b) || (i.m !== undefined && !(i.m >= 0 && i.m < 1)) || i.y < ne.get(i.b)).map(i => i.h),
+        /* Un élément sans date propre dit comment il a été placé */
+        muets: d.items.filter(i => (i.c === 'l' || i.c === 'c') && !i.rep).map(i => i.h),
+        liens: [...d.liens].filter(([a, l]) => !h.has(a) || [...l].some(x => !h.has(x))).length,
+        thor: d.liens.get('#p-thor').has('#f-thor'),
+        retoursPerdus: d.retours.filter(r => r.some(x => !h.has(x))).length, retoursDoubles: d.retours.length - new Set(d.retours.map(String)).size,
+        /* Un lieu revient à chaque œuvre où sa fiche le dit visible */
+        wakanda: ['#f-black-panther', '#f-captain-america-civil-war', '#f-eyes-of-wakanda'].every(f => d.retours.some(r => r[0] === '#x-earth-wakanda' && r[1] === f))};
+    });
+    assert.deepEqual({...b, n: 0}, {n: 0, doubles: 0, absentes: [], inconnues: [], mal: [], muets: [], liens: 0, thor: true, retoursPerdus: 0, retoursDoubles: 0, wakanda: true});
+    assert.ok(b.n > 2400);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('en 360 px : vues, déplacements, plein écran, fiche par-dessus et retour', async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+    assert.equal((await etatTl(page)).elements, undefined, 'construite avant d’approcher de l’écran');
+    await aller(page);
+    /* Rien ne tourne quand rien ne bouge */
+    assert.equal(await images(page), 0);
+    const annee = async () => +(await etatTl(page)).annee;
+    const a0 = await annee();
+    await page.getByRole('button', {name: 'Avancer dans le temps'}).click(); await posee(page);
+    assert.ok(await annee() > a0);
+    /* Glisser d'un doigt vers la droite recule dans le temps */
+    const z = await page.locator('#tlCv').boundingBox(), y = z.y + 200;
+    const a1 = await annee();
+    await page.mouse.move(z.x + 80, y); await page.mouse.down(); await page.mouse.move(z.x + 280, y, {steps: 8}); await page.mouse.up(); await posee(page);
+    assert.ok(await annee() < a1);
+    /* Boutons assez grands pour le doigt */
+    for (const r of await page.locator('#tl button:visible').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.width, r.height]))) assert.ok(r[0] >= 24 && r[1] >= 44, JSON.stringify(r));
+
+    await page.getByRole('button', {name: 'Plein écran', exact: true}).click();
+    assert.ok(await page.locator('#tldlg[open] #tl').isVisible());
+    for (const v of ['2d', 'tunnel', '3d']) { await page.locator(`#tl [data-v="${v}"]`).click(); await posee(page); assert.equal((await etatTl(page)).vue, v); }
+    await page.getByRole('slider', {name: 'Année'}).fill('1963'); await posee(page);
+    assert.equal(await annee(), 1963);
+    assert.equal(await page.locator('#tlAn').getAttribute('href'), '#x-annee-1963');
+
+    await page.locator('#tlS').click();
+    await page.locator('#tlI').fill('sorciere rouge');
+    await page.keyboard.press('Enter'); await posee(page);
+    assert.equal((await etatTl(page)).sel, '#p-scarlet-witch');
+    assert.ok(+(await etatTl(page)).portraits > 0, 'le portrait est dessiné');
+    await page.locator('#tlC').getByRole('button', {name: /^Voir ses \d+ apparitions$/}).click(); await posee(page);
+    await page.locator('#tlC').getByRole('link', {name: 'Ouvrir la fiche'}).click();
+    await page.waitForSelector('#dlg[open] h4');
+    assert.equal(await images(page), 0, 'rien ne se dessine derrière une fiche');
+    /* Retour referme la fiche et rend la Timeline, puis la Timeline rend la page */
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('dlg').open);
+    assert.ok(await page.locator('#tldlg').evaluate(d => d.open));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('tldlg').open);
+    assert.ok(await page.locator('#tlHote #tl').isVisible());
+
+    /* Un lien vers une section, suivi depuis une fiche, referme aussi le plein écran */
+    await page.getByRole('button', {name: 'Plein écran', exact: true}).click();
+    await page.evaluate(() => { location.hash = 'x-verse-616'; });
+    await page.waitForSelector('#xdlg[open] h4');
+    await page.locator('#xdC a[href="#u-616"]').click();
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('ce qui revient est répété à chaque œuvre, et un fil mène d’une apparition à l’autre', async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+    await aller(page);
+    assert.ok(+(await etatTl(page)).retours > 5000);
+    const choisir = async q => { await page.locator('#tlS').click(); await page.locator('#tlI').fill(q); await page.keyboard.press('Enter'); await posee(page); };
+    await choisir('wakanda');
+    const carte = page.locator('#tlC'), n = +(await carte.innerText()).match(/Apparition 1 sur (\d+)/)[1];
+    assert.ok(n > 5);
+    const vues = new Set([(await etatTl(page)).sel]);
+    for (let k = 2; k <= n; k++) {
+      await carte.getByRole('button', {name: 'Apparition suivante'}).click();
+      assert.match(await carte.innerText(), new RegExp(`Revient dans [\\s\\S]*Apparition ${k} sur ${n}`));
+      vues.add((await etatTl(page)).sel);
+    }
+    assert.equal(vues.size, n);
+    assert.ok(await carte.getByRole('button', {name: 'Apparition suivante'}).isDisabled());
+    /* Toutes ouvrent la même fiche */
+    assert.equal(await carte.getByRole('link', {name: 'Ouvrir la fiche'}).getAttribute('href'), '#x-earth-wakanda');
+    await carte.getByRole('button', {name: `Voir ses ${n} apparitions`}).click(); await posee(page);
+    /* Une œuvre montre ce qui l'entoure */
+    await choisir('avengers endgame');
+    await carte.getByRole('button', {name: 'Voir ce qui l’entoure'}).click(); await posee(page);
+    /* Le calque « Réapparitions » les masque */
+    await page.locator('#tlF').click(); await page.locator('#tlQ [data-r]').click(); await page.locator('#tlF').click();
+    await choisir('wakanda');
+    assert.doesNotMatch(await carte.innerText(), /Apparition/);
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('clavier, calques, branches et voyage', async () => {
+    const {contexte, page, erreurs} = await ouvrir();
+    await aller(page);
+    const cv = page.locator('#tlCv');
+    await cv.focus();
+    await page.keyboard.press('Home'); await posee(page);
+    assert.equal((await etatTl(page)).annee, '1939');
+    await page.keyboard.press('PageDown'); await posee(page);
+    const premier = (await etatTl(page)).sel;
+    assert.match(premier, /^#[pfx]-/);
+    await page.keyboard.press('PageDown'); await posee(page);
+    assert.notEqual((await etatTl(page)).sel, premier);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open] h4');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+
+    await page.locator('#tlF').click();
+    assert.equal(await page.locator('#tlQ button').count(), 14);
+    await page.locator('#tlQ [data-c=p]').click();
+    assert.equal(await page.locator('#tlQ [data-c=p]').getAttribute('aria-pressed'), 'false');
+    await page.selectOption('#tlBr', '10005'); await posee(page);
+    assert.ok(+(await etatTl(page)).annee >= 2000);
+    /* Chercher un élément d'un calque caché le fait réapparaître */
+    await page.locator('#tlS').click(); await page.locator('#tlI').fill('thor'); await page.keyboard.press('Enter'); await posee(page);
+    assert.equal((await etatTl(page)).sel, '#p-thor');
+    assert.equal(await page.locator('#tlQ [data-c=p]').getAttribute('aria-pressed'), 'true');
+
+    const voyage = page.getByRole('button', {name: 'Voyage dans le temps'}), avant = +(await etatTl(page)).annee;
+    await voyage.click();
+    await page.waitForFunction(a => +document.getElementById('tl').dataset.annee > a, avant);
+    await page.evaluate(() => document.getElementById('glossaire').scrollIntoView({behavior: 'instant'}));
+    await page.waitForFunction(() => document.getElementById('tlP').getAttribute('aria-pressed') === 'false');
+    assert.equal(await images(page), 0, 'le voyage s’arrête hors de l’écran');
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  });
+
+  test('pincer à deux doigts plonge dans la Timeline', async () => {
+    const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+    await aller(page);
+    await page.getByRole('button', {name: 'Plein écran', exact: true}).click(); await posee(page);
+    await page.locator('#tl [data-v="2d"]').click(); await posee(page);
+    const echelle = async () => +(await etatTl(page)).echelle, avant = await echelle();
+    await page.evaluate(() => {
+      const cv = document.getElementById('tlCv'), r = cv.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      cv.setPointerCapture = () => {};
+      const p = (t, id, d) => cv.dispatchEvent(new PointerEvent(t, {pointerId: id, pointerType: 'touch', clientX: x + d, clientY: y, bubbles: true}));
+      p('pointerdown', 11, -30); p('pointerdown', 12, 30);
+      for (let k = 1; k <= 8; k++) { p('pointermove', 11, -30 - k * 12); p('pointermove', 12, 30 + k * 12); }
+      p('pointerup', 11, -126); p('pointerup', 12, 126);
+    });
+    await posee(page);
+    assert.ok(await echelle() > avant * 2, `échelle ${avant} puis ${await echelle()}`);
+    assert.equal((await etatTl(page)).sel ?? '', '', 'un pincement ne choisit rien');
+    assert.deepEqual(erreurs, []);
     await contexte.close();
   });
 });

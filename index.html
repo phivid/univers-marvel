@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Univers Marvel</title>
-<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 961 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les films d’animation, les séries (séries, courts métrages animés depuis 1966 et motion comics compris) et les téléfilms depuis 1944. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
+<meta name="claude:search" content="Encyclopédie interactive et non officielle de l'univers Marvel, des comics de 1939 au MCU de 2026. On y explore une Timeline en 3D qui réunit toutes les fiches, le multivers, la cosmologie, les mondes, les Gemmes de l'infini, les équipes, 961 fiches personnages filtrables, les grandes sagas et la chronologie des films et séries, les films hors MCU, les films d’animation, les séries (séries, courts métrages animés depuis 1966 et motion comics compris) et les téléfilms depuis 1944. Style bande dessinée rouge, noir et blanc avec un logo trou noir pour les mystères non expliqués.">
 <!-- Aperçu du lien dans les messageries : elles ne lisent que cette page, jamais la fiche visée après le # -->
 <meta name="description" content="Personnages, films, séries et sagas : l’encyclopédie non officielle de l’univers Marvel, en français.">
 <meta property="og:type" content="website">
@@ -126,7 +126,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <span class="logo" aria-hidden="true">UNIVERS MARVEL</span>
   <nav class="menu" aria-label="Sections">
    <a class="ico" href="#accueil" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></a>
-   <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>
+   <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#timeline">Timeline</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
  </div>
@@ -176,6 +176,78 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   </div>
   <svg id="orrery" viewBox="0 0 600 600" role="group" aria-label="Carte interactive du multivers Marvel"></svg>
   <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
+ </div>
+</section>
+
+<style>
+#timeline{background:var(--space);color:#f4f1ec;color-scheme:dark;border-top:1px solid #2c2a33}
+#timeline h2{color:#fff}#timeline .lead{color:#c9c5bf}
+#tlHote{height:min(84svh,780px);min-height:540px}
+.tl3{color-scheme:dark;position:relative;display:flex;flex-direction:column;height:100%;background:#07060b;color:#f4f1ec;border:1px solid #2c2a33;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.35}
+#tldlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#07060b;overflow:hidden}
+#tldlg .tl3{border:0;border-radius:0}
+.tl3 button,.tl3 select,.tl3 input{color:#f4f1ec}
+.tlh{display:flex;gap:6px;padding:6px;align-items:center;background:#121118;flex:none}
+.tlh>button,.tlv button,.tlp button{flex:none;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #37343f;background:#1b1a21;border-radius:10px}
+.tl3 button svg{width:22px;height:22px}
+.tlv{display:flex;flex:1;gap:0}.tlv button{border-radius:0;padding:0 10px;font-weight:700;margin-left:-1px}.tlv button:first-child{border-radius:10px 0 0 10px}.tlv button:last-child{border-radius:0 10px 10px 0}
+.tl3 button[aria-pressed=true],.tl3 .tlh>button[aria-expanded=true]{background:#c3141a;border-color:#c3141a}
+.tlz{position:relative;flex:1;min-height:0}
+#tlCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#tldlg #tlCv{touch-action:none}#tlCv.tire{cursor:grabbing}#tlCv.vise{cursor:pointer}
+#tlCv:focus-visible{outline:3px solid #ffcf33;outline-offset:-3px}
+.tla{position:absolute;left:12px;top:8px;right:12px;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
+.tla a{pointer-events:auto;color:#fff;text-decoration:none}.tla a:hover{text-decoration:underline}
+#tlAn{display:inline-block;font:400 44px/1 Anton,Impact,sans-serif;min-height:44px}#tlEp{display:inline-block;margin-left:8px;font-weight:700;padding:12px 0;min-height:44px;vertical-align:top}
+#tlCap{margin:0;max-width:min(52ch,100%);color:#dcd8d1;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tlpan{position:absolute;z-index:3;left:6px;right:6px;top:6px;max-width:460px;max-height:calc(100% - 12px);overflow:auto;background:#17161dF5;border:1px solid #37343f;border-radius:12px;padding:12px}
+.tlpan[hidden]{display:none}.tlpan h3{font-size:20px;color:#fff;margin:0 0 8px}.tlpan h3+p{margin-top:0}
+.tlpan select,.tlpan input{width:100%;min-height:44px;background:#0c0b10;border:1px solid #6b6675;border-radius:8px;padding:8px 10px;font-size:16px}
+.tlq{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.tlq button{display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 10px;border:1px solid #37343f;border-radius:10px;background:#1b1a21;text-align:left;font-size:14px;line-height:1.15}
+.tl3 .tlq button[aria-pressed=true]{background:#2b2834;border-color:#a8a2b5}.tlq button[aria-pressed=false]{opacity:.75;text-decoration:line-through}
+.tl3 .tlq svg{width:20px;height:20px;flex:none}.tlq .small{margin-left:auto;color:#c9c5bf}
+#tlRes{display:grid;gap:4px;margin-top:8px}#tlRes button{min-height:44px;text-align:left;background:#1b1a21;border:1px solid #37343f;border-radius:8px;padding:6px 10px}#tlRes span{color:#c9c5bf;font-size:13px}
+.tlc{position:absolute;z-index:2;left:6px;right:6px;bottom:6px;max-width:520px;background:#17161dF0;border:1px solid #37343f;border-left:5px solid var(--c,#fff);border-radius:12px;padding:10px}
+.tlc[hidden]{display:none}.tlc .hd{display:flex;gap:10px;align-items:flex-start}
+.tlc .em{width:52px;height:52px;flex:none}.tlc .im{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;object-position:50% 15%;background:#2b2834}
+.tlc h3{font-size:20px;color:#fff;margin:0 0 2px;overflow-wrap:anywhere}.tlc p{margin:4px 0 0}.tlc .small{color:#c9c5bf}.tlc .hd>div{flex:1}
+#tlTx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tlc .x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border:0;background:none;font-size:26px;line-height:1}
+.tlb{display:flex;gap:6px;margin-top:8px}.tlb a,.tlb button{flex:1 1 auto;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid #37343f;background:#1b1a21;color:#fff;text-decoration:none;font-weight:700;padding:4px 8px;text-align:center;font-size:14px;line-height:1.15}.tlb a{background:#c3141a;border-color:#c3141a}
+.tlap{align-items:center}.tlap button{flex:0 0 52px;font-size:22px}.tlap span{flex:1;text-align:center}
+.tl3 button:disabled{opacity:.4;cursor:default}
+.tlp{display:flex;gap:4px;padding:6px 6px 0;background:#121118;flex:none}.tlp button{flex:1;min-width:24px;touch-action:manipulation;user-select:none;-webkit-user-select:none}.tlp button:active{background:#3a3645}
+.tlt{display:flex;gap:6px;padding:6px;background:#121118;flex:none;align-items:center}.tlt>button{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #37343f;background:#1b1a21;border-radius:10px}
+.tlr{position:relative;flex:1;height:44px}#tlHi{position:absolute;inset:0 0 14px;width:100%;height:30px}
+#tlR{position:absolute;inset:0;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize;touch-action:none}
+#tlR::-webkit-slider-runnable-track{height:44px}#tlR::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:34px;border-radius:7px;background:#e62429;border:2px solid #fff;box-shadow:0 0 0 2px #000}
+#tlR::-moz-range-thumb{width:10px;height:30px;border-radius:7px;background:#e62429;border:2px solid #fff}
+.tlr i{position:absolute;bottom:0;font:700 11px/12px "Source Sans 3",sans-serif;color:#c9c5bf;transform:translateX(-50%);pointer-events:none}
+#tlMsg{position:absolute;inset:0;display:grid;place-items:center;color:#c9c5bf;pointer-events:none}#tlMsg[hidden]{display:none}
+@media(max-width:400px){.tlh{gap:4px}.tlv button{min-width:0;flex:1;padding:0 4px;font-size:14px}}
+@media(max-height:560px){#tldlg .tlp{display:none}}
+</style>
+<section id="timeline" class="band">
+ <div class="wrap">
+  <h2>La Timeline</h2>
+  <p class="lead">Toute l’encyclopédie sur une seule ligne du temps. La Terre-616 forme le tronc, et chaque univers en part l’année où il apparaît. Glissez pour vous déplacer, pincez pour plonger.</p>
+  <div id="tlHote"><div class="tl3" id="tl" role="group" aria-label="Timeline interactive">
+   <div class="tlh"><div class="tlv" role="group" aria-label="Vue"><button type="button" data-v="3d" aria-pressed="true">3D</button><button type="button" data-v="tunnel" aria-pressed="false">Tunnel</button><button type="button" data-v="2d" aria-pressed="false">2D</button></div>
+    <button type="button" id="tlF" aria-expanded="false" aria-controls="tlPf" aria-label="Calques et branches" title="Calques et branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+    <button type="button" id="tlS" aria-expanded="false" aria-controls="tlPs" aria-label="Trouver dans la Timeline" title="Trouver dans la Timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 20-4.5-4.5"/><circle cx="10.5" cy="10.5" r="6.5"/></svg></button>
+    <button type="button" id="tlE" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+   <div class="tlz"><canvas id="tlCv" tabindex="0" role="application" aria-label="Timeline en trois dimensions" aria-describedby="tlAide"></canvas>
+    <p class="sr" id="tlAide">Flèches gauche et droite : reculer ou avancer dans le temps. Haut et bas : monter ou descendre. Plus et moins : plonger ou s’éloigner. Page précédente et Page suivante : élément précédent ou suivant de la branche. Entrée : ouvrir la fiche.</p>
+    <div class="tla"><a id="tlAn"></a><a id="tlEp"></a><p id="tlCap"></p></div>
+    <p id="tlMsg">La Timeline se construit…</p>
+    <div class="tlpan" id="tlPf" role="group" aria-label="Calques et branches" hidden><h3>Aller à une branche</h3><label class="sr" for="tlBr">Branche</label><select id="tlBr"></select><h3 style="margin-top:14px">Calques</h3><div class="tlq" id="tlQ"></div><p class="small" style="margin:0">Dans la Timeline, la place d’un élément est sa date de publication ou de sortie : les univers n’ont pas de chronologie commune. Une branche part du tronc à sa première œuvre ; ce n’est pas une filiation dans l’histoire.</p></div>
+    <div class="tlpan" id="tlPs" role="group" aria-label="Trouver dans la Timeline" hidden><label for="tlI"><b>Trouver un personnage, une œuvre, un lieu…</b></label><input type="search" id="tlI" autocomplete="off" spellcheck="false"><div id="tlRes" aria-live="polite"></div></div>
+    <div class="tlc" id="tlC" role="region" aria-label="Élément choisi" aria-live="polite" hidden></div></div>
+   <div class="tlp" role="group" aria-label="Déplacements"><button type="button" data-m="recule" aria-label="Reculer dans le temps" title="Reculer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-m="avance" aria-label="Avancer dans le temps" title="Avancer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button type="button" data-m="monte" aria-label="Monter" title="Monter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-m="descend" aria-label="Descendre" title="Descendre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" data-m="plonge" aria-label="Plonger en profondeur" title="Plonger en profondeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-m="eloigne" aria-label="S’éloigner" title="S’éloigner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-m="gauche" aria-label="Tourner à gauche" title="Tourner à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.5 10a8 8 0 1 1-.4 4.5"/></svg></button><button type="button" data-m="droite" aria-label="Tourner à droite" title="Tourner à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M19.5 10a8 8 0 1 0 .4 4.5"/></svg></button></div>
+   <div class="tlt"><button type="button" id="tlP" aria-pressed="false" aria-label="Voyage dans le temps" title="Voyage dans le temps"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><div class="tlr"><canvas id="tlHi" aria-hidden="true"></canvas><input type="range" id="tlR" step="1" aria-label="Année"></div></div>
+  </div></div>
+  <dialog id="tldlg" aria-label="Timeline en plein écran"></dialog>
  </div>
 </section>
 
@@ -764,6 +836,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 
 <script src="vendor/d3.min.js"></script>
 <script src="recherche.js"></script>
+<script src="timeline.js"></script>
 <script src="app.js"></script>
 <style>
 .inst{position:fixed;z-index:30;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;background:#0c0b10;color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both}
