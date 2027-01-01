@@ -1,0 +1,38 @@
+/* Visuels et sujets du jour de l'agent des réseaux sociaux */
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {lire} from './outils.mjs';
+import {choisir, dessiner, sections} from './visuel.mjs';
+
+test('le visuel d’une fiche est un JPEG de 1080 × 1350, avec le lien de sa page publique', async () => {
+  const {titre, lien, image} = await dessiner('#p-thor');
+  assert.equal(titre, 'Thor');
+  assert.equal(lien, 'https://phivid.github.io/univers-marvel/personnages/thor/');
+  /* Les dimensions se lisent dans l'en-tête SOF du JPEG */
+  let i = 2;
+  while (![0xc0, 0xc2].includes(image[i + 1])) i += 2 + image.readUInt16BE(i + 2);
+  assert.deepEqual([image.readUInt16BE(i + 7), image.readUInt16BE(i + 5)], [1080, 1350]);
+  await assert.rejects(dessiner('#p-inconnu'), /aucune fiche publique/);
+});
+
+test('le sujet du jour fait le tour des sections, sans reprendre une fiche avant la fin de la liste', async () => {
+  const S = await sections(), noms = Object.keys(S), jour = n => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10);
+  assert.equal(new Set(noms.map((_, n) => choisir(S, jour(n)).section)).size, noms.length);
+  for (const d of [0, 1, 2, 3, 4, 5]) {
+    const a = choisir(S, jour(d)), b = choisir(S, jour(d + noms.length));
+    assert.equal(a.section, b.section);
+    if (S[a.section].length >= 10) assert.equal(new Set([...a.fiches, ...b.fiches]).size, 10, a.section);
+  }
+  assert.throws(() => choisir(S, 'demain'), /date attendue/);
+});
+
+test('les agents quotidiens visent des commandes et des fichiers qui existent, et ne publient rien', () => {
+  const veille = lire('.claude/agents/veille-marvel.md'), reseaux = lire('.claude/agents/reseaux-sociaux.md');
+  for (const [nom, t] of [['veille-marvel', veille], ['reseaux-sociaux', reseaux]]) {
+    assert.match(t, new RegExp(`^---\nname: ${nom}\ndescription: .+\n---\n`), nom);
+    /* Sans ce filtre, le texte d'une pull request venue d'un inconnu entrerait dans la session */
+    assert.ok(t.includes('.head.repo.full_name=="phivid/univers-marvel"') && t.includes('startswith("claude/veille-")'), nom);
+  }
+  assert.ok(veille.includes('ni push sur `main`, ni fusion'));
+  assert.ok(reseaux.includes('Tu ne publies rien'));
+});

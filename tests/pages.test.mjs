@@ -19,7 +19,7 @@ describe('pages publiques', () => {
     bilan = await fabriquer(dossier);
     site = await servir(dossier);
     navigateur = await chromium.launch({executablePath: process.env.CHROMIUM || undefined,
-      args: ['--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND, MAP static.wikia.nocookie.net ~NOTFOUND']});
+      args: ['--no-proxy-server', '--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND, MAP static.wikia.nocookie.net ~NOTFOUND']});
   });
   after(async () => {
     await navigateur?.close();

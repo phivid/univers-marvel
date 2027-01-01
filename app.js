@@ -56,7 +56,7 @@ async function dessineCarte(k){const {w,h}=CARTE,cv=document.createElement('canv
   const face=(pts,ton)=>{x.beginPath();pts.forEach(q=>x.lineTo(...q));x.closePath();x.fillStyle=k.fond;x.fill();x.fillStyle=ton;x.fill();x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=4;x.lineJoin='round';x.stroke()};
   A.forEach((a,i)=>{const b=A[(i+1)%8],m=Math.sin(a+Math.PI/8-.6);face([P(a,1),P(b,1),P(b,.58),P(a,.58)],m<0?`rgba(255,255,255,${(-m*.55).toFixed(2)})`:`rgba(0,0,0,${(m*.45).toFixed(2)})`)});
   face(A.map(a=>P(a,.58)),'rgba(255,255,255,.28)')}
- else if(!n){x.fillStyle='rgba(255,255,255,.92)';x.font='420px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(ini(k.titre.replace(/^.* : /,''))||'M',w/2,H*.46)}
+ else if(!n){x.fillStyle='rgba(255,255,255,.92)';x.font='420px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(ini(k.titre.replace(/^.*\s: /,'').replace(/[^\p{L}\p{N}\s]/gu,''))||'M',w/2,H*.46)}
  if(k.vs&&n===2){x.fillStyle='#e62429';x.beginPath();x.arc(w/2,H*.42,92,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=10;x.stroke();x.fillStyle='#fff';x.font='96px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('VS',w/2,H*.42+6)}
  const d=x.createLinearGradient(0,H-330,0,H);d.addColorStop(0,'rgba(17,17,20,0)');d.addColorStop(1,'#111114');x.fillStyle=d;x.fillRect(0,H-330,w,331);
  x.textAlign='left';x.textBaseline='alphabetic';let y=H-(T.length-1)*pas;x.fillStyle='#e62429';x.fillRect(M,y-t*1.2-30,130,12);

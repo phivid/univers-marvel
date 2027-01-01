@@ -15,7 +15,7 @@ before(async () => {
   site = await servir();
   /* Marvel et Wikimedia sont rendus introuvables : même une demande qui échapperait à l'interception n'y arrive pas */
   navigateur = await chromium.launch({executablePath: process.env.CHROMIUM || undefined,
-    args: ['--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND, MAP static.wikia.nocookie.net ~NOTFOUND']});
+    args: ['--no-proxy-server', '--host-resolver-rules=MAP cdn.marvel.com ~NOTFOUND, MAP upload.wikimedia.org ~NOTFOUND, MAP static.wikia.nocookie.net ~NOTFOUND']});
 });
 after(async () => {
   await navigateur?.close();

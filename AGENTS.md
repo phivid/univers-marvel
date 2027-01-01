@@ -31,6 +31,7 @@ HTML, CSS, JavaScript et SVG sans framework. L'application s'ouvre telle quelle,
 | `fiches.json` | Textes des autres fiches, classés par section. |
 | `land.json` | Fond de carte du globe. |
 | `vendor/`, `fonts/` | d3 et polices hébergés avec le site, avec leurs licences. |
+| `.claude/agents/` | Agents quotidiens : veille et réseaux sociaux (voir « Agents quotidiens »). |
 | `tests/`, `.github/workflows/tests.yml` | Tests automatiques, fabrication des pages publiques (`tests/pages.mjs`), publication par GitHub. |
 
 - Le code de `app.js` est dans un bloc `{ }` : ses noms ne sont pas globaux.
@@ -258,6 +259,16 @@ Limiter les connexions pour ne pas être bloqué :
 
 Pages de personnages : `robots.txt` les autorise (25 décembre 2026). Le plan du site est très incomplet (moins de la moitié des pages connues) : sinon, essayer une seule adresse probable (`/characters/<nom>`). Vérifier à l'œil chaque image avant de la retenir : la page d'une variante peut montrer le personnage d'origine.
 
+## Agents quotidiens
+
+Demandés le 1er janvier 2027. Leurs consignes sont dans `.claude/agents/` ; une tâche planifiée par agent ouvre chaque jour une session neuve qui les lit sur `main`.
+
+- `veille-marvel` cherche les nouveautés et propose une mise à jour dans une pull request (branche `claude/veille-AAAA-MM-JJ`). Il ne pousse jamais sur `main` et ne fusionne jamais : l'utilisateur décide. Sans nouveauté confirmée, il ne change rien.
+- `reseaux-sociaux` passe ensuite. Il prépare un message pour X, un message et un visuel pour Instagram : d'abord sur les mises à jour de la veille fusionnées depuis la veille, sinon sur une fiche de la section du jour. Il ne publie rien et n'écrit rien dans le dépôt.
+- Une mise à jour proposée mais pas fusionnée n'est pas annoncée : le lien ne mènerait à rien de nouveau.
+- Aucun des deux ne lit les tickets, les commentaires, ni les pull requests d'un autre dépôt (voir « Sécurité »).
+- `tests/visuel.mjs` dessine le visuel : c'est la carte de partage de l'application, avec des initiales à la place des portraits, donc sans image de Marvel. Il donne aussi le sujet du jour, calculé sur la date : rien n'est à mémoriser. Dans une session en ligne, lancer avec `CHROMIUM=/opt/pw-browsers/chromium`.
+
 ## Git et GitHub
 
 - `main` est protégée contre la réécriture et la suppression, administrateurs compris. Les push directs sont autorisés, sans pull request obligatoire.
@@ -278,7 +289,8 @@ npm test
 - `donnees.test.mjs` : données, politique de sécurité, liste hors-ligne, intégrité de d3.
 - `navigateur.test.mjs` : chargement en 1280 et 360 pixels, ouverture de toutes les fiches et de leurs liens (y compris ceux de la recherche), portraits, blocage d'un script injecté, recherche globale, accessibilité (axe-core sur la page et un échantillon de fiches, clavier, 320 pixels), hors-ligne après une seule visite.
 - Ajouter un test pour toute nouvelle règle ou tout défaut corrigé. Ne pas affaiblir un test pour le faire passer.
-- Les tests ne doivent contacter ni Marvel, ni Wikimedia, ni Fandom : les portraits sont remplacés par un pixel, et leurs trois noms sont rendus introuvables dans le navigateur de test.
+- Les tests ne doivent contacter ni Marvel, ni Wikimedia, ni Fandom : les portraits sont remplacés par un pixel, et leurs trois noms sont rendus introuvables dans le navigateur de test. Ce navigateur ignore le proxy de la machine (`--no-proxy-server`), sinon c'est le proxy qui chercherait ces noms.
+- `visuel.test.mjs` : visuel Instagram et sujet du jour de l'agent des réseaux sociaux.
 - `pages.test.mjs` : fabrication des pages publiques (titres, résumés, liens, plan du site, sécurité, accessibilité, lien partagé, hors-ligne).
 - GitHub les relance à chaque envoi sur `main` et sur chaque pull request. Un échec empêche la publication.
 - Les dépendances de test restent dans `tests/`, en version exacte. Les actions GitHub sont épinglées par commit.
