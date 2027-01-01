@@ -346,11 +346,14 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.ok(telefilms.length >= 12);
   assert.deepEqual(telefilms.filter(m => textes.serie[slug(m[0])].txt.join('').length < 700).map(m => m[0]), [], 'récits de téléfilms trop courts');
   assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
-  /* Les séries animées depuis 1989. Groupes dont le récit complet reste à écrire : en retirer un dès que c'est fait, ne jamais en ajouter */
-  const aEcrire = ['sm17', 'bh6', 'modok', 'spidey', 'hitm', 'baymax', 'moon', 'imaf'];
-  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989' && !aEcrire.includes(m[3]));
-  assert.ok(anim.length >= 56);
+  /* Toutes les séries animées depuis 1989, sans exception */
+  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989');
+  assert.ok(anim.length >= 74);
   assert.deepEqual(anim.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de séries animées trop courts');
+  /* « Le Scarabée » est Cyrus Maldor, du serial de 1944, pas Beetle (Abner Jenkins), l'adversaire de Spider-Man */
+  const scarabee = Object.entries(new Function('return ' + app.match(/\nconst FILMS=(\{[\s\S]*?\n\});/)[1])())
+    .filter(([, f]) => [...f[3], ...(f[7] || [])].includes('Le Scarabée')).map(([t]) => t);
+  assert.deepEqual(scarabee, ['Captain America (serial, 1944)']);
   /* Un seul découpage en saisons pour X-Men (1992), celui de la production : 76 épisodes en tout */
   const episodes = [1, 2, 3, 4, 5].map(n => parseInt(textes.serie['x-men-1992-saison-' + n].inf.find(i => i[0] === 'Épisodes')[1], 10));
   assert.deepEqual(episodes, [13, 13, 19, 21, 10]);
