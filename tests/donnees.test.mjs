@@ -350,9 +350,9 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989');
   assert.ok(anim.length >= 74);
   assert.deepEqual(anim.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de séries animées trop courts');
-  /* Films hors MCU, groupe par groupe, à mesure que leurs récits sont complétés */
-  const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\n?\]);\n/)[1])().filter(m => (m[2] === 'F' || m[3] === 'sv') && m[1] < '2027');
-  assert.equal(hors.length, 44);
+  /* Tous les films hors MCU sortis, animation comprise, sans exception */
+  const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\n?\]);\n/)[1])().filter(m => m[1] < '2027');
+  assert.equal(hors.length, 62);
   assert.deepEqual(hors.filter(m => textes.film[slug(m[0])].txt.join('').length < 1500).map(m => m[0]), [], 'récits de films trop courts');
   /* « Le Scarabée » est Cyrus Maldor, du serial de 1944, pas Beetle (Abner Jenkins), l'adversaire de Spider-Man */
   const scarabee = Object.entries(new Function('return ' + app.match(/\nconst FILMS=(\{[\s\S]*?\n\});/)[1])())
