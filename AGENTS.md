@@ -7,8 +7,9 @@ Toute nouvelle décision sur la gestion du code ou de l'application doit être a
 ## Travail avec l'utilisateur
 
 - Répondre en français.
-- Ne commiter et ne pousser que sur demande.
-- Un push sur `main` met le site en ligne une dizaine de minutes plus tard, si les tests passent (voir « Référencement ») : vérifier ensuite la version publiée.
+- Ne commiter, pousser et fusionner que sur demande.
+- Toute modification passe par une pull request (demandé le 1er janvier 2027), même d'une seule ligne ou de documentation : jamais de push direct sur `main`. Elle n'est fusionnée qu'une fois les tests de GitHub réussis sur son dernier commit, sans publication en cours, et à la demande de l'utilisateur (la veille quotidienne suit ses propres règles).
+- Une fusion dans `main` met le site en ligne une dizaine de minutes plus tard, si les tests passent (voir « Référencement ») : vérifier ensuite la version publiée.
 
 ## Architecture
 
@@ -275,7 +276,7 @@ Demandés le 1er janvier 2027. Leurs consignes sont dans `.claude/agents/` ; une
 
 ## Git et GitHub
 
-- `main` est protégée contre la réécriture et la suppression, administrateurs compris. Les push directs sont autorisés, sans pull request obligatoire.
+- `main` est protégée contre la réécriture et la suppression, administrateurs compris. GitHub accepte encore les push directs : l'obligation de passer par une pull request (voir « Travail avec l'utilisateur ») est une consigne, pas un réglage du dépôt.
 - Messages de commit en anglais, à l'impératif.
 - Commiter avec l'adresse GitHub `noreply` (vérifier `git config user.email`). Ne pas réécrire l'historique.
 
