@@ -346,6 +346,13 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.ok(telefilms.length >= 12);
   assert.deepEqual(telefilms.filter(m => textes.serie[slug(m[0])].txt.join('').length < 700).map(m => m[0]), [], 'récits de téléfilms trop courts');
   assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
+  /* Les séries animées de 1989 à 1999, de « Pryde of the X-Men » à « United They Stand » */
+  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989' && m[1] < '2000');
+  assert.ok(anim.length >= 20);
+  assert.deepEqual(anim.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de séries animées trop courts');
+  /* Un seul découpage en saisons pour X-Men (1992), celui de la production : 76 épisodes en tout */
+  const episodes = [1, 2, 3, 4, 5].map(n => parseInt(textes.serie['x-men-1992-saison-' + n].inf.find(i => i[0] === 'Épisodes')[1], 10));
+  assert.deepEqual(episodes, [13, 13, 19, 21, 10]);
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
 
