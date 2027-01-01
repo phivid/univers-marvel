@@ -336,6 +336,9 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.equal(mcu.filter(m => m[2] === 'F' && m[1] < '2027').length, 39);
   assert.deepEqual(mcu.filter(m => (m[2] !== 'F' || m[1] < '2027') && !recit(m)).map(m => m[0]), []);
   assert.ok(textes.serie['spider-noir']?.txt.length, 'Spider-Noir');
+  /* Une série raconte toute sa saison, fin comprise : quelques phrases n'y suffisent pas */
+  const courts = mcu.filter(m => m[2] !== 'F' && textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]);
+  assert.deepEqual(courts, [], 'récits trop courts');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
 

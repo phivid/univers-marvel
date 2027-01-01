@@ -76,7 +76,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
 - Biographies (`bio` de `bios.json`) : deux ou trois courts paragraphes rédigés avec ses propres mots, centrés sur les comics (l'écran va dans `ecr`). Quand une histoire a été réécrite, dire la version actuelle et corriger aussi les fiches liées (`fam`, `o` de `chars.json`).
-- Toute série, saison ou spécial du MCU et tout film du MCU sorti a son récit « avec révélations » (section `serie` ou `film` de `fiches.json`) ; un test le vérifie (pour les films, jusqu'à une date fixe à repousser à chaque sortie). Toute nouvelle sortie reçoit le sien dès sa sortie.
+- Toute série, saison ou spécial du MCU et tout film du MCU sorti a son récit « avec révélations » (section `serie` ou `film` de `fiches.json`) ; un test le vérifie (pour les films, jusqu'à une date fixe à repousser à chaque sortie). Toute nouvelle sortie reçoit le sien dès sa sortie. Celui d'une série raconte toute la saison, fin comprise, en trois ou quatre paragraphes : un test refuse moins de 500 caractères (1er janvier 2027).
 - La première apparition s'affiche par `premiere()`, qui n'ajoute pas l'année quand le texte de `a` la donne déjà.
 - Une date affichée passe par `fmt()`, qui écrit « 1er » pour le premier du mois.
 
@@ -283,7 +283,7 @@ npm test
 
 ## Limites connues (au 26 décembre 2026)
 
-- Timeline : fluidité validée par l'utilisateur sur un vrai téléphone Android le 31 décembre 2026. Les diagrammes en 3D n'y ont pas encore été essayés.
+- Timeline : fluidité validée par l'utilisateur sur un vrai téléphone Android le 31 décembre 2026. Diagrammes en 3D : validés par l'utilisateur le 1er janvier 2027.
 - Tests faits avec Chromium seulement. Le bouton Retour d'Android y est simulé par la touche Échap ; il a été validé sur un vrai téléphone le 25 décembre 2026. Le reste des réglages mobiles (listes repliées, frises, réseau faible, raccourcis) n'a été essayé qu'en émulation.
 - Beaucoup de biographies détaillées sont courtes (20 sur 961 font moins de 300 caractères, toutes déjà examinées : les sources consultées n'en disent pas plus), et des équipes et des proches cités dans les relations n'ont pas de fiche.
 - 16 personnages sur 961 n'ont pas de portrait (initiales). Quinze n'ont aucune image à leur nom sur la Marvel Database, cherchés le 26 décembre 2026 puis, sous leurs autres noms et ceux de leurs acteurs, le 31 décembre 2026 : ne pas les redemander sans raison nouvelle. Films et séries anciens : Jake Berkowitz, Shake, Tom Kimball, Général Fleming, Julie Griffith, Amy Pratt, Bella Voshenko, Juzo Mamiya, Lou Brackett, Docteur Mobius. Animation : Emily Frankenstein, Cain (Leviathan), Docteur Cruller, Docteur Fump, Spike Hanrahan. Le seizième, Professeur Monster, n'a qu'une image, écartée par l'utilisateur.
