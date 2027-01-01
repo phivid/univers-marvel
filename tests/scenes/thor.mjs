@@ -6,6 +6,6 @@ export default k => {
   return k.ciel(760, 190, {haut: '#050b24', bas: '#1a4f9c', foyer: k.froid, rayon: 820}) + k.rayons(760, 190, {couleur: '#050b24', opacite: .6, vide: 260}) + k.trame(0, 300, k.W, 700, {opacite: .45})
     + k.ville(1030, 330, {couleur: '#0a1a3c', lumiere: k.froid, fenetres: .12})
     + k.eclair(40, 0, 210, 760, {largeur: 22}) + k.eclair(1060, 0, 745, 190, {largeur: 30}) + k.eclair(520, 0, 690, 190, {largeur: 24})
-    + k.heros(470, 860, 1.36, {pose: 'envol', corps: 1.12, haut: '#26344f', bas: '#1b2440', gants: '#b9c4d4', bottes: '#8f9bb0', masque: '#e0a982', cheveux: '#f2c14e', yeux: '#dff8ff', cape: '#d81e2c', ceinture: '#8f9bb0', derriere: marteau, devant: [[-20, -176], [56, -184], [-10, -118], [42, -122]].map(q => disque(...q)).join('')})
+    + k.heros(470, 860, 1.36, {pose: 'envol', corps: 1.14, haut: '#2b3a5c', bas: '#1f2947', gants: '#b9c4d4', bottes: '#8f9bb0', peau: '#e3ab84', cheveux: '#f2c14e', coupe: 'long', yeux: '#dff8ff', cape: '#d81e2c', ceinture: '#8f9bb0', derriere: marteau, buste: [[-22, -168], [58, -180], [-14, -106], [46, -114]].map(q => disque(...q)).join('')})
     + k.eclats(700, 420, 480, {couleur: k.froid, taille: 15, nombre: 44});
 };

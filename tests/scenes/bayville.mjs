@@ -9,8 +9,8 @@ export default k => {
   return k.ciel(540, 330, {rayon: 760}) + k.rayons(540, 330, {couleur: k.sombre, opacite: .35, vide: 380}) + k.trame(0, 0, k.W, 420, {sens: 'haut'}) + aile(40, 5) + aile(646, 5) + entree + arbre(44, 560, 130) + arbre(1050, 590, 120)
     + k.forme([[0, 950], [k.W, 950], [k.W, k.H], [0, k.H]], k.sombre, 8)
     + k.energie(825, 540, 170, {nombre: 120, couleur: k.froid})
-    + k.heros(825, 850, 1.06, {pose: 'pouvoir', corps: .76, haut: '#1f7a6d', bas: '#26305e', gants: '#e8a87c', bottes: '#26305e', masque: '#e8a87c', cheveux: '#d9431e', yeux: k.froid, ceinture: k.encre})
-    + k.heros(530, 850, 1.14, {pose: 'debout', corps: .84, haut: '#4b3aa8', bas: '#232850', gants: '#4b3aa8', bottes: '#232850', masque: '#5a7bd8', cheveux: '#1a1f4a', yeux: '#ffe14d', ceinture: k.encre})
-    + k.heros(235, 830, 1.28, {pose: 'debout', corps: .88, haut: '#c9302c', bas: '#26305e', gants: '#d99a6c', bottes: '#26305e', masque: '#d99a6c', cheveux: '#5b3320', court: true, yeux: '', ceinture: k.encre, derriere: sac, devant: regard})
+    + k.heros(825, 850, 1.06, {pose: 'pouvoir', femme: true, corps: .84, haut: '#1f7a6d', bas: '#26305e', gants: '#e8a87c', bottes: '#26305e', peau: '#e8a87c', cheveux: '#d9431e', coupe: 'long', ceinture: k.encre, mains: ['ouverte', 'ouverte'], muscles: false})
+    + k.heros(530, 850, 1.14, {pose: 'debout', corps: .88, haut: '#4b3aa8', bas: '#232850', gants: '#5a7bd8', bottes: '#232850', peau: '#5a7bd8', cheveux: '#1a1f4a', yeux: '#ffe14d', ceinture: k.encre, muscles: false})
+    + k.heros(235, 830, 1.28, {pose: 'debout', corps: .94, haut: '#c9302c', bas: '#26305e', gants: '#d99a6c', bottes: '#26305e', cheveux: '#5b3320', ceinture: k.encre, derriere: sac, devant: regard, muscles: false})
     + k.eclats(540, 620, 520, {couleur: k.chaud, taille: 14});
 };
