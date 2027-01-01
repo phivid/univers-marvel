@@ -76,7 +76,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Le logo « trou noir » signale une explication indisponible : mystère non résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie.
 - Ne rien inventer : signaler ce qui est incertain.
 - Biographies (`bio` de `bios.json`) : deux ou trois courts paragraphes rédigés avec ses propres mots, centrés sur les comics (l'écran va dans `ecr`). Quand une histoire a été réécrite, dire la version actuelle et corriger aussi les fiches liées (`fam`, `o` de `chars.json`).
-- Toute série, saison ou spécial du MCU et tout film du MCU sorti a son récit « avec révélations » (section `serie` ou `film` de `fiches.json`) ; un test le vérifie (pour les films, jusqu'à une date fixe à repousser à chaque sortie). Toute nouvelle sortie reçoit le sien dès sa sortie. Celui d'une série raconte toute la saison, fin comprise, en trois ou quatre paragraphes : un test refuse moins de 500 caractères (1er janvier 2027).
+- Toute série, saison ou spécial du MCU et tout film du MCU sorti a son récit « avec révélations » (section `serie` ou `film` de `fiches.json`) ; un test le vérifie (pour les films, jusqu'à une date fixe à repousser à chaque sortie). Toute nouvelle sortie reçoit le sien dès sa sortie. Celui d'une série raconte toute la saison, fin comprise, en trois ou quatre paragraphes : un test refuse moins de 500 caractères, et moins de 1 000 pour les séries Netflix (1er janvier 2027).
 - La première apparition s'affiche par `premiere()`, qui n'ajoute pas l'année quand le texte de `a` la donne déjà.
 - Une date affichée passe par `fmt()`, qui écrit « 1er » pour le premier du mois.
 

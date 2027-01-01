@@ -339,6 +339,9 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   /* Une série raconte toute sa saison, fin comprise : quelques phrases n'y suffisent pas */
   const courts = mcu.filter(m => m[2] !== 'F' && textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]);
   assert.deepEqual(courts, [], 'récits trop courts');
+  const netflix = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => ['ndd', 'jj', 'lc', 'if', 'def', 'pun'].includes(m[3]));
+  assert.equal(netflix.length, 13);
+  assert.deepEqual(netflix.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits Netflix trop courts');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
 
