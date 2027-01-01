@@ -265,7 +265,7 @@ Pages de personnages : `robots.txt` les autorise (25 décembre 2026). Le plan du
 
 Demandés le 1er janvier 2027. Leurs consignes sont dans `.claude/agents/` ; une tâche planifiée par agent ouvre chaque jour une session neuve qui les lit sur `main`.
 
-- `veille-marvel` cherche les nouveautés et propose une mise à jour dans une pull request (branche `claude/veille-AAAA-MM-JJ`). Il ne pousse jamais sur `main` et ne fusionne jamais : l'utilisateur décide. Sans nouveauté confirmée, il ne change rien.
+- `veille-marvel` cherche les nouveautés et met à jour l'application par une pull request (branche `claude/veille-AAAA-MM-JJ`), avec de vrais messages de commit et de pull request. Il la fusionne lui-même quand les tests de GitHub ont réussi (décidé par l'utilisateur le 1er janvier 2027). Il ne pousse jamais directement sur `main`, et laisse ouverte une pull request qui touche aux workflows, aux consignes, aux dépendances ou à la politique de sécurité. Sans nouveauté confirmée, il ne change rien.
 - `reseaux-sociaux` passe ensuite. Il prépare un message pour X, un message et un visuel pour Instagram : d'abord sur les mises à jour de la veille fusionnées depuis la veille, sinon sur une fiche de la section du jour. Il ne publie rien et n'écrit rien dans le dépôt. L'envoi automatique vers X et Instagram a été écarté (1er janvier 2027) : l'accès à X est payant.
 - Une mise à jour proposée mais pas fusionnée n'est pas annoncée : le lien ne mènerait à rien de nouveau.
 - Aucun des deux ne lit les tickets, les commentaires, ni les pull requests d'un autre dépôt (voir « Sécurité »).
