@@ -58,6 +58,8 @@ test('les agents quotidiens visent des commandes et des fichiers qui existent, e
     /* Sans ce filtre, le texte d'une pull request venue d'un inconnu entrerait dans la session */
     assert.ok(t.includes('.head.repo.full_name=="phivid/univers-marvel"') && t.includes('startswith("claude/veille-")'), nom);
   }
-  assert.ok(veille.includes('ni push sur `main`, ni fusion'));
+  /* La veille passe toujours par une pull request, et ne fusionne que le commit testé */
+  assert.ok(veille.includes('jamais de push sur `main`') && veille.includes('-f sha=<sha testé>'));
+  assert.ok(veille.includes('elle ne touche ni `.github/`, ni `.claude/`, ni `AGENTS.md`'));
   assert.ok(reseaux.includes('Tu ne publies rien'));
 });
