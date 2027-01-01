@@ -362,6 +362,13 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const equipes = Object.entries(textes.team);
   assert.ok(equipes.length >= 32);
   assert.deepEqual(equipes.filter(([, s]) => s.txt.join('').length < 1000).map(([k]) => k), [], "histoires d'équipes trop courtes");
+  /* Tous les univers ont un texte ; ceux qui ne viennent pas d'une série animée ont leur histoire entière */
+  const univers = new Function('return ' + app.match(/\nconst VERSES=(\[[\s\S]*?\n?\]);\n/)[1])();
+  assert.ok(univers.length >= 121);
+  assert.deepEqual(univers.filter(v => !textes.verse[v.id]?.txt?.length).map(v => v.id), [], 'univers sans texte');
+  const entiers = univers.filter(v => v.k !== 'a' || ['82111', '800801', '3488', '199673', '2772', '555326', '10022', 'heroes', 'frost'].includes(v.id));
+  assert.ok(entiers.length >= 64);
+  assert.deepEqual(entiers.filter(v => textes.verse[v.id].txt.join('').length < 700).map(v => v.id), [], "histoires d'univers trop courtes");
   const connus = new Set(persos.map(c => c.n));
   assert.deepEqual(sagas.flatMap(([k, s]) => (s.pers || []).filter(n => !connus.has(n)).map(n => `${k} : ${n}`)), [], 'personnages de sagas sans fiche');
   /* Œuvres courtes : celles dont les sources racontent toute l'histoire ; les deux vidéos restantes n'ont pas d'intrigue */
