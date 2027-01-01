@@ -354,6 +354,11 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\n?\]);\n/)[1])().filter(m => m[1] < '2027');
   assert.equal(hors.length, 62);
   assert.deepEqual(hors.filter(m => textes.film[slug(m[0])].txt.join('').length < 1500).map(m => m[0]), [], 'récits de films trop courts');
+  /* Œuvres courtes : celles dont les sources racontent toute l'histoire ; les deux vidéos restantes n'ont pas d'intrigue */
+  const courtes = [...new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => 'CW'.includes(m[2])), ...new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => ['mka', 'bp10', 'phineas'].includes(m[3]))]
+    .filter(m => !["Teachers' Travel Tips", 'Deadpool and Korg React'].includes(m[0]));
+  assert.equal(courtes.length, 28);
+  assert.deepEqual(courtes.filter(m => textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]), [], "récits d'œuvres courtes trop courts");
   /* « Le Scarabée » est Cyrus Maldor, du serial de 1944, pas Beetle (Abner Jenkins), l'adversaire de Spider-Man */
   const scarabee = Object.entries(new Function('return ' + app.match(/\nconst FILMS=(\{[\s\S]*?\n\});/)[1])())
     .filter(([, f]) => [...f[3], ...(f[7] || [])].includes('Le Scarabée')).map(([t]) => t);
