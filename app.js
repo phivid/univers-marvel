@@ -166,12 +166,12 @@ NM:["Nouveaux Mutants","Marvel Graphic Novel #4 (1982)","Les jeunes élèves de 
 YA:["Young Avengers","Young Avengers #1 (2005)","Ados héritiers des Avengers.","#2f7fd8"],
 CH:["Champions","Champions #1 (2016)","Jeune équipe idéaliste (Ms. Marvel, Miles, Nova…). Un premier groupe a existé en 1975.","#e2582a"],
 MS:["Midnight Sons","Ghost Rider vol. 3 #28 (1992)","Héros du surnaturel : Ghost Rider, Blade, Morbius…","#3a2152"],
-NC:["Corps Nova","Nova #1 (1976)","Force de police intergalactique de Xandar.","#1d6fd0"],
+NC:["Corps Nova","Fantastic Four #205 (1979)","Force de police intergalactique de Xandar.","#1d6fd0"],
 BO:["Ordre noir","Saga Infinity (2013)","Les lieutenants de Thanos.","#3b3b3b"],
 KR:["Empire kree","Fantastic Four #65 (1967)","Empire militariste dirigé par l'Intelligence suprême.","#1f4fa3"],
 SK:["Empire skrull","Fantastic Four #2 (1962)","Métamorphes ennemis des Kree.","#2c8a3a"],
 SHI:["Empire shi'ar","X-Men #97 (1976)","Empire aviaire, gardien de la Force Phénix.","#a5652a"],
-AS:["Asgard","Journey into Mystery #83 (1962)","Royaume des dieux nordiques.","#b08d2a"],
+AS:["Asgard","Journey into Mystery #85 (1962)","Royaume des dieux nordiques.","#b08d2a"],
 WK:["Wakanda","Fantastic Four #52 (1966)","Nation africaine cachée, la plus avancée du monde grâce au vibranium.","#5b2a86"],
 SV:["Famille araignée","Amazing Fantasy #15 (1962) ; saga Spider-Verse (2014)","Les Araignées de tout le multivers et leurs proches.","#c41e3a"]};
 

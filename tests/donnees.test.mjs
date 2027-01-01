@@ -358,6 +358,10 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const sagas = Object.entries(textes.saga);
   assert.equal(sagas.length, 39);
   assert.deepEqual(sagas.filter(([, s]) => s.txt.join('').length < 1000).map(([k]) => k), [], 'récits de sagas trop courts');
+  /* Toutes les équipes et organisations */
+  const equipes = Object.entries(textes.team);
+  assert.ok(equipes.length >= 32);
+  assert.deepEqual(equipes.filter(([, s]) => s.txt.join('').length < 1000).map(([k]) => k), [], "histoires d'équipes trop courtes");
   const connus = new Set(persos.map(c => c.n));
   assert.deepEqual(sagas.flatMap(([k, s]) => (s.pers || []).filter(n => !connus.has(n)).map(n => `${k} : ${n}`)), [], 'personnages de sagas sans fiche');
   /* Œuvres courtes : celles dont les sources racontent toute l'histoire ; les deux vidéos restantes n'ont pas d'intrigue */
