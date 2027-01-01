@@ -339,10 +339,10 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   /* Une série raconte toute sa saison, fin comprise : quelques phrases n'y suffisent pas */
   const courts = mcu.filter(m => m[2] !== 'F' && textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]);
   assert.deepEqual(courts, [], 'récits trop courts');
-  /* Les saisons de Netflix, d'ABC, de Fox, de FX, de Hulu et de Freeform, et « Spider-Noir » */
-  const recentes = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'S' && m[1] >= '2013');
-  assert.ok(recentes.length >= 35);
-  assert.deepEqual(recentes.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
+  /* Toutes les séries en prises de vues réelles hors Disney+, de « Spidey Super Stories » à « Spider-Noir » */
+  const saisons = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'S');
+  assert.ok(saisons.length >= 45);
+  assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
 
