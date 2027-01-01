@@ -2454,6 +2454,8 @@ const inStory=l=>{const o=HSTORY[fUniv(l[0])]||HSTORY[OE[l[0]]?.[3]];return o?[.
 function noeud(p,cercle,sujet,soi){const c0=charBy(p),c=c0&&enVue(c0,sujet),col=cercle||(c?TC[c.t]:'#77757d'),nm=c?nomC(c):p,po=`<span class="po"><b aria-hidden="true">${esc(ini(nm))}</b>${c?.i?`<img src="${esc(c.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pt${cadre(c.ix)}>`:''}</span><span class="nm">${esc(nm)}</span>`;
  return c&&!soi?`<a class="dgn" href="#p-${c.s}" style="--c:${col}">${po}</a>`:`<span class="dgn" style="--c:${col}">${po}</span>`}
 const CREDIT='<p class="small">Images © Marvel et les studios concernés, affichées depuis Marvel.com, Wikipédia ou la Marvel Database.</p>';
+/* Détours possibles d'un trait, du plus court au plus long : [écart de côté en pixels, décalage en part de la longueur] */
+const DETOURS=[0,.2,.4,.6].flatMap(s=>[...Array(41)].flatMap((_,n)=>[[n*12,s],[n*12,-s],[-n*12,s],[-n*12,-s]])).sort((a,b)=>Math.abs(a[0])+Math.abs(a[1])*90-Math.abs(b[0])-Math.abs(b[1])*90);
 /* Relations entre personnages, le premier au centre (« soi » : sa propre fiche est ouverte, il n'est donc pas un lien). « seul » : diagramme sans légende ni version en texte, données à côté par l'appelant */
 function fGraph(f,seul='',sujet,soi){const P=f[3],E=f[4].split(' ').filter(Boolean).map(e=>{const r=e.match(/^(\d+)-(\d+)([AEFLM])$/);return r&&[+r[1],+r[2],r[3]]}).filter(Boolean);
  if(!P.length)return '<p class="small">Pas encore de distribution connue.</p>';
@@ -2465,11 +2467,11 @@ function fGraph(f,seul='',sujet,soi){const P=f[3],E=f[4].split(' ').filter(Boole
   const k=E.map(([a,b],j)=>{const [x1,y1]=q[a],[x2,y2]=q[b],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,o=rang[j]*18,
    /* Dans une colonne, le trait se courbe vers le milieu pour ne pas traverser les portraits intermédiaires */
    bow=nar&&x1===x2?(x1<cx?1:-1)*(Math.min(150,70+Math.abs(dy)*.12)+o):0,mx=bow?x1+bow:(x1+x2)/2-dy/l*o,my=bow?(y1+y2)/2:(y1+y2)/2+dx/l*o;
-   /* Un trait entre deux autres personnages ne passe pas sous le personnage central : on le lui attribuerait */
-   let qx=mx,qy=my;
-   const [hx,hy]=q[0],sous=(px,py)=>{for(let i=1;i<24;i++){const u=i/24,v=1-u;if(Math.hypot(v*v*x1+2*u*v*px+u*u*x2-hx,v*v*y1+2*u*v*py+u*u*y2-hy-6)<48)return true}return false};
-   for(let d=24;a&&b&&d<=480&&sous(qx,qy);d+=24)for(const s of [d,-d]){const e=s+Math.sign(s)*Math.abs(o);qx=mx-dy/l*e;qy=my+dx/l*e;if(!sous(qx,qy))break}
-   return UM3D.bombe([x1,y1,0],[qx,qy,0],[x2,y2,0])});
+   /* Un trait ne passe derrière aucun personnage qu'il ne concerne pas, central ou non : on le lui attribuerait. De tous les détours possibles (écart de côté, puis décalage le long du trait), le plus court qui reste dans le cadre */
+   const libre=(px,py)=>{for(let i=1;i<40;i++){const u=i/40,v=1-u,x=v*v*x1+2*u*v*px+u*u*x2,y=v*v*y1+2*u*v*py+u*u*y2;if(x<8||x>W-8||y<8||y>H-8||q.some(([hx,hy],n)=>n!==a&&n!==b&&Math.hypot(x-hx,y-hy-(n?0:6))<(n?33:48)))return false}return true};
+   let c=[mx,my];
+   if(!libre(mx,my))for(const [e,s] of DETOURS){const p=[mx-dy/l*e+dx*s,my+dx/l*e+dy*s];if(libre(...p)){c=p;break}}
+   return UM3D.bombe([x1,y1,0],[...c,0],[x2,y2,0])});
   return{W,H,q,k}};
  /* En volume : le personnage central au milieu, les autres autour ; un trait entre deux d'entre eux passe par l'extérieur, jamais par le centre */
  const volume=l=>{const [a,b]=l<560?[112,182]:[235,150],p=[[0,0,0],...UM3D.autour(P.length-1,E.filter(e=>e[0]&&e[1]).map(e=>[e[0]-1,e[1]-1]),a,b)];

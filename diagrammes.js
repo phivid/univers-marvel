@@ -107,8 +107,11 @@ function scene(h,s){
   if(s.fils){const dedans=[],reste=[];s.fils.forEach(l=>(retenus?retenus.has(l[0])&&retenus.has(l[1]):vise>=0&&(l[0]===vise||l[1]===vise))?dedans.push(l):reste.push(l));
    for(const [L,al,larg] of [[reste,retenus||vise>=0?.07:.2,1],[dedans,.85,1.6]]){x.strokeStyle='#b9b3c6';x.globalAlpha=al;x.lineWidth=larg;x.beginPath();for(const [a,b] of L){const A=pos[a],B=pos[b];if(A.ok&&B.ok){x.moveTo(A.X,A.Y);x.lineTo(B.X,B.Y)}}x.stroke()}x.globalAlpha=1}
   /* Traits : coupés au bord des portraits ; un petit point marque chaque trait qui s'y attache, pour ne pas lui attribuer ceux qui passent derrière */
-  s.liens.forEach((l,j)=>{const a=vol.k[j],b=plat.k[j],k=a.map((q,i)=>[0,1,2].map(c=>mel(q[c]||0,b[i][c]||0,cam.m))),A=pos[l.a],B=pos[l.b],ra=(N[l.a].r||0)*A.s+4,rb=(N[l.b].r||0)*B.s+4,pts=[];let al=0;
-   for(let t=0;t<=30;t++){const q=bez(k,t/30);if(!proj(cam,...q))continue;if(Math.hypot(X-A.X,Y-A.Y)<ra||Math.hypot(X-B.X,Y-B.Y)<rb){if(pts.length&&t>15)break;if(t<=15)pts.length=0;continue}pts.push([X,Y]);al+=brume()}
+  s.liens.forEach((l,j)=>{const a=vol.k[j],b=plat.k[j],k=a.map((q,i)=>[0,1,2].map(c=>mel(q[c]||0,b[i][c]||0,cam.m))),A=pos[l.a],B=pos[l.b],ra=(N[l.a].r||0)*A.s+4,rb=(N[l.b].r||0)*B.s+4,pts=[],sur=t=>proj(cam,...bez(k,t/30)),couvert=()=>Math.hypot(X-A.X,Y-A.Y)<ra||Math.hypot(X-B.X,Y-B.Y)<rb,
+    /* Le point exact où le trait quitte un portrait, entre un pas dedans et un pas dehors : sans lui, un long trait s'arrête trop tôt */
+    bord=(d,e)=>{for(let n=0;n<6;n++){const m=(d+e)/2;if(sur(m)&&couvert())d=m;else e=m}return sur(e)&&[X,Y]};let al=0,dans=-1;
+   for(let t=0;t<=30;t++){if(!sur(t)){dans=-1;continue}if(couvert()){if(pts.length&&t>15){const f=bord(t,t-1);if(f)pts.push(f);break}if(t<=15)pts.length=al=0;dans=t;continue}const q=[X,Y];al+=brume();if(!pts.length&&dans===t-1){const f=bord(dans,t);if(f)pts.push(f)}pts.push(q)}
+   l.trait=pts;
    if(pts.length<2)return;al/=pts.length;const mis=groupe!==null&&l.g===groupe||vise>=0&&(l.a===vise||l.b===vise),autre=!mis&&(groupe!==null||vise>=0);
    x.globalAlpha=autre?.16:Math.max(.45,al);x.strokeStyle=x.fillStyle=mis&&l.g!==undefined?'#fff':l.col;x.lineWidth=mis?4:l.larg||2.6;x.setLineDash(l.tiret?[7,6]:[]);x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));
    if(mis){x.save();x.globalAlpha=.3;x.lineWidth=10;x.setLineDash([]);x.stroke();x.restore()}x.stroke();x.setLineDash([]);

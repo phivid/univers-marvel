@@ -905,9 +905,9 @@ test('une fiche ouverte par son adresse se ferme sur sa section', async () => {
 });
 
 
-/* Parcourt toutes les fiches d'œuvre et relève les diagrammes mal lisibles */
+/* Parcourt toutes les fiches d'œuvre, et celles de personnages très entourés, et relève les diagrammes mal lisibles */
 for (const largeur of [360, 1280]) {
-  test(`les diagrammes de relations tiennent en largeur, sans chevauchement ni trait sous le personnage central (${largeur} px)`, {timeout: 300_000}, async () => {
+  test(`les diagrammes de relations tiennent en largeur, sans chevauchement ni trait derrière un personnage étranger (${largeur} px)`, {timeout: 300_000}, async () => {
     const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
     await page.waitForFunction(() => window.__index?.length);
     await page.evaluate(POSER);
@@ -916,27 +916,32 @@ for (const largeur of [360, 1280]) {
       const touche = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
       const defauts = [];
       let vus = 0;
-      for (const {href} of window.__index.filter(e => e.href.startsWith('#f-'))) {
+      for (const href of [...window.__index.map(e => e.href).filter(h => h.startsWith('#f-')), '#p-thor', '#p-wolverine', '#p-spider-man', '#p-captain-america']) {
         location.hash = href;
         await new Promise(r => addEventListener('hashchange', r, {once: true}));
-        const h = document.querySelector('#fdlg .dg[aria-label^="Diagramme des relations"]');
+        const h = document.querySelector('dialog[open] .dg[aria-label^="Diagramme des relations"]');
         if (!h) continue;
         vus++;
         const scene = await window.poserDiagramme(h), cadre = h.querySelector('.dgz').getBoundingClientRect(), {q, k, liens, bez} = scene.plan();
         const boites = scene.els.flatMap((e, n) => ['.po', '.nm'].map(c => ({n, r: e.querySelector(c).getBoundingClientRect()})));
         if (boites.some(({r}) => r.left < cadre.left - 1 || r.right > cadre.right + 1 || r.top < cadre.top - 1 || r.bottom > cadre.bottom + 1)) defauts.push(href + ' : sort du cadre');
         if (boites.some((a, i) => boites.some((b, j) => j > i && a.n !== b.n && touche(a.r, b.r)))) defauts.push(href + ' : chevauchement');
+        /* Un trait qui passe derrière un personnage lui serait attribué ; un trait qui s'arrête trop tôt ne mène à personne */
+        const centres = scene.els.map(e => { const r = e.querySelector('.po').getBoundingClientRect(); return [r.left + r.width / 2 - cadre.left, r.top + r.height / 2 - cadre.top, r.width / 2]; });
         liens.forEach((l, j) => {
-          if (!l.a || !l.b) return;
-          for (let t = 0; t <= 1; t += .01) {
-            const [x, y] = bez(k[j], t);
-            if (Math.hypot(x - q[0][0], y - q[0][1]) < 36) { defauts.push(`${href} : le trait ${l.a}-${l.b} passe sous le personnage central`); break; }
-          }
+          q.forEach((n, i) => {
+            if (i === l.a || i === l.b) return;
+            for (let t = 0; t <= 1; t += .01) {
+              const [x, y] = bez(k[j], t);
+              if (Math.hypot(x - n[0], y - n[1]) < (i ? 28 : 36)) { defauts.push(`${href} : le trait ${l.a}-${l.b} passe derrière le personnage ${i}`); break; }
+            }
+          });
+          for (const [[x, y], [cx, cy, r]] of [[l.trait[0], centres[l.a]], [l.trait.at(-1), centres[l.b]]]) if (Math.abs(Math.hypot(x - cx, y - cy) - r) > 7) defauts.push(`${href} : le trait ${l.a}-${l.b} s'arrête loin du portrait`);
         });
       }
       return {vus, defauts};
     });
-    assert.ok(vus > 80, `${vus} diagrammes seulement`);
+    assert.ok(vus > 370, `${vus} diagrammes seulement`);
     assert.deepEqual(defauts, []);
     assert.deepEqual(erreurs, []);
     await contexte.close();
