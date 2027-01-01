@@ -340,8 +340,11 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const courts = mcu.filter(m => m[2] !== 'F' && textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]);
   assert.deepEqual(courts, [], 'récits trop courts');
   /* Toutes les séries en prises de vues réelles hors Disney+, de « Spidey Super Stories » à « Spider-Noir » */
-  const saisons = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'S');
+  const tele = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])();
+  const saisons = tele.filter(m => m[2] === 'S'), telefilms = tele.filter(m => m[2] === 'T');
   assert.ok(saisons.length >= 45);
+  assert.ok(telefilms.length >= 12);
+  assert.deepEqual(telefilms.filter(m => textes.serie[slug(m[0])].txt.join('').length < 700).map(m => m[0]), [], 'récits de téléfilms trop courts');
   assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
