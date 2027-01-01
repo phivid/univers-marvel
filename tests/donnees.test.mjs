@@ -361,6 +361,12 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const evo = [1, 2, 3, 4].map(n => textes.serie['x-men-evolution-saison-' + n]);
   assert.deepEqual(evo.map(s => parseInt(s.inf.find(i => i[0] === 'Épisodes')[1], 10)), [13, 17, 9, 13]);
   const films = new Function('return ' + app.match(/\nconst FILMS=(\{[\s\S]*?\n\});\n/)[1])();
+  /* Dans un diagramme des relations, chaque personnage a au moins un lien ; les autres vont dans « Aussi à l'écran » */
+  const isoles = Object.entries(films).filter(([, f]) => f[3].length > 1).flatMap(([t, f]) => {
+    const lies = new Set((f[4] || '').split(' ').flatMap(r => (r.match(/^(\d+)-(\d+)[A-Z]$/) || []).slice(1).map(Number)));
+    return f[3].filter((n, i) => !lies.has(i)).map(n => `${t} : ${n}`);
+  });
+  assert.deepEqual(isoles, [], 'personnages sans lien dans leur diagramme');
   const x23 = n => JSON.stringify([evo[n - 1], films['X-Men : Evolution, saison ' + n]]).includes('X-23');
   assert.deepEqual([x23(3), x23(4)], [false, true]);
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
