@@ -85,7 +85,7 @@ const enTete=new ResizeObserver(l=>l.forEach(({target:h})=>{const t=h.querySelec
  h.style.top=Math.min(0,Math.max(t.offsetHeight,44)+2*parseFloat(getComputedStyle(h).paddingBottom)-h.offsetHeight)+'px'}));
 /* Fiche : à l'ouverture le navigateur place le focus ; quand son contenu est remplacé, on le remet sur le titre */
 function showSheet(d){const t=d.querySelector('h3');boutonPartage(d);if(!d.open)d.showModal();else if(t){t.tabIndex=-1;t.focus({preventScroll:true})}
- if(t)document.title=t.textContent+' — Univers Marvel';d.scrollTop=0}
+ if(t)document.title=t.textContent+' — Univers Marvel';UM3D.typo(d);d.scrollTop=0}
 /* Retour et fermeture des fiches. Sur Android, le bouton Retour envoie à la fiche la même demande « cancel » que la touche Échap.
    Retour remonte d'une fiche ; la croix et le fond ferment toute la pile et reviennent à la page d'en dessous.
    L'API Navigation donne l'historique ; sans elle, fermer remplace seulement l'adresse. */
@@ -1826,7 +1826,7 @@ const ECOL={or:'#e62429',argent:'#4f86ff',bronze:'#2fc4ae',moderne:'#a98bff',mcu
 /* Frise d'événements (histoire de l'éditeur, sagas) : une étape par date ; le texte de l'étape atteinte s'affiche sous le dessin.
    Éléments : {y année, nom, c couleur, html} */
 function evenements(box,nom,aide){let sc=null,L=[];
- const lire=r=>{const p=sc.h.querySelector('.dgi');p.innerHTML=L[r].html;p.style.setProperty('--c',L[r].c);sc.els.forEach((e,k)=>e.setAttribute('aria-pressed',k===r))};
+ const lire=r=>{const p=sc.h.querySelector('.dgi');p.innerHTML=L[r].html;UM3D.typo(p);p.style.setProperty('--c',L[r].c);sc.els.forEach((e,k)=>e.setAttribute('aria-pressed',k===r))};
  return{get n(){return L.length},aller:r=>sc.aller(r),draw(items){const vue=sc?.vue()||'3d';L=[...items].sort((a,b)=>a.y-b.y);
   box.innerHTML=UM3D.poser({...UM3D.chronologie({nom,vue,items:L.map(o=>({an:o.y,nom:o.nom,col:o.c,html:`<button type="button" class="dgn et ev" aria-pressed="false" style="--c:${o.c}"><span class="po"><b>${o.y}</b></span><span class="nm">${esc(o.nom)}</span></button>`}))}),
    loin:true,clic:(b,s)=>s.aller(s.els.indexOf(b)),arrive:lire,panneau:`<div class="dgi evt" role="region" aria-label="Étape choisie : ${esc(nom)}" aria-live="polite"><p class="small">${aide}</p></div>`});
@@ -2008,7 +2008,7 @@ const sc=pose('#spSvg',{nom:'Planètes et lieux de l’espace Marvel',tri:true,h
  plat:l=>l<560?{W:l,H:4*128,q:SPACE.map((_,i)=>[l*[.18,.5,.79][i%3],48+Math.floor(i/3)*128]),k:[]}:{W:800,H:700,q:SPS.map(p=>[p[0],p[1]]),k:[]},
  volume:l=>{const [a,b]=l<560?[.36,.62]:[.8,.6];return{p:SPS.map((p,i)=>[(p[0]-410)*a,(p[1]-360)*b,((i*5)%12-5.5)*(l<560?26:44)]),k:[]}},
  clic:b=>ouvrir(+b.dataset.i),panneau:'<div class="dgi" id="spPop" role="region" aria-label="Détail de la planète" aria-live="polite" hidden></div>'});
-function ouvrir(i){const p=sc.h.querySelector('.dgi');sc.marquer(i);p.hidden=false;p.innerHTML=tileHTML(SPACE[i])+more('space',slug(SPACE[i][0]));fb.setCur(nom(i))}
+function ouvrir(i){const p=sc.h.querySelector('.dgi');sc.marquer(i);p.hidden=false;p.innerHTML=tileHTML(SPACE[i])+more('space',slug(SPACE[i][0]));UM3D.typo(p);fb.setCur(nom(i))}
 const fb=finderBar($('#spBar'),'sp','Lieu de l\'espace',SPACE.map((_,i)=>nom(i)),i=>{sc.filtrer(null);sc.montrer(i);ouvrir(i)},q=>{const m=q?SPACE.map((p,i)=>nrm(nom(i)+' '+p[1]+' '+p[2]).includes(q)?i:-1).filter(i=>i>=0):[];sc.filtrer(q?m:null);if(m.length)sc.montrer(m[0]);return m});
 }
 
@@ -2255,7 +2255,7 @@ function oeuvres({box,btn,idx,lanes,lane,color,tag,meta,detail,story,first}){
   html:`<button type="button" class="dgn pt fz dot" data-i="${i}" aria-pressed="false" aria-label="${esc(OE[i][0])}" style="--c:${color(i)}"><span class="po"></span><span class="nm">${esc(OE[i][0])}</span></button>`}))}),
   loin:true,depart:rang.get(first),arrive:r=>info(I[r].i),clic:(b,s)=>{const i=+b.dataset.i;info(i);s.quitter();open(i)}});
  const [sc]=UM3D.monter(tr);
- const info=i=>{$(`#${box}Info`).innerHTML=detail(i);sc.marquer(rang.get(i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
+ const info=i=>{$(`#${box}Info`).innerHTML=detail(i);UM3D.typo($(`#${box}Info`));sc.marquer(rang.get(i));list.querySelectorAll('.ml').forEach(l=>l.classList.toggle('on',+l.dataset.i===i))};
  const row=(i,n,sub,extra)=>{const [t,c]=tag(i);return `<button type="button" class="ml${FILMS[OE[i][0]]?' fm':''}" data-i="${i}"><span class="n">${n}</span><span><b>${esc(OE[i][0])}</b>${sub?` <span class="small">· ${sub}</span>`:''}${extra?`<br><span class="small">${extra}</span>`:''}</span><span class="tag" style="background:${c};color:#fff">${esc(t)}</span></button>`};
  let ord='r',tm=null;
  const draw=()=>{list.innerHTML=ord==='r'?idx.map((i,k)=>row(i,k+1,...meta(i))).join(''):story().map(([head,l])=>head+l.map(([i,when],j)=>row(i,j+1,when&&when!=='?'?'se déroule en '+esc(when):'')).join('')).join('')};
@@ -2518,7 +2518,7 @@ function fMap(i){const t=OE[i][0],L=pList(t);if(!L.length)return '<p class="smal
   return{p,k:liens.map(l=>UM3D.droit(p[l.a],p[l.b]))}};
  const clic=(b,sc)=>{const p=pts[+b.dataset.p],box=sc.h.querySelector('.dgi'),also=W_.filter(j=>j!==i&&pList(OE[j][0]).some(([u,G])=>G.some(([,n])=>n.includes(p.n))));
   sc.h.querySelectorAll('.fpl').forEach(x=>x.setAttribute('aria-pressed',x===b));box.hidden=false;
-  box.innerHTML=`<b>${esc(lieuL(p.n))}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;
+  box.innerHTML=`<b>${esc(lieuL(p.n))}</b> <span class="tag" style="background:${PK[p.k][1]};color:#fff">${PK[p.k][0]}</span><p style="margin:6px 0">${esc(pDesc(p.n))}</p><p style="margin:0 0 8px">${more(placeType(p.n),slug(p.n))}</p>${also.length?`<p class="small" style="margin:0 0 6px">Aussi dans :</p><div class="row">${also.map(j=>`<a class="chip" href="#f-${fSlug(j)}">${esc(OE[j][0])}</a>`).join('')}</div>`:''}`;UM3D.typo(box);
   box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})};
  return `<p class="small" style="margin:0 0 6px">Touchez un lieu pour le découvrir, ou un univers pour l'explorer dans le multivers. ${FPLN[t]?bh(FPLN[t]):''}</p>
  ${UM3D.poser({nom:'Diagramme des univers, dimensions et lieux',noeuds,liens,plat,volume,clic,panneau:'<div class="dgi" id="fpInfo" aria-live="polite" hidden></div>'})}
@@ -2952,7 +2952,7 @@ function combat(k,due,sc){const h=sc.h,p=h.querySelector('.cfp'),n=due.length,e=
  p.hidden=k<0;p.dataset.n=k;sc.choisir(k<0?null:k);
  h.querySelectorAll('.cnb').forEach(e=>{const on=+e.dataset.k===k;e.classList.toggle('on',on);if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed',on)});
  if(k<0){p.innerHTML='';return}
- p.innerHTML=`<div class="cfh"><strong>Combat ${k+1} sur ${n}</strong><button type="button" data-va="${(k+n-1)%n}" aria-label="Combat précédent">‹</button><button type="button" data-va="${(k+1)%n}" aria-label="Combat suivant">›</button><button type="button" data-va="-1" aria-label="Fermer le combat">✕</button></div><b>${duel(e[0])} contre ${duel(e[1])}</b>${issue(e)?` <span class="tag">${esc(issue(e))}</span>`:''}<p>${esc(e[2])}</p>`;
+ p.innerHTML=`<div class="cfh"><strong>Combat ${k+1} sur ${n}</strong><button type="button" data-va="${(k+n-1)%n}" aria-label="Combat précédent">‹</button><button type="button" data-va="${(k+1)%n}" aria-label="Combat suivant">›</button><button type="button" data-va="-1" aria-label="Fermer le combat">✕</button></div><b>${duel(e[0])} contre ${duel(e[1])}</b>${issue(e)?` <span class="tag">${esc(issue(e))}</span>`:''}<p>${esc(e[2])}</p>`;UM3D.typo(p);
  /* Le numéro choisi ne reste ni sous le panneau, ni hors de l'écran */
  const b=h.querySelector('.cnb.on'),r=b.getBoundingClientRect();if(!b.closest('#dgdlg')&&(r.bottom>p.getBoundingClientRect().top-8||r.top<120))b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
 /* Combat précédent, suivant ou fermeture : le focus reste sur le même bouton, ou revient au numéro */

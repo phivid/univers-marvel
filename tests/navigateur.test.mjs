@@ -145,6 +145,37 @@ test('toutes les fiches s’ouvrent et aucun lien ne mène nulle part', {timeout
   await contexte.close();
 });
 
+test('aucun guillemet ni signe double ne peut rester seul en bout de ligne', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360});
+  /* Un signe précédé (ou, pour «, suivi) d'une espace ordinaire peut passer seul à la ligne */
+  const seuls = sel => page.evaluate(sel => { const w = document.createTreeWalker(document.querySelector(sel), 4), l = [];
+    while (w.nextNode()) { const m = w.currentNode.data.match(/.{0,20}(?:« | [»;:!?]).{0,20}/); if (m && !w.currentNode.parentNode.closest('script,style')) l.push(m[0]); } return l; }, sel);
+  for (const [h, sel] of [['f-cloak-dagger-saison-1', '#fdC'], ['f-les-agents-du-s-h-i-e-l-d-saison-2', '#fdC'], ['p-thor', '#dlgC'], ['x-conflit-civil-war', '#xdC'], ['x-franchise-lego', '#xdC']]) {
+    await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h);
+    await page.waitForFunction(sel => document.querySelector(sel)?.closest('dialog')?.open && document.querySelector(sel + ' h3'), sel);
+    await page.waitForTimeout(300);
+    assert.deepEqual(await seuls(sel), [], h);
+  }
+  /* Le combat affiché au toucher d'un numéro */
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = 'x-conflit-civil-war'; });
+  await page.waitForSelector('#xdC .cnb');
+  await page.evaluate(() => document.querySelector('#xdC .cnb').click());
+  await page.waitForSelector('#xdC .cfp p');
+  assert.deepEqual(await seuls('#xdC .cfp'), []);
+  /* Le texte d'une étape des frises de la page */
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  for (const z of ['#histList', '#sgList']) {
+    await page.locator(z + ' .dg').scrollIntoViewIfNeeded();
+    await page.locator(z + ' [data-m=avance]').click();
+    await page.waitForSelector(z + ' .dgi h3');
+    assert.deepEqual(await seuls(z), [], z);
+  }
+  /* Les textes fixes de la page */
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('p.lead,.bhleg')].map(e => e.textContent).filter(t => /« | [»;:!?]/.test(t))), []);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test('les portraits s’affichent, y compris dans le diagramme d’un film', async () => {
   const {contexte, page, erreurs} = await ouvrir();
   await page.locator('#cGrid .pc .pt-img').first().scrollIntoViewIfNeeded();
@@ -402,7 +433,7 @@ test('films hors MCU : section, fiches de personnage et liens', async () => {
   /* Une série Netflix ne doit pas renvoyer au film Fox du même titre */
   await fiche('p-elektra');
   const ecran = await page.locator('#dlgC h4:text-is("À l\'écran") + p').innerHTML();
-  assert.match(ecran, /<a href="#f-daredevil">Daredevil<\/a> \(Fox, 2003\) ; Daredevil \(Netflix/);
+  assert.match(ecran, /<a href="#f-daredevil">Daredevil<\/a> \(Fox, 2003\)&nbsp;; Daredevil \(Netflix/);
   await fiche('x-annee-2002');
   assert.ok(await page.locator('#xdlg a[href="#f-spider-man"]').count() > 0);
   assert.deepEqual(erreurs, []);
@@ -626,7 +657,7 @@ test('courts, spéciaux et webséries animés : fiches, filtres du parcours et S
   };
   const special = await fiche('lego-marvel-avengers-code-red');
   assert.match(await page.locator('#fdlg .mh span').innerText(), /^Épisode spécial/);
-  assert.match(special, /Œuvre n° \d+ sur 11 de « LEGO Marvel »/);
+  assert.match(special, /Œuvre n° \d+ sur 11 de «\u00a0LEGO Marvel\u00a0»/);
   assert.match(special, /Auteurs/i);
   assert.match(await fiche('spider-ham-caught-in-a-ham'), /Studio|Auteurs/i);
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
@@ -1864,7 +1895,7 @@ describe('Timeline', () => {
       await page.waitForFunction(() => !document.querySelector('#dlg[open]').textContent.includes('Chargement des détails…'));
       assert.equal(await page.evaluate(() => document.getElementById('dlg').textContent.includes('n\'ont pas pu être chargés')), echec);
       if (!echec) {
-        assert.ok((await page.locator('#dlg').textContent()).includes(surnom), 'la fiche s’est complétée');
+        assert.ok((await page.locator('#dlg').textContent()).replaceAll('\u00a0', ' ').includes(surnom), 'la fiche s’est complétée');
         assert.equal((await etatTl(page)).bios, 'oui');
         assert.ok((await cherche()).includes(adresse), `« ${surnom} » se trouve dans la Timeline`);
       }

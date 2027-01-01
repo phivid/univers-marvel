@@ -51,12 +51,18 @@ const bombe=(a,c,b)=>[a,a.map((v,i)=>v+(c[i]-v)*2/3),b.map((v,i)=>v+(c[i]-v)*2/3
 const plein=document.getElementById('dgdlg');let ouverte=null;
 plein.addEventListener('close',()=>{ouverte?.retour();ouverte=null});
 
+/* Espaces insécables dans les guillemets et avant » ; : ! ? : aucun signe ne reste seul en bout de ligne.
+   Fait sur le texte affiché, pas sur les données, dont les titres servent de clés */
+function typo(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){
+ const t=n.data.replace(/« /g,'«\u00a0').replace(/ (?=[»;:!?])/g,'\u00a0');if(t!==n.data)n.data=t}}
+
 function scene(h,s){
  const vues=s.vues||['3d','2d'],T=s.temps,N=s.noeuds;
  h.innerHTML=`<div class="dgh"><div class="tlv" role="group" aria-label="Vue">${vues.map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${NOMV[v]}</button>`).join('')}</div><button type="button" class="dge" aria-label="Plein écran" title="Plein écran">${ico(GRAND)}</button></div>
  ${s.feuille?`<div class="dgb">${s.feuille}</div>`:''}<div class="dgz"><canvas aria-hidden="true"></canvas><div class="dgl">${N.map(n=>n.html).join('')}</div>${T?.rails?T.rails.map(l=>`<span class="dgr">${esc(l.nom)}</span>`).join(''):''}${T?'<p class="dga" aria-hidden="true"></p>':''}</div>
  ${T?`<div class="dgt"><input type="range" min="0" max="${N.length-1}" step="1" value="0" aria-label="Avancer dans la chronologie"></div>`:''}
  <div class="dgp" role="group" aria-label="Déplacements">${T?`<button type="button" data-m="recule" aria-label="Étape précédente" title="Étape précédente">${ico('M19 12H5m6-6-6 6 6 6')}</button><button type="button" data-m="avance" aria-label="Étape suivante" title="Étape suivante">${ico('M5 12h14m-6-6 6 6-6 6')}</button>`:''}<button type="button" data-m="gauche" aria-label="Tourner vers la gauche" title="Tourner vers la gauche">${ico('M4 5v5h5M4.6 15a8 8 0 1 0 1.2-8.3L4 10')}</button><button type="button" data-m="droite" aria-label="Tourner vers la droite" title="Tourner vers la droite">${ico('M20 5v5h-5M19.4 15a8 8 0 1 1-1.2-8.3L20 10')}</button><button type="button" data-m="loin" aria-label="S’éloigner" title="S’éloigner">${ico('M5 12h14')}</button><button type="button" data-m="pres" aria-label="Se rapprocher" title="Se rapprocher">${ico('M5 12h14M12 5v14')}</button><button type="button" data-m="cadre" aria-label="Revenir à la vue de départ" title="Revenir à la vue de départ">${ico('M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v4M12 18v4M2 12h4M18 12h4')}</button></div>${s.panneau||''}`;
+ typo(h);
  const petit=s.taille||PETIT,zone=h.querySelector('.dgz'),cv=h.querySelector('canvas'),x=cv.getContext('2d'),els=[...h.querySelector('.dgl').children],noms=els.map(e=>e.querySelector('.nm')),reg=h.querySelector('input[type=range]'),an=h.querySelector('.dga'),rails=[...h.querySelectorAll('.dgr')];
  let vue=s.vue||vues[0],W=0,H=0,DPR=1,plat,vol,mes=[],groupe=null,vise=-1,raf=0,av=0,vue1=false,vif=6,rang=s.depart||0,cible=rang,dit=rang,agi=false,pret=false,jeu=!!s.tourne&&!RM,retenus=null,marque;const nuee=N.length>90,points=N.some(n=>n.pt);
  const cam={x:0,y:0,z:0,yaw:0,pitch:0,D:900,m:vue==='2d'?1:0},but={...cam};
@@ -281,5 +287,5 @@ function nappe(rayons,paires,etire=1){const n=rayons.length,p=rayons.map((r,i)=>
 /* Des points répartis sur une sphère, à égale distance les uns des autres */
 const sphere=(n,a,b=a)=>[...Array(n)].map((_,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.39996;return[Math.cos(t)*r*a,y*b,Math.sin(t)*r*a]});
 
-window.UM3D={poser,monter,fond,droit,bombe,autour,chronologie,frise,barres,nappe,sphere};
+window.UM3D={poser,monter,fond,droit,bombe,autour,chronologie,frise,barres,nappe,sphere,typo};
 }

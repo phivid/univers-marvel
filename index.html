@@ -153,7 +153,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <main id="contenu" tabindex="-1">
 
 <style>
-/* L'accueil n'est qu'un titre : la Timeline doit se voir dès l'ouverture */
+/* L'accueil n'est qu'un titre&nbsp;: la Timeline doit se voir dès l'ouverture */
 #accueil{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-block:clamp(16px,2.4vw,32px) 0}
 #accueil h1{font-size:clamp(38px,5vw,60px);color:#fff;margin:0}
 #accueil h1 span{display:block;font-size:.42em;color:#ff6166}
@@ -221,10 +221,10 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
     <button type="button" id="tlS" aria-expanded="false" aria-controls="tlPs" aria-label="Trouver dans la Timeline" title="Trouver dans la Timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 20-4.5-4.5"/><circle cx="10.5" cy="10.5" r="6.5"/></svg></button>
     <button type="button" id="tlE" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    <div class="tlz"><canvas id="tlCv" tabindex="0" role="application" aria-label="Timeline en trois dimensions" aria-describedby="tlAide"></canvas>
-    <p class="sr" id="tlAide">Flèches gauche et droite : reculer ou avancer dans le temps. Haut et bas : monter ou descendre. Plus et moins : plonger ou s’éloigner. Page précédente et Page suivante : élément précédent ou suivant de la branche. Entrée : ouvrir la fiche.</p>
+    <p class="sr" id="tlAide">Flèches gauche et droite&nbsp;: reculer ou avancer dans le temps. Haut et bas&nbsp;: monter ou descendre. Plus et moins&nbsp;: plonger ou s’éloigner. Page précédente et Page suivante&nbsp;: élément précédent ou suivant de la branche. Entrée&nbsp;: ouvrir la fiche.</p>
     <div class="tla"><a id="tlAn"></a><a id="tlEp"></a><p id="tlCap"></p></div>
     <p id="tlMsg">La Timeline se construit…</p>
-    <div class="tlpan" id="tlPf" role="group" aria-label="Calques et branches" hidden><h3>Aller à une branche</h3><label class="sr" for="tlBr">Branche</label><select id="tlBr"></select><h3 style="margin-top:14px">Calques</h3><div class="tlq" id="tlQ"></div><p class="small" style="margin:0">Dans la Timeline, la place d’un élément est sa date de publication ou de sortie : les univers n’ont pas de chronologie commune. Une branche part du tronc à sa première œuvre ; ce n’est pas une filiation dans l’histoire.</p></div>
+    <div class="tlpan" id="tlPf" role="group" aria-label="Calques et branches" hidden><h3>Aller à une branche</h3><label class="sr" for="tlBr">Branche</label><select id="tlBr"></select><h3 style="margin-top:14px">Calques</h3><div class="tlq" id="tlQ"></div><p class="small" style="margin:0">Dans la Timeline, la place d’un élément est sa date de publication ou de sortie&nbsp;: les univers n’ont pas de chronologie commune. Une branche part du tronc à sa première œuvre&nbsp;; ce n’est pas une filiation dans l’histoire.</p></div>
     <div class="tlpan" id="tlPs" role="group" aria-label="Trouver dans la Timeline" hidden><label for="tlI"><b>Trouver un personnage, une œuvre, un lieu…</b></label><input type="search" id="tlI" autocomplete="off" spellcheck="false"><div id="tlRes" aria-live="polite"></div></div>
     <div class="tlc" id="tlC" role="region" aria-label="Élément choisi" aria-live="polite" hidden></div></div>
    <div class="tlp" role="group" aria-label="Déplacements"><button type="button" data-m="recule" aria-label="Reculer dans le temps" title="Reculer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-m="avance" aria-label="Avancer dans le temps" title="Avancer dans le temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button type="button" data-m="monte" aria-label="Monter" title="Monter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-m="descend" aria-label="Descendre" title="Descendre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" data-m="plonge" aria-label="Plonger en profondeur" title="Plonger en profondeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-m="eloigne" aria-label="S’éloigner" title="S’éloigner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-m="gauche" aria-label="Tourner à gauche" title="Tourner à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.5 10a8 8 0 1 1-.4 4.5"/></svg></button><button type="button" data-m="droite" aria-label="Tourner à droite" title="Tourner à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M19.5 10a8 8 0 1 0 .4 4.5"/></svg></button></div>
@@ -257,13 +257,13 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
  <div class="wrap hero">
   <div>
    <h2>Le multivers en orbite</h2>
-   <p class="lead">Des comics de 1939 aux films de 2026 : les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
+   <p class="lead">Des comics de 1939 aux films de 2026&nbsp;: les réalités du multivers, les forces cosmiques, les mondes, les équipes et des centaines de personnages. Touchez une planète du multivers pour l'explorer.</p>
    <div class="kpis" id="kpis"><div><b>1939</b><span>premier comic</span></div><div><b>—</b><span>fiches</span></div><div><b>—</b><span>sagas</span></div><div><b>—</b><span>œuvres MCU</span></div></div>
    <div class="vinfo" id="vinfo" aria-live="polite"><h2>Terre-616</h2><p class="small">L'univers principal des comics Marvel. Choisissez une autre réalité sur la carte.</p></div>
    <div class="legend"><span><i style="background:#e62429"></i>Comics</span><span><i style="background:#4f86ff"></i>Films et séries</span><span><i style="background:#2fc4ae"></i>Animation</span><button class="chip" id="orbPause" aria-pressed="false" style="background:#1b1a21;border-color:#333;color:#fff">Pause</button></div>
   </div>
   <div id="orrery"></div>
-  <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo « trou noir » signale une explication indisponible : mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
+  <div class="bhleg"><svg aria-hidden="true"><use href="#bh"/></svg><span>Ce logo «&nbsp;trou noir&nbsp;» signale une explication indisponible&nbsp;: mystère jamais résolu, histoire réécrite (retcon), information non officielle ou œuvre pas encore sortie. Touchez-le pour lire la note.</span></div>
  </div>
 </section>
 
@@ -330,9 +330,9 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 </style>
 <section id="multivers" class="band">
  <div class="wrap">
-  <h2>Le multivers : une infinité de Terres</h2>
+  <h2>Le multivers&nbsp;: une infinité de Terres</h2>
   <p class="lead">Chaque réalité porte un numéro. La Terre-616 sert de référence aux comics, la Terre-199999 au MCU. Les variantes d'un même héros vivent dans des Terres différentes.</p>
-  <div class="vbar"><div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers : <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div><div class="vsearch"><div class="vsw"><input type="search" id="vSearch" placeholder="Rechercher un personnage ou un univers…" aria-label="Rechercher un personnage ou un univers" autocomplete="off" aria-controls="vRes"><div class="vlist vres" id="vRes" hidden></div></div><span class="small" id="vHits" role="status" aria-live="polite"></span></div></div>
+  <div class="vbar"><div class="vmenu"><button type="button" id="vBurger" aria-haspopup="true" aria-expanded="false" aria-controls="vList"><span class="bg" aria-hidden="true">☰</span><span>Univers&nbsp;: <b id="vCur">Univers principal</b></span></button><div class="vlist" id="vList" hidden></div></div><div class="vsearch"><div class="vsw"><input type="search" id="vSearch" placeholder="Rechercher un personnage ou un univers…" aria-label="Rechercher un personnage ou un univers" autocomplete="off" aria-controls="vRes"><div class="vlist vres" id="vRes" hidden></div></div><span class="small" id="vHits" role="status" aria-live="polite"></span></div></div>
   <div class="card vsel" id="vSel" aria-live="polite"></div>
   <div class="vleg" id="vLeg"></div>
   <div id="vDia"></div>
@@ -375,12 +375,12 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <div id="spBar"></div>
   <div id="spSvg"></div>
   <h3 class="subh">Lieux de la Terre</h3>
-  <p class="small">Faites glisser le globe pour le tourner dans tous les sens, ou passez en 2D pour voir toute la carte ; les boutons + et − règlent le zoom. Les lieux fictifs sont placés de façon approximative.</p>
+  <p class="small">Faites glisser le globe pour le tourner dans tous les sens, ou passez en 2D pour voir toute la carte&nbsp;; les boutons + et − règlent le zoom. Les lieux fictifs sont placés de façon approximative.</p>
   <div id="erBar"></div>
   <div class="tlv erv" id="erV" role="group" aria-label="Vue"><button type="button" data-v="3d" aria-pressed="true">3D</button><button type="button" data-v="2d" aria-pressed="false">2D</button></div>
   <div class="scn gl" id="erScn"><canvas id="erCv" tabindex="0" role="img" aria-label="Globe terrestre interactif : flèches pour tourner, + et − pour zoomer. La liste des lieux est dans le menu."></canvas><button type="button" class="arakko" id="erMars">♂ Arakko (Mars)</button><div class="gctl"><button type="button" id="erZi" aria-label="Zoomer">+</button><button type="button" id="erZo" aria-label="Dézoomer">−</button><button type="button" id="erZr" aria-label="Réinitialiser la vue">⟲</button></div><div class="ptile" id="erPop" hidden role="region" aria-label="Détail du lieu" aria-live="polite"></div></div>
   <h3 class="subh">Dimensions et plans d'existence</h3>
-  <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail : touchez-le pour lire le détail de la dimension.</p>
+  <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail&nbsp;: touchez-le pour lire le détail de la dimension.</p>
   <div id="dmBar"></div>
   <div id="dmSvg"></div>
   <dialog id="ddlg" aria-labelledby="ddT"><div id="ddC"></div></dialog>
@@ -431,7 +431,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <section id="especes" class="band" style="background:var(--card)">
  <div class="wrap">
   <h2>Espèces et peuples</h2>
-  <p class="lead">Mutants, Inhumains, Éternels, empires extraterrestres : qui est qui dans la grande famille Marvel.</p>
+  <p class="lead">Mutants, Inhumains, Éternels, empires extraterrestres&nbsp;: qui est qui dans la grande famille Marvel.</p>
   <p class="small" style="margin-top:-8px">Touchez une silhouette pour lire le détail de l'espèce ou du peuple.</p>
   <div class="spgrid" id="spGrid"></div>
   <dialog id="sdlg" aria-labelledby="sdT"><div id="sdC"></div></dialog>
@@ -510,7 +510,7 @@ a.era{text-decoration:underline;color:var(--mut)}
 <section id="personnages" class="band">
  <div class="wrap">
   <h2>Les personnages, fiche par fiche</h2>
-  <p class="lead">Origine, pouvoirs, première apparition, créateurs et adaptations à l'écran. Les fiches sont rédigées à partir des comics ; chaque fiche renvoie vers des bases de référence pour voir les visuels officiels.</p>
+  <p class="lead">Origine, pouvoirs, première apparition, créateurs et adaptations à l'écran. Les fiches sont rédigées à partir des comics&nbsp;; chaque fiche renvoie vers des bases de référence pour voir les visuels officiels.</p>
   <p class="small" id="loadMsg">Chargement des fiches…</p>
   <div class="ctl">
    <input id="q" type="search" placeholder="Rechercher un nom, un pouvoir…" aria-label="Rechercher">
@@ -518,7 +518,7 @@ a.era{text-decoration:underline;color:var(--mut)}
    <select id="fG" aria-label="Équipe"><option value="">Toutes les équipes</option></select>
    <select id="fU" aria-label="Univers"><option value="">Tous les univers</option></select>
    <select id="fD" aria-label="Décennie"><option value="">Toutes les décennies</option></select>
-   <select id="fS" aria-label="Tri"><option value="n">Tri : nom</option><option value="y">Tri : année</option></select>
+   <select id="fS" aria-label="Tri"><option value="n">Tri&nbsp;: nom</option><option value="y">Tri&nbsp;: année</option></select>
   </div>
   <p class="small" id="cCount"></p>
   <div class="cgrid" id="cGrid"></div>
@@ -566,7 +566,7 @@ table.xt a{color:inherit;font-weight:700}
 <section id="sagas" class="band">
  <div class="wrap">
   <h2>Les grandes sagas des comics</h2>
-  <p class="lead">Les « events » qui ont bouleversé l'univers Marvel, des années 1960 aux crossovers de 2026, avec leurs auteurs et leurs adaptations.</p>
+  <p class="lead">Les «&nbsp;events&nbsp;» qui ont bouleversé l'univers Marvel, des années 1960 aux crossovers de 2026, avec leurs auteurs et leurs adaptations.</p>
   <div class="row" id="sgDec"></div>
   <div class="row" style="margin-top:8px"><button class="chip" id="sgPlay">▶ Lecture animée</button></div>
   <div id="sgList"></div>
@@ -598,7 +598,7 @@ table.xt a{color:inherit;font-weight:700}
 <section id="ca-chauffe" class="band">
  <div class="wrap">
   <h2>Ça chauffe chez Marvel !</h2>
-  <p class="lead">Les grandes batailles, les duels et les rivalités qui ont marqué l’univers Marvel, dans les comics et à l’écran. Pour chacun : les camps face à face, ce qui a mis le feu aux poudres, chaque combat et ce qui a changé ensuite.</p>
+  <p class="lead">Les grandes batailles, les duels et les rivalités qui ont marqué l’univers Marvel, dans les comics et à l’écran. Pour chacun&nbsp;: les camps face à face, ce qui a mis le feu aux poudres, chaque combat et ce qui a changé ensuite.</p>
   <div class="row" id="cfF"></div>
   <div class="grid plie p6" id="cfGrid" style="margin-top:20px"></div>
   <button type="button" class="chip deplier" aria-controls="cfGrid" aria-expanded="false" data-quoi="affrontements"></button>
@@ -629,7 +629,7 @@ button.ml{width:100%;border:0;border-bottom:1px solid var(--line);background:non
 #fdlg a.chip.on{background:var(--red);border-color:var(--red);color:#fff}
 /* Un long titre passe à la ligne au lieu de faire déborder la fiche */
 #fdlg .row a.chip,#fdlg .xchips a.chip{white-space:normal;flex:0 1 auto;max-width:100%}
-/* Diagrammes en volume (diagrammes.js) : même habillage que la Timeline */
+/* Diagrammes en volume (diagrammes.js)&nbsp;: même habillage que la Timeline */
 .dg{color-scheme:dark;position:relative;display:flex;flex-direction:column;background:#07060b;color:#f4f1ec;border:1px solid #2c2a33;border-radius:16px;margin:8px 0;font-size:15px;line-height:1.35}
 .dgh button,.dgp button{color:#f4f1ec}.dg button svg{width:22px;height:22px}
 .dgh{display:flex;gap:6px;padding:6px;background:#121118;border-radius:15px 15px 0 0}.dgh .tlv button{flex:1}
@@ -669,7 +669,7 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 .dg .dgb a.br:hover,.dg .dgb a.br:focus-visible{background:#ffffff1f}.dg[data-vue="2d"]:has(.dgb) :is(.dgz,.dgp,.dgt),.dg:not([data-vue="2d"]) .dgb{display:none}#dgdlg .dgb{flex:1;min-height:0;padding:20px max(14px,8vw)}
 .dgn.gbn .nm{top:auto;bottom:calc(50% + 4px);left:50%;transform:none;text-align:left;max-width:210px;white-space:nowrap;display:block;text-overflow:ellipsis;font-size:14px}.dgn.gbn.rue .nm{transform:translateX(-50%);text-align:center;max-width:170px}.dgn.gbn .nm b{color:#ffcf6b;font:400 17px/1 Anton,sans-serif;margin-left:3px}
 .dgn.sorte .nm{color:var(--c);font-weight:700}
-/* À plat, les lieux forment une arborescence : le nom est à droite du point */
+/* À plat, les lieux forment une arborescence&nbsp;: le nom est à droite du point */
 .dg[data-vue="2d"] .aplat .nm{left:calc(50% + var(--r)*var(--s,1)*1px + 10px);top:50%;transform:translateY(-50%);text-align:left;max-width:min(230px,56vw);font-size:14px}
 .dg[data-vue="2d"] .fpl::before{content:"";position:absolute;left:0;top:0;width:min(250px,66vw);height:34px}
 .dgi{margin:0;padding:10px 12px;background:var(--card);color:var(--ink);color-scheme:light dark;border-top:1px solid #37343f;border-radius:0 0 15px 15px}.dgi[hidden]{display:none}
@@ -686,8 +686,8 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 </style>
 <section id="mcu" class="band">
  <div class="wrap">
-  <h2>Le MCU, de 2008 à Avengers : Doomsday</h2>
-  <p class="lead">L'univers cinématographique Marvel (Terre-199999) compte deux sagas : l'Infinity Saga (phases 1 à 3) et la Multiverse Saga (phases 4 à 6), qui doit s'achever avec Avengers : Secret Wars. Dates de sortie américaines.</p>
+  <h2>Le MCU, de 2008 à Avengers&nbsp;: Doomsday</h2>
+  <p class="lead">L'univers cinématographique Marvel (Terre-199999) compte deux sagas&nbsp;: l'Infinity Saga (phases 1 à 3) et la Multiverse Saga (phases 4 à 6), qui doit s'achever avec Avengers&nbsp;: Secret Wars. Dates de sortie américaines.</p>
   <div class="phases" id="phases"></div>
   <div class="row"><button class="chip" id="mOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="mOrdC" aria-pressed="false">Ordre chronologique (Infinity Saga)</button><button class="chip" id="mPlay">▶ Lecture animée</button></div>
   <div id="mcuTrack" data-nom="Frise des sorties du MCU" style="margin-top:12px"></div>
@@ -701,7 +701,7 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <section id="series" class="band">
  <div class="wrap">
   <h2>Autres séries, téléfilms et courts métrages</h2>
-  <p class="lead">Les séries, téléfilms et pilotes en prises de vues réelles diffusés de 1974 à 2026 hors Disney+, et les courts métrages : « One-Shots », « Team Thor » et bonus des films. marvel.com place les séries Netflix et les cinq premiers « One-Shots » dans la chronologie du MCU, mais pas le reste. Dates de première diffusion américaines, sauf pour les œuvres japonaises.</p>
+  <p class="lead">Les séries, téléfilms et pilotes en prises de vues réelles diffusés de 1974 à 2026 hors Disney+, et les courts métrages&nbsp;: «&nbsp;One-Shots&nbsp;», «&nbsp;Team Thor&nbsp;» et bonus des films. marvel.com place les séries Netflix et les cinq premiers «&nbsp;One-Shots&nbsp;» dans la chronologie du MCU, mais pas le reste. Dates de première diffusion américaines, sauf pour les œuvres japonaises.</p>
   <div class="phases plie p6" id="tvPhases"></div>
   <button type="button" class="chip deplier" aria-controls="tvPhases" aria-expanded="false" data-quoi="séries"></button>
   <div class="row"><button class="chip" id="nOrdR" aria-pressed="true">Ordre de sortie</button><button class="chip" id="nOrdC" aria-pressed="false">Ordre chronologique</button><button class="chip" id="nPlay">▶ Lecture animée</button></div>
@@ -715,7 +715,7 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <section id="series-animees" class="band">
  <div class="wrap">
   <h2>Séries et courts métrages animés, depuis 1966</h2>
-  <p class="lead">Les séries animées Marvel depuis 1966, des premiers feuilletons aux séries d’aujourd’hui, avec les animes japonais, le pilote « Pryde of the X-Men », les courts métrages, les épisodes spéciaux, les webséries, les productions LEGO et les « motion comics » (des comics mis en mouvement et doublés). Ces œuvres se passent dans leurs propres univers, et marvel.com ne les place pas dans sa chronologie. L’animation du MCU est dans la section MCU ; les montages parodiques d’anciens dessins animés et les films d’attraction n’y sont pas. Dates de première diffusion américaines, japonaises pour les animes.</p>
+  <p class="lead">Les séries animées Marvel depuis 1966, des premiers feuilletons aux séries d’aujourd’hui, avec les animes japonais, le pilote «&nbsp;Pryde of the X-Men&nbsp;», les courts métrages, les épisodes spéciaux, les webséries, les productions LEGO et les «&nbsp;motion comics&nbsp;» (des comics mis en mouvement et doublés). Ces œuvres se passent dans leurs propres univers, et marvel.com ne les place pas dans sa chronologie. L’animation du MCU est dans la section MCU&nbsp;; les montages parodiques d’anciens dessins animés et les films d’attraction n’y sont pas. Dates de première diffusion américaines, japonaises pour les animes.</p>
   <div class="phases plie p6" id="animPhases"></div>
   <button type="button" class="chip deplier" aria-controls="animPhases" aria-expanded="false" data-quoi="collections"></button>
   <div class="row"><button class="chip" id="aOrdR" aria-pressed="true">Ordre de diffusion</button><button class="chip" id="aOrdC" aria-pressed="false">Ordre chronologique (par univers)</button><button class="chip" id="aPlay">▶ Lecture animée</button></div>
@@ -743,11 +743,11 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <section id="parcours" class="band">
  <div class="wrap">
   <h2>Parcours de visionnage</h2>
-  <p class="lead">Films, séries et animation dans l'ordre de votre choix. Cochez ce que vous avez vu : la liste est gardée sur cet appareil. Pour la retrouver sur un autre, exportez-la dans un fichier, puis importez-le là-bas.</p>
+  <p class="lead">Films, séries et animation dans l'ordre de votre choix. Cochez ce que vous avez vu&nbsp;: la liste est gardée sur cet appareil. Pour la retrouver sur un autre, exportez-la dans un fichier, puis importez-le là-bas.</p>
   <div class="row"><button class="chip" id="pvS" aria-pressed="true">Par sortie</button><button class="chip" id="pvC" aria-pressed="false">Parcours conseillé</button><button class="chip" id="pvL" aria-pressed="false">Par ligne temporelle</button></div>
   <div class="row" id="pvFiltres" role="group" aria-labelledby="pvAff"><span class="small" id="pvAff">Afficher :</span><button class="chip" data-k="S" aria-pressed="true">Séries, spéciaux et courts</button><button class="chip" data-k="A" aria-pressed="true">Animation</button><button class="chip" data-k="O" aria-pressed="true">Facultatifs</button></div>
   <p class="small" id="pvCompte" role="status"></p>
-  <div class="row" role="group" aria-label="Sauvegarde des cases « vu »"><button type="button" class="chip" id="pvExporter">Exporter mes « vu »</button><button type="button" class="chip" id="pvImporter">Importer</button><input type="file" id="pvFichier" accept=".json,application/json" hidden></div>
+  <div class="row" role="group" aria-label="Sauvegarde des cases «&nbsp;vu&nbsp;»"><button type="button" class="chip" id="pvExporter">Exporter mes «&nbsp;vu&nbsp;»</button><button type="button" class="chip" id="pvImporter">Importer</button><input type="file" id="pvFichier" accept=".json,application/json" hidden></div>
   <p class="small" id="pvSauve" role="status"></p>
   <div class="plie p12" id="pvList"></div>
   <button type="button" class="chip deplier" aria-controls="pvList" aria-expanded="false" data-quoi="œuvres" data-un=".pv"></button>
@@ -770,8 +770,8 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <section id="trous-noirs" class="band">
  <div class="wrap">
   <svg class="bhbig" aria-hidden="true"><use href="#bh"/></svg>
-  <h2>Les trous noirs : ce qui reste inexpliqué</h2>
-  <p class="lead">Chaque logo trou noir de la page renvoie ici. Il couvre quatre cas : un mystère que Marvel n'a jamais expliqué, une histoire réécrite après coup (retcon), une information non confirmée officiellement, une œuvre annoncée mais pas encore sortie.</p>
+  <h2>Les trous noirs&nbsp;: ce qui reste inexpliqué</h2>
+  <p class="lead">Chaque logo trou noir de la page renvoie ici. Il couvre quatre cas&nbsp;: un mystère que Marvel n'a jamais expliqué, une histoire réécrite après coup (retcon), une information non confirmée officiellement, une œuvre annoncée mais pas encore sortie.</p>
   <ul class="bhlist plie p8" id="bhList"></ul>
   <button type="button" class="chip deplier" aria-controls="bhList" aria-expanded="false" data-quoi="trous noirs"></button>
  </div>
@@ -787,10 +787,10 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <section id="sources" class="band">
  <div class="wrap">
   <h2>Sources et références</h2>
-  <p>Les sources officielles sont marquées « officiel ». Les bases encyclopédiques collaboratives sont utiles mais non officielles. Les numéros de première apparition ont été recoupés en décembre 2026 avec Wikipédia et la Marvel Database ; l'année est celle de la date de couverture.</p>
+  <p>Les sources officielles sont marquées «&nbsp;officiel&nbsp;». Les bases encyclopédiques collaboratives sont utiles mais non officielles. Les numéros de première apparition ont été recoupés en décembre 2026 avec Wikipédia et la Marvel Database&nbsp;; l'année est celle de la date de couverture.</p>
   <ul id="srcList"></ul>
   <p><a href="plan/">Toutes les fiches, en pages simples</a></p>
-  <p class="small" style="color:#b9b5ae">Marvel, ses personnages et ses titres sont des marques de Marvel Characters, Inc. et de The Walt Disney Company. Cette page est une présentation documentaire non officielle. Les emblèmes et les illustrations sont originaux ; les portraits, © Marvel et les studios concernés, sont affichés depuis Marvel.com, Wikipédia ou la Marvel Database. Contenu adapté aux 12 ans et plus ; certaines œuvres citées sont classées pour un public plus âgé (indiqué « public averti »).</p>
+  <p class="small" style="color:#b9b5ae">Marvel, ses personnages et ses titres sont des marques de Marvel Characters, Inc. et de The Walt Disney Company. Cette page est une présentation documentaire non officielle. Les emblèmes et les illustrations sont originaux&nbsp;; les portraits, © Marvel et les studios concernés, sont affichés depuis Marvel.com, Wikipédia ou la Marvel Database. Contenu adapté aux 12 ans et plus&nbsp;; certaines œuvres citées sont classées pour un public plus âgé (indiqué «&nbsp;public averti&nbsp;»).</p>
  </div>
 </section>
 
