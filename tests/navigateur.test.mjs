@@ -846,6 +846,8 @@ test('une fiche se partage : feuille du téléphone, sinon lien copié', async (
   assert.equal(await bouton.locator('svg').count(), 1);
   const t = await bouton.boundingBox();
   assert.ok(t.width >= 44 && t.height >= 44);
+  // Les liens vers les sites de référence, en bas de fiche, font au moins 24 px de haut (WCAG 2.5.8)
+  assert.deepEqual(await page.locator('#dlg .links a').evaluateAll(l => l.filter(a => a.getBoundingClientRect().height < 24).map(a => a.textContent)), []);
   await page.evaluate(() => { navigator.share = undefined; });
   await bouton.click();
   await page.waitForFunction(() => document.querySelector('#dlg .partage span').textContent === 'Lien copié.');

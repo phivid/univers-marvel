@@ -213,7 +213,7 @@ const HIST=[
 [2023,"Nouvel univers Ultimate","Ultimate Invasion crée la Terre-6160."],
 [2024,"Deadpool & Wolverine","Les mutants de la Fox entrent officiellement dans le MCU ; fin de l'ère de Krakoa dans les comics."],
 [2025,"Imperial, Age of Revelation, First Steps","Jonathan Hickman redessine l'espace Marvel ; les X-Men sautent dix ans dans le futur ; les 4 Fantastiques arrivent au MCU."],
-[2026,"Brand New Day, Midnight et Doomsday","Spider-Man : Brand New Day signe en juillet un démarrage record en Amérique du Nord (360 M$), battu en décembre par Avengers : Doomsday (365 M$) ; l'univers Midnight démarre le 7 octobre ; Avengers : Doomsday sort le 18 décembre."],
+[2026,"Brand New Day, Midnight et Doomsday","Spider-Man : Brand New Day signe en juillet un démarrage record en Amérique du Nord (360 M$), battu en décembre par Avengers : Doomsday, sorti le 18 (365 M$) ; l'univers Midnight démarre le 7 octobre."],
 [2027,"Avengers : Secret Wars","Sortie prévue le 17 décembre 2027 pour clore la Multiverse Saga.","À venir : rien n'est encore connu de l'intrigue."]];
 
 /* ---------- COSMOLOGIE ---------- */
