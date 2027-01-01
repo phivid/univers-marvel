@@ -346,13 +346,19 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.ok(telefilms.length >= 12);
   assert.deepEqual(telefilms.filter(m => textes.serie[slug(m[0])].txt.join('').length < 700).map(m => m[0]), [], 'récits de téléfilms trop courts');
   assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
-  /* Les séries animées de 1989 à 1999, de « Pryde of the X-Men » à « United They Stand » */
-  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989' && m[1] < '2000');
-  assert.ok(anim.length >= 20);
+  /* Les séries animées de 1989 à 2012, de « Pryde of the X-Men » à la première saison d'« Ultimate Spider-Man » */
+  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989' && m[1] < '2013');
+  assert.ok(anim.length >= 40);
   assert.deepEqual(anim.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de séries animées trop courts');
   /* Un seul découpage en saisons pour X-Men (1992), celui de la production : 76 épisodes en tout */
   const episodes = [1, 2, 3, 4, 5].map(n => parseInt(textes.serie['x-men-1992-saison-' + n].inf.find(i => i[0] === 'Épisodes')[1], 10));
   assert.deepEqual(episodes, [13, 13, 19, 21, 10]);
+  /* X-Men : Evolution suit l'ordre de diffusion : X-23 n'arrive qu'en saison 4, dans le texte comme dans la distribution */
+  const evo = [1, 2, 3, 4].map(n => textes.serie['x-men-evolution-saison-' + n]);
+  assert.deepEqual(evo.map(s => parseInt(s.inf.find(i => i[0] === 'Épisodes')[1], 10)), [13, 17, 9, 13]);
+  const films = new Function('return ' + app.match(/\nconst FILMS=(\{[\s\S]*?\n\});\n/)[1])();
+  const x23 = n => JSON.stringify([evo[n - 1], films['X-Men : Evolution, saison ' + n]]).includes('X-23');
+  assert.deepEqual([x23(3), x23(4)], [false, true]);
   assert.doesNotMatch(app + lire('chars.json'), /détails volontairement limités/);
 });
 
