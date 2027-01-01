@@ -25,13 +25,23 @@ Une proposition encore ouverte n'est pas annoncée. Signale-la en une ligne à l
 
 ## 2. Dessiner le visuel
 
+Le visuel est une illustration originale, que tu dessines en SVG dans un style de comics récent : cadrage de couverture, encrage épais, ombres franches, deux lumières opposées (une chaude, une froide), trames, éclats, peu de couleurs mais vives. L'atelier (`tests/atelier.mjs`) fournit le style et les outils ; lis-le, ainsi que les deux modèles `tests/scenes/thor.mjs` (personnage) et `tests/scenes/bayville.mjs` (lieu).
+
 ```sh
 cd tests && npm ci --ignore-scripts && export CHROMIUM=/opt/pw-browsers/chromium
 node visuel.mjs --focus
-node visuel.mjs '#p-thor' <dossier temporaire>/instagram-AAAA-MM-JJ.jpg
+node visuel.mjs '#p-thor' <dossier temporaire>/instagram-AAAA-MM-JJ.jpg --scene <dossier temporaire>/scene.mjs --accroche "Une phrase courte."
 ```
 
-La seconde commande donne aussi le lien public de la fiche. Ouvre l'image et vérifie-la : titre entier, texte lisible, rien de coupé. Son texte vient de la fiche : s'il révèle la fin ou un retournement d'une œuvre (fréquent pour un lieu ou un affrontement), change de fiche. N'y ajoute aucune image de Marvel.
+La seconde commande donne aussi le lien public de la fiche.
+
+1. **Regarder des références.** La fiche dans `chars.json` donne les adresses de portraits (`i`, `v`). Télécharge-en deux ou trois sur `cdn.marvel.com`, espacées de 5 secondes, dans le dossier temporaire, et ouvre-les. Fandom refuse ces téléchargements : ne le lui demande pas. Sans image accessible, pars du texte de la fiche (pouvoirs, signes et objets, lieu). Note seulement les couleurs, le costume, les attributs et l'ambiance.
+2. **Composer une scène propre au sujet**, dans un fichier du dossier temporaire, sur le modèle de `scenes/`. Un moment fort, un seul foyer de lumière, un sujet grand et reconnaissable à ses couleurs et à ses attributs. Dessine toi-même ce que l'atelier n'a pas (arme, casque, monument…) avec `k.forme` et `k.trace`. Un lieu réel doit être reconnaissable. Le titre et l'accroche couvrent le bas à partir de 900 ; l'étiquette occupe le coin en haut à gauche.
+3. **Rester original.** Ne reproduis ni ne décalque une image existante, sa pose ou sa composition. Pas de logo, pas de visage d'acteur, aucune image collée (le script le refuse), aucun sang ni pose suggestive.
+4. **Regarder et corriger.** Ouvre le résultat en entier et améliore-le au moins une fois : sujet reconnu d'un coup d'œil, rien d'important coupé ou caché par le texte, corps crédible, contraste fort, titre et accroche lisibles. L'accroche fait une phrase, 90 caractères au plus, sans révélation.
+5. **Décor de secours.** Sans `--scene`, un décor sans personnage est dessiné. Ne t'en sers que si ta scène reste ratée après trois essais, et dis-le.
+
+Ne présente jamais le dessin comme une œuvre officielle de Marvel.
 
 ## 3. Écrire
 
@@ -39,7 +49,7 @@ La seconde commande donne aussi le lien public de la fiche. Ouvre l'image et vé
 - Aucune révélation sur une œuvre : reste au synopsis. Une date ou une information incertaine est dite comme telle.
 - Ne laisse jamais croire à un compte officiel.
 - **X** : 280 caractères au plus, le lien comptant pour 23 et un émoji pour 2. Vise 250. Une accroche, l'information, le lien, un ou deux mots-dièse.
-- **Instagram** : une première ligne qui se suffit, deux ou trois courts paragraphes, une question ou une invitation, « Lien en bio » (un lien n'est pas cliquable dans une légende), la mention « Encyclopédie non officielle, sans lien avec Marvel », puis cinq mots-dièse au plus. Donne aussi un texte alternatif pour l'image.
+- **Instagram** : une première ligne qui se suffit, deux ou trois courts paragraphes, une question ou une invitation, « Lien en bio » (un lien n'est pas cliquable dans une légende), la mention « Encyclopédie non officielle, sans lien avec Marvel », puis cinq mots-dièse au plus. Ajoute « Illustration originale, réalisée avec une IA ». Donne aussi un texte alternatif pour l'image.
 
 ## 4. Remettre
 

@@ -1,6 +1,12 @@
 /* Visuels et sujets du jour de l'agent des réseaux sociaux */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DECOR, DECORS, PALETTES, POSES, atelier} from './atelier.mjs';
+import thor from './scenes/thor.mjs';
+import bayville from './scenes/bayville.mjs';
 import {lire} from './outils.mjs';
 import {choisir, dessiner, sections} from './visuel.mjs';
 
@@ -13,6 +19,28 @@ test('le visuel d’une fiche est un JPEG de 1080 × 1350, avec le lien de sa pa
   while (![0xc0, 0xc2].includes(image[i + 1])) i += 2 + image.readUInt16BE(i + 2);
   assert.deepEqual([image.readUInt16BE(i + 7), image.readUInt16BE(i + 5)], [1080, 1350]);
   await assert.rejects(dessiner('#p-inconnu'), /aucune fiche publique/);
+});
+
+test('les scènes modèles et les décors de secours se dessinent sans image ni valeur indéfinie, toujours à l’identique', async () => {
+  for (const nom of Object.keys(PALETTES)) for (const f of [...Object.values(DECORS), thor, bayville]) {
+    const svg = f(atelier('essai', nom));
+    assert.ok(svg.length > 2000 && !/NaN|undefined|<image|href/.test(svg), nom);
+    assert.equal(f(atelier('essai', nom)), svg);
+  }
+  const k = atelier('essai');
+  for (const pose of Object.keys(POSES)) assert.doesNotMatch(k.heros(0, 0, 1, {pose, cape: '#f00', cheveux: '#000', miroir: true}), /NaN|undefined/, pose);
+  for (const t of Object.keys(DECOR)) assert.ok(DECORS[DECOR[t]], t);
+});
+
+test('une scène dessinée par l’agent est refusée si elle contient une image, et un long titre tient dans le visuel', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'um-scene-')), scene = join(d, 'scene.mjs');
+  try {
+    writeFileSync(scene, `export default () => '<image href="https://cdn.marvel.com/x.jpg"/>'`);
+    await assert.rejects(dessiner('#p-thor', {scene}), /ni image/);
+  } finally { rmSync(d, {recursive: true}); }
+  const {image} = await dessiner('#x-conflit-civil-war', {accroche: 'Deux amis, deux idées de la liberté : un seul camp peut avoir raison.'});
+  assert.ok(image.length > 50000);
+  await assert.rejects(dessiner('#p-thor', {accroche: 'trop long '.repeat(80)}), /trop long/);
 });
 
 test('le sujet du jour fait le tour des sections, sans reprendre une fiche avant la fin de la liste', async () => {

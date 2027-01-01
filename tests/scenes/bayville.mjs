@@ -1,0 +1,16 @@
+/* Modèle de scène, un lieu : un lycée au crépuscule et trois élèves à contre-jour, dont les dons s'éveillent */
+export const palette = 'crepuscule';
+export default k => {
+  const brique = '#7b2240', ombre = '#3c1038', fen = (x, y) => `<rect x="${x}" y="${y}" width="44" height="74" fill="${k.chaud}" stroke="${k.encre}" stroke-width="6"/><path d="M${x + 22} ${y}v74M${x} ${y + 34}h44" stroke="${k.encre}" stroke-width="5"/>`;
+  const aile = (x, n) => k.forme([[x, 430], [x + n * 74 + 30, 430], [x + n * 74 + 30, 960], [x, 960]], brique, 9) + k.forme([[x - 12, 404], [x + n * 74 + 42, 404], [x + n * 74 + 42, 436], [x - 12, 436]], k.chaud, 8) + k.trame(x, 440, n * 74 + 30, 520, {pas: 14}) + [480, 600, 720].map(y => [...Array(n)].map((_, i) => fen(x + 30 + i * 74, y)).join('')).join('');
+  const entree = k.forme([[420, 300], [660, 300], [660, 960], [420, 960]], ombre, 10) + k.forme([[396, 306], [540, 168], [684, 306]], brique, 10) + k.forme([[396, 306], [540, 168], [550, 178], [424, 300]], k.chaud) + `<circle cx="540" cy="376" r="52" fill="#fff6dc" stroke="${k.encre}" stroke-width="10"/><path d="M540 376V340M540 376l25 15" stroke="${k.encre}" stroke-width="9" stroke-linecap="round"/>` + [452, 518, 584].map(x => fen(x, 470)).join('') + `<path d="M470 960V690a70 70 0 0 1 140 0V960Z" fill="${k.chaud}" stroke="${k.encre}" stroke-width="10"/><path d="M540 625V960" stroke="${k.encre}" stroke-width="8"/>`;
+  const arbre = (x, y, t) => `<path d="M${x - 14} 980L${x - 8} ${y}h16L${x + 14} 980Z" fill="${k.encre}"/>` + [...Array(26)].map(() => `<circle cx="${(x + k.r(-t, t)).toFixed(0)}" cy="${(y + k.r(-t, t * .5)).toFixed(0)}" r="${k.r(t * .2, t * .5).toFixed(0)}" fill="${k.encre}"/>`).join('');
+  const sac = k.forme([[-92, -208], [-40, -214], [-34, -70], [-96, -66]], k.accent, 8), regard = `<path d="M-32 -310L900 -470L900 -380L-26 -291Z" fill="#ff2b3d" opacity=".55" filter="url(#lueur)"/><path d="M-10 -310L900 -438L900 -412L-10 -296Z" fill="#ff2b3d"/><path d="M0 -306L900 -430L900 -420L0 -300Z" fill="#fff"/>` + k.forme([[-30, -318], [34, -322], [33, -294], [-28, -290]], '#ff2b3d', 7) + k.forme([[-18, -314], [6, -316], [2, -306], [-18, -304]], '#fff');
+  return k.ciel(540, 330, {rayon: 760}) + k.rayons(540, 330, {couleur: k.sombre, opacite: .35, vide: 380}) + k.trame(0, 0, k.W, 420, {sens: 'haut'}) + aile(40, 5) + aile(646, 5) + entree + arbre(44, 560, 130) + arbre(1050, 590, 120)
+    + k.forme([[0, 950], [k.W, 950], [k.W, k.H], [0, k.H]], k.sombre, 8)
+    + k.energie(825, 540, 170, {nombre: 120, couleur: k.froid})
+    + k.heros(825, 850, 1.06, {pose: 'pouvoir', corps: .76, haut: '#1f7a6d', bas: '#26305e', gants: '#e8a87c', bottes: '#26305e', masque: '#e8a87c', cheveux: '#d9431e', yeux: k.froid, ceinture: k.encre})
+    + k.heros(530, 850, 1.14, {pose: 'debout', corps: .84, haut: '#4b3aa8', bas: '#232850', gants: '#4b3aa8', bottes: '#232850', masque: '#5a7bd8', cheveux: '#1a1f4a', yeux: '#ffe14d', ceinture: k.encre})
+    + k.heros(235, 830, 1.28, {pose: 'debout', corps: .88, haut: '#c9302c', bas: '#26305e', gants: '#d99a6c', bottes: '#26305e', masque: '#d99a6c', cheveux: '#5b3320', court: true, yeux: '', ceinture: k.encre, derriere: sac, devant: regard})
+    + k.eclats(540, 620, 520, {couleur: k.chaud, taille: 14});
+};
