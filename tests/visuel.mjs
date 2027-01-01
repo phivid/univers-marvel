@@ -1,13 +1,13 @@
-/* Visuel Instagram d'une fiche (JPEG de 1080 × 1350) : une illustration originale façon comics, dessinée par « atelier.mjs ».
-   Aucune demande ne sort de la machine, et aucune image de Marvel n'entre dans le dessin.
-   Usage : node visuel.mjs <adresse de la fiche, comme « #p-thor »> <fichier.jpg> [--accroche texte] [--scene scene.mjs] [--palette nom]
+/* Visuel Instagram d'une fiche (JPEG de 1080 × 1350) : son titre en lettrage d'onomatopée sur un fond de comics, dessinés par « atelier.mjs ».
+   Aucune demande ne sort de la machine, et ni personnage ni image de Marvel n'entre dans le dessin.
+   Usage : node visuel.mjs <adresse de la fiche, comme « #p-thor »> <fichier.jpg> [--accroche texte] [--fond nom] [--palette nom]
            node visuel.mjs --focus [AAAA-MM-JJ]   section du jour et fiches proposées, sans rien dessiner */
 import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
-import {DECOR, DECORS, H, PALETTES, W, affiche, alea, atelier} from './atelier.mjs';
+import {FOND, FONDS, H, PALETTES, W, affiche, alea, atelier, lettrer} from './atelier.mjs';
 import {json, servir, slug} from './outils.mjs';
 import {ADRESSE} from './pages.mjs';
 
@@ -52,45 +52,29 @@ export const sections = () => avecApplication(async p => {
   return Object.fromEntries(Object.entries(S).sort((a, b) => a[0] < b[0] ? -1 : 1));
 });
 
-const PAR_TYPE = {affrontements: 'braise', sagas: 'braise', gemmes: 'cosmique', espace: 'cosmique', univers: 'cosmique', dimensions: 'cosmique', cosmologie: 'cosmique', royaumes: 'crepuscule'};
-
-/* scene : module dont l'export par défaut est (k) => SVG, et qui peut exporter aussi « palette » */
-export const dessiner = (fiche, {accroche = '', scene, palette} = {}) => avecApplication(async (p, base) => {
+/* fond et palette : noms de FONDS et de PALETTES ; sans eux, le fond suit la sorte de fiche et les couleurs varient d'une fiche à l'autre */
+export const dessiner = (fiche, {accroche = '', fond, palette} = {}) => avecApplication(async (p, base) => {
   const r = await p.evaluate(h => {
     if (!window.__index.some(e => e.href === h) || !self.umPage(h)) return null;
     history.replaceState(null, '', h);
     dispatchEvent(new HashChangeEvent('hashchange'));
-    return {titre: document.querySelector('dialog[open] h3').textContent.trim(), chemin: self.umPage(h), fond: getComputedStyle(document.querySelector('dialog[open] .mh')).backgroundColor};
+    return {titre: document.querySelector('dialog[open] h3').textContent.trim(), chemin: self.umPage(h)};
   }, fiche);
   if (!r) throw new Error(`${fiche} : aucune fiche publique à cette adresse`);
-  const type = r.chemin.split('/')[0], noms = Object.keys(PALETTES), propre = scene && await import(pathToFileURL(resolve(scene)).href);
-  palette ||= propre?.palette || PAR_TYPE[type] || noms[Math.floor(alea(r.chemin)() * noms.length)];
-  if (!PALETTES[palette]) throw new Error(`palette inconnue : ${palette} (${noms.join(', ')})`);
-  const svg = (propre?.default || DECORS[DECOR[type] || 'eclat'])(atelier(r.chemin, palette, r.fond));
-  /* Une illustration est dessinée, jamais collée : aucune image, aucun fichier extérieur */
-  if (/<(image|script|foreignObject|iframe|use)\b|(?:href|src)\s*=|url\((?!#)/i.test(svg)) throw new Error('la scène ne doit contenir ni image, ni script, ni adresse');
-  if (/NaN|undefined/.test(svg)) throw new Error('la scène contient une valeur indéfinie');
+  const hasard = alea(r.chemin), tirer = o => Object.keys(o)[Math.floor(hasard() * Object.keys(o).length)], couleurs = tirer(PALETTES);
+  palette ||= couleurs; fond ||= FOND[r.chemin.split('/')[0]] || tirer({explosion: 1, foudre: 1, choc: 1});
+  for (const [nom, L] of [[palette, PALETTES], [fond, FONDS]]) if (!Object.hasOwn(L, nom)) throw new Error(`${nom} : choix possibles, ${Object.keys(L).join(', ')}`);
   await p.setViewportSize({width: W, height: H});
-  await p.setContent(affiche({titre: r.titre, accroche, scene: svg, palette, base}));
-  const place = await p.evaluate(async () => {
-    await Promise.all(['190px Anton', '700 37px "Source Sans 3"'].map(f => document.fonts.load(f, 'Aé’…')));
-    /* Le titre prend toute la largeur, sur deux lignes au plus tant qu'il reste lisible */
-    const t = document.querySelector('h1'), bas = document.querySelector('.bas');
-    let c = 190;
-    const lignes = () => Math.round(t.offsetHeight / (c * 1.12)), deborde = () => t.scrollWidth > t.clientWidth + 1 || t.clientWidth > 951 || lignes() > (c > 84 ? 2 : 3) || bas.offsetHeight > 430;
-    while (deborde() && c > 50) t.style.fontSize = (c -= 4) + 'px';
-    /* Le cartouche se resserre sur ses lignes équilibrées */
-    const a = document.querySelector('p');
-    if (a) { const s = document.createRange(); s.selectNodeContents(a); a.style.width = Math.ceil(s.getBoundingClientRect().width) + 62 + 'px'; }
-    return !deborde();
-  });
-  if (!place) throw new Error('le titre ou l’accroche est trop long pour le visuel');
-  return {titre: r.titre, lien: ADRESSE + r.chemin, image: await p.screenshot({type: 'jpeg', quality: 92})};
+  await p.setContent(affiche({accroche, fond: FONDS[fond](atelier(r.chemin, palette)), palette, base}));
+  const place = await p.evaluate(lettrer, r.titre);
+  if (place.accroche > 170) throw new Error('l’accroche est trop longue pour le visuel');
+  if (place.taille < 60 || place.gauche < 50 || place.droite > W - 60) throw new Error('le titre ne tient pas dans le visuel');
+  return {titre: r.titre, place, lien: ADRESSE + r.chemin, image: await p.screenshot({type: 'jpeg', quality: 92})};
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const {values: o, positionals: [a, b]} = parseArgs({allowPositionals: true, options: {focus: {type: 'boolean'}, accroche: {type: 'string'}, scene: {type: 'string'}, palette: {type: 'string'}}});
+  const {values: o, positionals: [a, b]} = parseArgs({allowPositionals: true, options: {focus: {type: 'boolean'}, accroche: {type: 'string'}, fond: {type: 'string'}, palette: {type: 'string'}}});
   if (o.focus) console.log(JSON.stringify(choisir(await sections(), a || new Date().toISOString().slice(0, 10)), null, 1));
   else if (a && b) { const {titre, lien, image} = await dessiner(a, o); await writeFile(resolve(b), image); console.log(`${titre}\n${lien}\n${resolve(b)}`); }
-  else throw new Error('Usage : node visuel.mjs <#fiche> <fichier.jpg> [--accroche texte] [--scene scene.mjs] [--palette nom] | --focus [AAAA-MM-JJ]');
+  else throw new Error('Usage : node visuel.mjs <#fiche> <fichier.jpg> [--accroche texte] [--fond nom] [--palette nom] | --focus [AAAA-MM-JJ]');
 }

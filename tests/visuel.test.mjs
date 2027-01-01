@@ -1,12 +1,7 @@
 /* Visuels et sujets du jour de l'agent des réseaux sociaux */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {DECOR, DECORS, PALETTES, POSES, atelier} from './atelier.mjs';
-import thor from './scenes/thor.mjs';
-import bayville from './scenes/bayville.mjs';
+import {FOND, FONDS, PALETTES, atelier} from './atelier.mjs';
 import {lire} from './outils.mjs';
 import {choisir, dessiner, sections} from './visuel.mjs';
 
@@ -21,26 +16,23 @@ test('le visuel d’une fiche est un JPEG de 1080 × 1350, avec le lien de sa pa
   await assert.rejects(dessiner('#p-inconnu'), /aucune fiche publique/);
 });
 
-test('les scènes modèles et les décors de secours se dessinent sans image ni valeur indéfinie, toujours à l’identique', async () => {
-  for (const nom of Object.keys(PALETTES)) for (const f of [...Object.values(DECORS), thor, bayville]) {
-    const svg = f(atelier('essai', nom));
+test('les fonds se dessinent dans toutes les couleurs, sans image ni valeur indéfinie, toujours à l’identique', () => {
+  for (const nom of Object.keys(PALETTES)) for (const fond of Object.values(FONDS)) {
+    const svg = fond(atelier('essai', nom));
     assert.ok(svg.length > 2000 && !/NaN|undefined|<image|href/.test(svg), nom);
-    assert.equal(f(atelier('essai', nom)), svg);
+    assert.equal(fond(atelier('essai', nom)), svg);
   }
-  const k = atelier('essai');
-  for (const pose of Object.keys(POSES)) assert.doesNotMatch(k.heros(0, 0, 1, {pose, cape: '#f00', cheveux: '#000', miroir: true}), /NaN|undefined/, pose);
-  for (const t of Object.keys(DECOR)) assert.ok(DECORS[DECOR[t]], t);
+  for (const t of Object.keys(FOND)) assert.ok(FONDS[FOND[t]], t);
 });
 
-test('une scène dessinée par l’agent est refusée si elle contient une image, et un long titre tient dans le visuel', async () => {
-  const d = mkdtempSync(join(tmpdir(), 'um-scene-')), scene = join(d, 'scene.mjs');
-  try {
-    writeFileSync(scene, `export default () => '<image href="https://cdn.marvel.com/x.jpg"/>'`);
-    await assert.rejects(dessiner('#p-thor', {scene}), /ni image/);
-  } finally { rmSync(d, {recursive: true}); }
-  const {image} = await dessiner('#x-conflit-civil-war', {accroche: 'Deux amis, deux idées de la liberté : un seul camp peut avoir raison.'});
-  assert.ok(image.length > 50000);
-  await assert.rejects(dessiner('#p-thor', {accroche: 'trop long '.repeat(80)}), /trop long/);
+test('le titre est écrit en entier : coupé en lignes, précision et long sous-titre dans le bandeau', async () => {
+  const veuve = await dessiner('#p-black-widow');
+  assert.equal(veuve.titre, 'La Veuve noire (Black Widow)');
+  assert.deepEqual([veuve.place.lignes.join(' '), veuve.place.bandeau], ['LA VEUVE NOIRE', 'Black Widow']);
+  const guerre = await dessiner('#x-conflit-civil-war', {accroche: 'Deux amis, deux idées de la liberté.'});
+  assert.deepEqual([guerre.place.lignes.join(' '), guerre.place.bandeau], ['CIVIL WAR', 'Captain America contre Iron Man']);
+  await assert.rejects(dessiner('#p-thor', {accroche: 'trop long '.repeat(80)}), /trop longue/);
+  await assert.rejects(dessiner('#p-thor', {fond: 'inconnu'}), /choix possibles/);
 });
 
 test('le sujet du jour fait le tour des sections, sans reprendre une fiche avant la fin de la liste', async () => {
