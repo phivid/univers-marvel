@@ -68,7 +68,7 @@ export const dessiner = (fiche, {accroche = '', fond, palette} = {}) => avecAppl
   await p.setContent(affiche({accroche, fond: FONDS[fond](atelier(r.chemin, palette)), palette, base}));
   const place = await p.evaluate(lettrer, r.titre);
   if (place.accroche > 170) throw new Error('l’accroche est trop longue pour le visuel');
-  if (place.taille < 60 || place.gauche < 50 || place.droite > W - 60) throw new Error('le titre ne tient pas dans le visuel');
+  if (place.taille < 60 || place.gauche < 75 || place.droite > W - 150) throw new Error('le titre ne tient pas dans le visuel');
   return {titre: r.titre, place, lien: ADRESSE + r.chemin, image: await p.screenshot({type: 'jpeg', quality: 92})};
 });
 

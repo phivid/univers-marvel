@@ -87,7 +87,7 @@ export async function lettrer(titre) {
   const coupe = grand.indexOf('\u00a0: ');
   if (coupe > 0 && grand.length > 24) { petit = [grand.slice(coupe + 3), petit].filter(Boolean).join(' · '); grand = grand.slice(0, coupe); }
   const c = document.createElement('canvas').getContext('2d'); c.font = '100px Bangers';
-  const mots = grand.toLocaleUpperCase('fr').split(/ |(?<=-)/), larg = s => [...s].reduce((a, q) => a + c.measureText(q).width + 4, 0), LARGE = 930, HAUT = petit ? 590 : 670, ECART = .86;
+  const mots = grand.toLocaleUpperCase('fr').split(/ |(?<=-)/), larg = s => [...s].reduce((a, q) => a + c.measureText(q).width + 4, 0), LARGE = 835, HAUT = petit ? 590 : 670, ECART = .86;
   /* Après un trait d'union, pas d'espace */
   const lier = L => L.reduce((s, m) => s + (s && !s.endsWith('-') ? ' ' : '') + m, '');
   const coupes = (L, n) => n === 1 ? [[lier(L)]] : L.slice(0, L.length - n + 1).flatMap((_, i) => coupes(L.slice(i + 1), n - 1).map(q => [lier(L.slice(0, i + 1)), ...q]));
@@ -108,7 +108,7 @@ export async function lettrer(titre) {
     const t = T[j], L = [...l], taille = i => { const u = L.length > 1 ? i / (L.length - 1) * 2 - 1 : 0; return [u, t * (j % 2 ? 1 + .1 * u * u : 1.1 - .1 * u * u)]; };
     const W = L.map((q, i) => larg(q) * taille(i)[1] / 100), somme = W.reduce((a, b) => a + b, 0);
     y += t * ECART * etire;
-    let x = 532 - somme / 2;
+    let x = 508 - somme / 2;
     gauche = Math.min(gauche, x); droite = Math.max(droite, x + somme);
     L.forEach((q, i) => {
       const [u, s] = taille(i), e = document.createElementNS(ns, 'text'), pente = lignes.length > 2 ? .5 : 1;

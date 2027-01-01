@@ -31,6 +31,11 @@ test('le titre est écrit en entier : coupé en lignes, précision et long sous-
   assert.deepEqual([veuve.place.lignes.join(' '), veuve.place.bandeau], ['LA VEUVE NOIRE', 'Black Widow']);
   const guerre = await dessiner('#x-conflit-civil-war', {accroche: 'Deux amis, deux idées de la liberté.'});
   assert.deepEqual([guerre.place.lignes.join(' '), guerre.place.bandeau], ['CIVIL WAR', 'Captain America contre Iron Man']);
+  /* Le contour et le relief débordent des lettres : avec une marge plus étroite, ces titres touchaient le cadre */
+  for (const h of ['#p-frank-dean', '#p-hulk']) {
+    const {place} = await dessiner(h);
+    assert.ok(place.gauche >= 75 && place.droite <= 930, `${h} ${place.gauche} ${place.droite}`);
+  }
   await assert.rejects(dessiner('#p-thor', {accroche: 'trop long '.repeat(80)}), /trop longue/);
   await assert.rejects(dessiner('#p-thor', {fond: 'inconnu'}), /choix possibles/);
 });
