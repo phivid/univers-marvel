@@ -354,6 +354,12 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\n?\]);\n/)[1])().filter(m => m[1] < '2027');
   assert.equal(hors.length, 62);
   assert.deepEqual(hors.filter(m => textes.film[slug(m[0])].txt.join('').length < 1500).map(m => m[0]), [], 'récits de films trop courts');
+  /* Toutes les sagas des comics, fin comprise */
+  const sagas = Object.entries(textes.saga);
+  assert.equal(sagas.length, 39);
+  assert.deepEqual(sagas.filter(([, s]) => s.txt.join('').length < 1000).map(([k]) => k), [], 'récits de sagas trop courts');
+  const connus = new Set(persos.map(c => c.n));
+  assert.deepEqual(sagas.flatMap(([k, s]) => (s.pers || []).filter(n => !connus.has(n)).map(n => `${k} : ${n}`)), [], 'personnages de sagas sans fiche');
   /* Œuvres courtes : celles dont les sources racontent toute l'histoire ; les deux vidéos restantes n'ont pas d'intrigue */
   const courtes = [...new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])().filter(m => 'CW'.includes(m[2])), ...new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => ['mka', 'bp10', 'phineas'].includes(m[3]))]
     .filter(m => !["Teachers' Travel Tips", 'Deadpool and Korg React'].includes(m[0]));

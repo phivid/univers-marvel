@@ -466,7 +466,7 @@ const SAGAS=[
 [2016,"Civil War II","Civil War II #0–8","Brian Michael Bendis, David Marquez","Un Inhumain voit l'avenir ; faut-il punir des crimes pas encore commis ?",""],
 [2017,"Secret Empire","Secret Empire #0–10","Nick Spencer, Steve McNiven","Un Captain America réécrit par le Cube cosmique dirige Hydra.","","Ce Captain America « Hydra » a été annulé à la fin de la saga."],
 [2019,"House of X / Powers of X","HoX #1–6, PoX #1–6","Jonathan Hickman, Pepe Larraz, R. B. Silva","Les mutants fondent une nation sur l'île vivante de Krakoa.",""],
-[2019,"La Guerre des royaumes","War of the Realms #1–6","Jason Aaron, Russell Dauterman","Malekith envahit Midgard avec les armées des Dix Royaumes.",""],
+[2019,"La Guerre des royaumes","War of the Realms #1–6","Jason Aaron, Russell Dauterman","Malekith, roi des elfes noirs, envahit la Terre avec ses alliés des autres royaumes.",""],
 [2020,"King in Black","King in Black #1–5","Donny Cates, Ryan Stegman","Knull, dieu des symbiotes, plonge la Terre dans les ténèbres.",""],
 [2022,"Judgment Day","A.X.E. : Judgment Day #1–6","Kieron Gillen, Valerio Schiti","Un Céleste juge l'humanité, les Éternels et les mutants.",""],
 [2023,"Ultimate Invasion","Ultimate Invasion #1–4","Jonathan Hickman, Bryan Hitch","Le Créateur bâtit un nouveau monde sans héros : la Terre-6160.",""],
@@ -475,9 +475,9 @@ const SAGAS=[
 [2025,"Imperial","Imperial #1–4","Jonathan Hickman, Federico Vicentini, Iban Coello","Les dirigeants des empires galactiques sont assassinés : la guerre redessine l'espace.",""],
 [2025,"Age of Revelation","Overture #1 et 16 mini-séries","Jed MacKay, Ryan Stegman et autres","Dix ans dans le futur, Doug Ramsey, héritier d'Apocalypse, règne sur l'Amérique.",""],
 [2026,"Death Spiral","Amazing Spider-Man / Venom","Joe Kelly, Al Ewing, Charles Soule","Spider-Man, Venom et Carnage face à Torment, un tueur en série qui vise leurs proches.",""],
-[2026,"Avengers : Armageddon","Avengers: Armageddon #1–5","Chip Zdarsky, Frank Alpizar, Delio Diaz","Événement qui change l'équipe et mène à un nouvel Avengers #1 (novembre 2026).",""],
-[2026,"Queen in Black","Queen in Black","Al Ewing, Iban Coello","Hela, déesse de la mort, s'empare du règne des symbiotes.",""],
-[2026,"DNX","X-Men et 4 Fantastiques","Jed MacKay, Federico Vicentini","X-Men et 4 Fantastiques face au groupe mutant 3K et à son virus X.",""],
+[2026,"Avengers : Armageddon","Avengers: Armageddon #1–5","Chip Zdarsky, Frank Alpizar, Delio Diaz","Red Hulk prend la Latvérie ; un soldat aux pouvoirs immenses, David Colton, échappe aux Avengers.",""],
+[2026,"Queen in Black","Queen in Black #1–5","Al Ewing, Iban Coello","Hela, déesse de la mort, s'empare du règne des symbiotes.",""],
+[2026,"DNX","DNX #1–5","Jed MacKay, Federico Vicentini","X-Men et 4 Fantastiques face au groupe mutant 3K et à son virus X.",""],
 [2026,"Midnight Universe","Midnight X-Men, Fantastic Four, Spider-Man #1","Jonathan Hickman, Phillip Kennedy Johnson, Benjamin Percy","Nouvelle ligne d'horreur lancée le 7 octobre 2026.",""]];
 
 /* ---------- ÇA CHAUFFE ! ----------
