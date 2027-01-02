@@ -2903,7 +2903,7 @@ for(const t in PLACES)XF[t]=k=>{const [list,kind,bg,di,mi]=PLACES[t],i=list.find
 XF.lieu=k=>{const p=LIEUX.find(x=>slug(x.n)===k);if(!p)return;const same=LIEUX.filter(x=>x.k===p.k),f=placeFilms(p.n),seen=new Map();
  f.forEach(i=>new Set(pList(OE[i][0]).flatMap(([,G])=>G.flatMap(([,l])=>l))).forEach(n=>n!==p.n&&seen.set(n,(seen.get(n)||0)+1)));
  const near=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n])=>[placeHref(n),lieuL(n)]),us=[...p.u].filter(Boolean).map(u=>{const v=VERSES.find(x=>x.id===u);return uHTML(u,v?v.n:u)});
- return{title:lieuL(p.n),sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k])+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>lieuL(x.n))}};
+ return{title:lieuL(p.n),sub:`${LK[p.k][0]} · vu à l’écran`,bg:PK[p.k][1],html:`<p>${esc(pDesc(p.n))}</p><dl><dt>Univers</dt><dd>${us.length?us.join(', '):'En dehors des univers'}</dd></dl>`+rich(XD.lieu?.[k],'Son histoire (avec révélations)')+sec(`Films et séries où ce lieu apparaît (${f.length})`,filmLinks(f))+sec('Lieux vus dans les mêmes œuvres',links(near))+around(same,same.indexOf(p),x=>placeHref(x.n),x=>lieuL(x.n))}};
 
 /* ----- Ça chauffe ! : une bataille face à face, puis « Qui a affronté qui ? » ----- */
 /* Couleur de chaque camp : étiquette, puis cercle sur le ciel sombre */
