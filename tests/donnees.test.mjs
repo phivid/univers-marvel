@@ -347,9 +347,9 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   assert.ok(telefilms.length >= 12);
   assert.deepEqual(telefilms.filter(m => textes.serie[slug(m[0])].txt.join('').length < 700).map(m => m[0]), [], 'récits de téléfilms trop courts');
   assert.deepEqual(saisons.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de saisons trop courts');
-  /* Toutes les séries animées depuis 1989, sans exception */
-  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A' && m[1] >= '1989');
-  assert.ok(anim.length >= 74);
+  /* Toutes les séries animées, sans exception */
+  const anim = new Function('return ' + app.match(/\nconst ANIM=(\[[\s\S]*?\]);\n/)[1])().filter(m => m[2] === 'A');
+  assert.ok(anim.length >= 87);
   assert.deepEqual(anim.filter(m => textes.serie[slug(m[0])].txt.join('').length < 1000).map(m => m[0]), [], 'récits de séries animées trop courts');
   /* Tous les films hors MCU sortis, animation comprise, sans exception */
   const hors = new Function('return ' + app.match(/\nconst HORS=(\[[\s\S]*?\n?\]);\n/)[1])().filter(m => m[1] < '2027');
