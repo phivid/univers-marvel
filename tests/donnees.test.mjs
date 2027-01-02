@@ -424,6 +424,17 @@ test('noms : français en principal, original entre parenthèses quand il diffè
   for (const n of lieux) assert.ok(reste.includes(n) || reste.includes(n.replaceAll("'", "\\'")), n);
 });
 
+test('lieux vus à l’écran : chacun a son histoire, en deux paragraphes au moins', () => {
+  const app = lire('app.js'), textes = json('fiches.json').lieu;
+  const table = nom => new Function('return ' + (app.match(new RegExp(`\\nconst ${nom}=([\\[{][\\s\\S]*?[\\]}]);\\n`))?.[1] ?? assert.fail(`table ${nom} introuvable`)))();
+  /* Même liste que LIEUX (app.js) : les lieux de FPL hors royaumes, espace, Terre et dimensions, qui ont leurs propres sections */
+  const ailleurs = new Set(['REALMS', 'SPACE', 'EARTH', 'DIMS'].flatMap(t => table(t).map(x => x[0])));
+  const lieux = new Set(Object.values(table('FPL')).flatMap(l => l.flatMap(([, g]) => Object.values(g).flatMap(v => v.split(';')))).filter(n => !ailleurs.has(n)));
+  assert.ok(lieux.size > 200, 'liste des lieux introuvable');
+  assert.deepEqual([...lieux].filter(n => (textes[slug(n)]?.txt?.length ?? 0) < 2 || textes[slug(n)].txt.join('').length < 500), [], 'récits de lieux trop courts');
+  assert.match(app, /rich\(XD\.lieu\?\.\[k\],'Son histoire \(avec révélations\)'\)/);
+});
+
 test('« Ça chauffe » : camps, combats et références de chaque affrontement', () => {
   const bloc = lire('app.js').match(/const CONFL=(\[[\s\S]*?\n?\]);\n\n/)[1];
   const table = JSON.parse(bloc), recits = json('fiches.json').conflit, noms = new Set(persos.map(c => c.n)), defauts = [];
