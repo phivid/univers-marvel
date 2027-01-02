@@ -207,6 +207,7 @@ La plupart des consultations se font sur téléphone Android : vérifier tout ch
 - Ces pages ne sont pas dans le dépôt : `tests/pages.mjs` les fabrique à la publication en ouvrant les fiches de l'application dans Chromium. Ne pas y écrire de contenu : corriger la fiche. Essai : `cd tests && node pages.mjs <dossier vide>`.
 - `pages.js` donne le dossier de chaque sorte de fiche ; toute nouvelle sorte s'y ajoute, avec son nom dans `NOMS` (`tests/pages.mjs`). Les regroupements (années, décennies, types, créateurs, « En chiffres ») n'ont pas de page : leur contenu est trop mince. Ne pas renommer un dossier ni une adresse : les liens déjà partagés et les moteurs s'en servent.
 - Aucune redirection automatique vers l'application, sauf pour un lien partagé (`#app`) : un visiteur doit lire ce que le moteur a lu.
+- Une page publique ne dessine aucun diagramme : à la place de chacun, un lien « Voir le diagramme dans l'application » y ouvre la fiche, et un titre ne reste jamais sans rien dessous. Tout lien posté sur un réseau social finit par `#app` (défaut signalé le 2 janvier 2027 : depuis X et Instagram, les diagrammes manquaient).
 - L'image d'aperçu est une composition du site, sans image de Marvel.
 - Seuls les fichiers de `PUBLIES` (`tests/pages.mjs`) sont en ligne ; les tests, ces consignes et le journal ne le sont plus. Tout nouveau fichier de l'application s'y ajoute.
 - La publication attend la réussite des tests. GitHub Pages doit rester réglé sur « GitHub Actions ».

@@ -5,10 +5,11 @@ import {FOND, FONDS, PALETTES, atelier} from './atelier.mjs';
 import {lire} from './outils.mjs';
 import {choisir, dessiner, sections} from './visuel.mjs';
 
-test('le visuel d’une fiche est un JPEG de 1080 × 1350, avec le lien de sa page publique', async () => {
+test('le visuel d’une fiche est un JPEG de 1080 × 1350, avec son lien à partager', async () => {
   const {titre, lien, image} = await dessiner('#p-thor');
   assert.equal(titre, 'Thor');
-  assert.equal(lien, 'https://phivid.github.io/univers-marvel/personnages/thor/');
+  /* Sans « #app », un lien posté mènerait à la page sans diagrammes */
+  assert.equal(lien, 'https://phivid.github.io/univers-marvel/personnages/thor/#app');
   /* Les dimensions se lisent dans l'en-tête SOF du JPEG */
   let i = 2;
   while (![0xc0, 0xc2].includes(image[i + 1])) i += 2 + image.readUInt16BE(i + 2);

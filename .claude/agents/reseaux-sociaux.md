@@ -33,7 +33,7 @@ node visuel.mjs --focus
 node visuel.mjs '#p-thor' <dossier temporaire>/instagram-AAAA-MM-JJ.jpg --accroche "Une phrase courte." --fond foudre --palette pop
 ```
 
-La seconde commande donne aussi le lien public de la fiche.
+La seconde commande donne aussi le lien à poster. Il finit par `#app` : ne pas le retirer, sans lui le lecteur arrive sur la page sans les diagrammes.
 
 - **Fond** (`--fond`) : `explosion`, `foudre`, `ville`, `cosmos`, `choc`. **Couleurs** (`--palette`) : `explosion` (jaune et rouge), `foudre` (bleu et jaune), `toxique` (violet et vert), `pop` (rose et bleu), `cosmique` (nuit et violet), `braise` (orange et bleu). Choisis ceux qui vont au sujet ; sans ces options, le script choisit.
 - **Accroche** : une phrase, 90 caractères au plus, sans révélation, qui donne envie et que la fiche confirme.

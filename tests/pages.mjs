@@ -111,6 +111,8 @@ async function extraire({fiches, toutes, combats, francais}) {
     const apres = t => [...m.querySelectorAll('h4')].find(e => e.textContent.trim().startsWith(t))?.nextElementSibling;
     let p = h.startsWith('#p-') ? apres('Biographie') : h.startsWith('#f-') ? apres('Synopsis') : m.querySelector('p:not(.small,.links)'), resume = '';
     while (p?.matches('p:not(.small,.links)') && resume.length < 90) { resume = propre(resume + ' ' + texte(p)); if (h.startsWith('#f-')) break; p = p.nextElementSibling; }
+    /* Les diagrammes demandent l'application : à leur place, un lien qui y ouvre la fiche */
+    const versAppli = () => { const p = document.createElement('p'), a = p.appendChild(document.createElement('a')); a.className = 'voir'; a.setAttribute('href', '../../' + h); a.textContent = 'Voir le diagramme dans l’application'; return p; };
     /* Un trou noir donne sa note, un diagramme son équivalent en texte */
     m.querySelectorAll('.bhb').forEach(b => { const n = document.createElement('span'); n.className = 'note'; n.textContent = `(À savoir : ${b.dataset.note})`; b.replaceWith(n); });
     const cfz = m.querySelector('.cfz');
@@ -122,16 +124,17 @@ async function extraire({fiches, toutes, combats, francais}) {
         const fin = {a: `Avantage : ${noms(a)}.`, b: `Avantage : ${noms(b)}.`, n: 'Sans vainqueur.', i: 'Combat interrompu.'}[issue] ?? (issue ? issue + (/[.!?…]$/.test(issue) ? '' : '.') : '');
         li.append(` : ${t} ${fin}`);
       }
-      cfz.replaceWith(u);
+      cfz.replaceWith(versAppli(), u);
     }
     /* Un graphique à barres garde ses lignes ; les autres diagrammes ont leur équivalent en texte */
     m.querySelectorAll('.dgb').forEach(e => e.closest('.dg').replaceWith(...e.childNodes));
-    m.querySelectorAll('button,.fleg,.fstrip,.dg').forEach(e => e.remove());
+    m.querySelectorAll('button,.fleg,.fstrip').forEach(e => e.remove());
+    m.querySelectorAll('.dg').forEach(e => e.replaceWith(versAppli()));
     m.querySelectorAll('p.small').forEach(e => { if (/^(Touchez un|La flèche va|De sa création|\d+ personnages sur|Ordre de l'histoire|Images ©)/.test(propre(e.textContent))) e.remove(); });
     m.querySelectorAll('details').forEach(e => { e.querySelector('summary')?.remove(); e.replaceWith(...e.childNodes); });
     m.querySelectorAll('table').forEach(e => { const w = document.createElement('div'); w.className = 'tw'; w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tableau'); e.replaceWith(w); w.append(e); });
     m.querySelectorAll('.scroll,.row,.xchips').forEach(e => { if (!propre(e.textContent) && !e.querySelector('img')) e.remove(); });
-    for (const e of [...m.querySelectorAll('h4')].reverse()) { const n = e.nextElementSibling; if (!n || n.matches('h4')) { e.remove(); continue; } const t = document.createElement('h2'); t.append(...e.childNodes); e.replaceWith(t); }
+    for (const e of [...m.querySelectorAll('h4')].reverse()) { const n = e.nextElementSibling; if (!n || n.matches('h4,h2')) { e.remove(); continue; } const t = document.createElement('h2'); t.append(...e.childNodes); e.replaceWith(t); }
     const v = tete.querySelector('.pt-img img');
     const portrait = v ? `<span class="pt-img"><img src="${v.getAttribute('src').replace(/&/g, '&amp;')}" alt="" referrerpolicy="no-referrer"${v.getAttribute('style') ? ` style="${v.getAttribute('style')}"` : ''}></span>` : '';
     m.querySelectorAll('.pt-img svg').forEach(e => e.remove());

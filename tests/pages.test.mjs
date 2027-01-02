@@ -62,6 +62,16 @@ describe('pages publiques', () => {
     for (const c of ['equipes/XM/', 'personnages/thor/', 'films-et-series/iron-man/', 'affrontements/civil-war/']) assert.doesNotMatch(contenu(c), /class="dg[ "]|<canvas/, c);
   });
 
+  test('à la place de chaque diagramme, une page propose de l’ouvrir dans l’application', () => {
+    const lien = h => `<p><a class="voir" href="../../${h}">Voir le diagramme dans l’application</a></p>`;
+    const thor = contenu('personnages/thor/');
+    for (const titre of ['Ses relations en diagramme', 'Son parcours, des comics à l’écran']) assert.match(thor, new RegExp(`<h2>${titre}</h2>\\s*${lien('#p-thor')}`), titre);
+    assert.ok(contenu('films-et-series/iron-man/').includes(lien('#f-iron-man')), 'film');
+    assert.ok(contenu('affrontements/civil-war/').includes(lien('#x-conflit-civil-war')), 'affrontement');
+    /* Aucun titre ne reste sans rien dessous */
+    assert.deepEqual(bilan.chemins.filter(c => /<\/h2>\s*(<h2>|<\/main>)/.test(contenu(c))), []);
+  });
+
   test('le plan du site liste toutes les pages, et rien d’interne n’est publié', () => {
     const urls = [...readFileSync(join(dossier, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
     assert.deepEqual(urls, ['', ...bilan.chemins].map(c => ADRESSE + c));
@@ -99,6 +109,12 @@ describe('pages publiques', () => {
     await page.goto(site.url + 'personnages/thor/#app');
     await ouverte('Thor');
     assert.equal(page.url(), site.url + '#p-thor');
+    await page.locator('dialog[open] .dg canvas').first().waitFor({state: 'attached'});
+    /* Un lien posté sans « #app » : le diagramme manquant mène à la fiche qui le dessine */
+    await page.goto(site.url + 'personnages/thor/');
+    await page.locator('.voir').first().click();
+    await ouverte('Thor');
+    await page.locator('dialog[open] .dg canvas').first().waitFor({state: 'attached'});
     /* Sans « #app », la page reste elle-même : un visiteur venu d'un moteur lit ce que le moteur a lu */
     await page.goto(site.url + 'personnages/hulk/');
     assert.equal(await page.locator('h1').textContent(), 'Hulk');
