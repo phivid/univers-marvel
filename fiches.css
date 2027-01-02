@@ -14,7 +14,9 @@ a{color:var(--redt)}:focus-visible{outline:3px solid var(--red);outline-offset:2
 .pt-img{position:relative;display:block;overflow:hidden;border-radius:12px;background:var(--card);flex:none}
 .titre .pt-img{width:110px;height:138px}
 .pt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.bouton{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:#c3141a;color:#fff;font-weight:700;text-decoration:none}
+.bouton,.voir{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:#c3141a;color:#fff;font-weight:700;text-decoration:none}
+/* Le lien qui tient la place d'un diagramme reste discret à côté du bouton de tête */
+.voir{background:none;color:var(--redt);border:2px solid}
 main p,main li{max-width:70ch}
 dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:20px 0}
 dt{font-weight:700;color:var(--mut)}dd{margin:0}

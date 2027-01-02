@@ -69,7 +69,8 @@ export const dessiner = (fiche, {accroche = '', fond, palette} = {}) => avecAppl
   const place = await p.evaluate(lettrer, r.titre);
   if (place.accroche > 170) throw new Error('l’accroche est trop longue pour le visuel');
   if (place.taille < 60 || place.gauche < 75 || place.droite > W - 150) throw new Error('le titre ne tient pas dans le visuel');
-  return {titre: r.titre, place, lien: ADRESSE + r.chemin, image: await p.screenshot({type: 'jpeg', quality: 92})};
+  /* « #app » : la messagerie lit la page publique pour son aperçu, le lecteur arrive dans l'application, avec ses diagrammes */
+  return {titre: r.titre, place, lien: ADRESSE + r.chemin + '#app', image: await p.screenshot({type: 'jpeg', quality: 92})};
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
