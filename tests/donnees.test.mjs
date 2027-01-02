@@ -339,6 +339,7 @@ test('les films du MCU sortis, les séries du MCU et « Spider-Noir » ont leur 
   /* Une série raconte toute sa saison, fin comprise : quelques phrases n'y suffisent pas */
   const courts = mcu.filter(m => m[2] !== 'F' && textes.serie[slug(m[0])].txt.join('').length < 500).map(m => m[0]);
   assert.deepEqual(courts, [], 'récits trop courts');
+  assert.deepEqual(mcu.filter(m => m[2] === 'F' && m[1] < '2027' && textes.film[slug(m[0])].txt.join('').length < 1500).map(m => m[0]), [], 'récits de films du MCU trop courts');
   /* Toutes les séries en prises de vues réelles hors Disney+, de « Spidey Super Stories » à « Spider-Noir » */
   const tele = new Function('return ' + app.match(/\nconst TELE=(\[[\s\S]*?\]);\n/)[1])();
   const saisons = tele.filter(m => m[2] === 'S'), telefilms = tele.filter(m => m[2] === 'T');
