@@ -435,6 +435,13 @@ test('lieux vus à l’écran : chacun a son histoire, en deux paragraphes au mo
   assert.match(app, /rich\(XD\.lieu\?\.\[k\],'Son histoire \(avec révélations\)'\)/);
 });
 
+test('espèces, royaumes, dimensions et lieux de l’espace ou de la Terre : chacun a son histoire, en deux paragraphes au moins', () => {
+  const textes = json('fiches.json');
+  for (const section of ['species', 'realm', 'dim', 'space', 'earth'])
+    assert.deepEqual(Object.entries(textes[section]).filter(([, d]) => (d.txt?.length ?? 0) < 2 || d.txt.join('').length < 500).map(([k]) => `${section}/${k}`), [], 'textes trop courts');
+  assert.match(lire('app.js'), /rich\(d,t==='species'\?'Histoire et particularités \(avec révélations\)':'Son histoire \(avec révélations\)'\)/);
+});
+
 test('« Ça chauffe » : camps, combats et références de chaque affrontement', () => {
   const bloc = lire('app.js').match(/const CONFL=(\[[\s\S]*?\n?\]);\n\n/)[1];
   const table = JSON.parse(bloc), recits = json('fiches.json').conflit, noms = new Set(persos.map(c => c.n)), defauts = [];
