@@ -10,6 +10,8 @@ const IMAGES = /^https:\/\/(cdn\.marvel\.com|upload\.wikimedia\.org|static\.wiki
 /* Les portraits sont remplacés par un pixel : les tests ne dépendent ni de Marvel ni de Wikimedia */
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 let navigateur, site;
+const SECTIONS = ['accueil', 'timeline', 'orbites', 'histoire', 'cosmologie', 'multivers', 'mondes', 'gemmes', 'especes', 'equipes', 'personnages', 'chiffres', 'sagas',
+  'ca-chauffe', 'mcu', 'series', 'series-animees', 'sony-fox', 'parcours', 'glossaire', 'trous-noirs', 'sources', 'plus'];
 
 before(async () => {
   site = await servir();
@@ -69,8 +71,19 @@ const etat = page => page.evaluate(async () => {
   };
 });
 
+/* Une section à la fois : affiche celle d'un élément, comme le ferait un lien vers elle */
+async function voir(page, selecteur) {
+  const id = await page.locator(selecteur).first().evaluate(e => e.closest('#contenu > section').id);
+  await page.evaluate(id => { location.hash = id; }, id);
+  await page.locator('#' + id).waitFor();
+}
+/* Déplie un groupe de filtres par son bouton rond */
+const filtres = (page, id) => page.locator(`.filtre > button[aria-controls="${id}"]`).click();
+
 /* Met un diagramme à plat, à l'écran, et attend qu'il soit posé */
 const POSER = `window.poserDiagramme = async (h, vue = '2d') => {
+  const section = h.closest('#contenu > section');
+  if (section && !section.hasAttribute('data-vu')) { const change = new Promise(r => addEventListener('hashchange', r, {once: true})); location.hash = section.id; await change; }
   h.scrollIntoView({block: 'center', behavior: 'instant'});
   h.scene.changer(vue, true);
   const image = () => new Promise(r => requestAnimationFrame(r));
@@ -165,6 +178,7 @@ test('aucun guillemet ni signe double ne peut rester seul en bout de ligne', asy
   /* Le texte d'une étape des frises de la page */
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
   for (const z of ['#histList', '#sgList']) {
+    await voir(page, z);
     await page.locator(z + ' .dg').scrollIntoViewIfNeeded();
     await page.locator(z + ' [data-m=avance]').click();
     await page.waitForSelector(z + ' .dgi h3');
@@ -178,6 +192,7 @@ test('aucun guillemet ni signe double ne peut rester seul en bout de ligne', asy
 
 test('les portraits s’affichent, y compris dans le diagramme d’un film', async () => {
   const {contexte, page, erreurs} = await ouvrir();
+  await voir(page, '#cGrid');
   await page.locator('#cGrid .pc .pt-img').first().scrollIntoViewIfNeeded();
   await page.waitForSelector('#cGrid .pc .pt-img.ok');
   await page.evaluate(() => { location.hash = 'f-iron-man'; });
@@ -321,6 +336,7 @@ test('frises : le MCU et les films Sony et Fox ont chacun leurs ordres et leur s
   const {contexte, page, erreurs} = await ouvrir();
   const selection = id => page.locator(`${id} h3`).innerText();
   const mcu = await selection('#mcuInfo');
+  await voir(page, '#hfTrack');
   await page.locator('#hfTrack .dot[aria-label="Logan"]').click();
   await page.waitForSelector('#fdlg[open] h4');
   await page.keyboard.press('Escape');
@@ -345,6 +361,7 @@ test('« En chiffres » : les films hors MCU par série, avec leur fiche détail
   assert.ok(barres.every(([h]) => h.startsWith('#x-franchise-')));
   /* Les barres comptent tous les films de la section, ni plus ni moins */
   assert.equal(barres.reduce((n, [, v]) => n + v, 0), await page.locator('#hfList button.ml').count());
+  await voir(page, '#chiffres');
   await page.locator('#chiffres a[href="#x-stats-sony-fox"]').click();
   await page.waitForSelector('dialog[open] h4');
   const titres = await page.locator('dialog[open] h4').allInnerTexts();
@@ -414,6 +431,7 @@ test('noms : original entre parenthèses partout, sauf dans les diagrammes', asy
 test('films hors MCU : section, fiches de personnage et liens', async () => {
   const {contexte, page, erreurs} = await ouvrir();
   assert.equal(await page.locator('#hfPhases a[href^="#x-franchise-"]').count(), 20);
+  await voir(page, '#hfList');
   const films = await page.locator('#hfList button.ml').count();
   assert.ok(films >= 34);
   assert.equal(await page.locator('#hfTrack .dot').count(), films);
@@ -426,7 +444,7 @@ test('films hors MCU : section, fiches de personnage et liens', async () => {
   assert.equal(await page.locator('#fdC a[href^="https://www.marvel.com"]').count(), 0);
   await page.keyboard.press('Escape');
   /* Fermer revient à l'adresse d'où la fiche a été ouverte */
-  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'));
+  await page.waitForFunction(() => location.hash === '#sony-fox' && !document.querySelector('dialog[open]'));
   const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
   await fiche('p-wolverine');
   assert.ok(await page.locator('#dlgC a[href="#f-logan"]').count() > 0);
@@ -445,6 +463,7 @@ test('autres séries et courts métrages : section, chronologie, fiches et liens
   assert.equal(await page.locator('#tvPhases a[href^="#x-franchise-"]').count(), 25);
   assert.equal(await page.locator('#tvTrack .dot').count(), 71);
   assert.equal(await page.locator('#tvList button.ml').count(), 71);
+  await voir(page, '#tvList');
   await page.locator('#nOrdC').click();
   const titres = await page.locator('#tvList button.ml b').allInnerTexts();
   assert.equal(titres.length, 71);
@@ -460,7 +479,7 @@ test('autres séries et courts métrages : section, chronologie, fiches et liens
   assert.match(texte, /I Am Groot/);
   assert.match(texte, /Jessica Jones, saison 1/);
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'));
+  await page.waitForFunction(() => location.hash === '#series' && !document.querySelector('dialog[open]'));
   const fiche = async h => { await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, h); await page.waitForSelector('dialog[open] h4'); };
   await fiche('p-daredevil');
   assert.ok(await page.locator('#dlgC a[href="#f-daredevil-saison-3"]').count() > 0);
@@ -510,6 +529,8 @@ test('films et séries anciens : liens sans confusion de titres, formats et univ
   assert.doesNotMatch(await page.locator('#fdlg').innerText(), /1(er)? octobre 1974/);
   /* Chaque univers ancien a sa ligne temporelle dans le parcours */
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await voir(page, '#pvList');
   await page.click('#pvL');
   const titres = await page.locator('#pvList h3').allInnerTexts();
   for (const t of ['Blade · Terre-26320', "L'Incroyable Hulk à la télévision · Terre-400005", 'Man-Thing · Terre-58460'])
@@ -531,6 +552,8 @@ test('courts métrages récents : fiches, liens et place dans les parcours', asy
   await fiche('p-betty-brant');
   assert.ok(await page.locator('#dlgC a[href="#f-teachers-travel-tips"]').count() > 0);
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await voir(page, '#pvList');
   await page.click('#pvL');
   /* Les titres de chaque bloc de la ligne temporelle */
   const blocs = await page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
@@ -567,6 +590,8 @@ test('films d’animation : fiches, pays de sortie, images créditées et lignes
   await fiche('p-hiro-hamada');
   assert.equal(await page.locator('#dlgC h4:text-is("À l\'écran") + p a').getAttribute('href'), '#f-les-nouveaux-heros');
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await voir(page, '#pvList');
   await page.click('#pvL');
   const blocs = await page.$eval('#pvList', l => [...l.children].reduce((b, e) => {
     if (e.tagName === 'H3') b.push([e.textContent]);
@@ -603,6 +628,7 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
   for (const t of ['What The--?!', 'Spider-Ham: Caught in a Ham', 'LEGO Marvel Avengers: Code Red'])
     assert.equal(ligne[t], 'Courts, spéciaux et webséries', t);
   assert.equal(await page.locator('#animList button.ml').count(), 174);
+  await voir(page, '#animList');
   await page.locator('#aOrdC').click();
   assert.equal(await page.locator('#animList button.ml').count(), 174);
   /* Un bloc par univers : ils n'ont pas de chronologie commune */
@@ -635,6 +661,8 @@ test('séries animées : section, univers, fiches, liens et parcours', async () 
     else if (e.classList.contains('pv')) b.at(-1).push(e.querySelector('a, b').textContent);
     return b;
   }, []));
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  await voir(page, '#pvList');
   await page.click('#pvL');
   const lignes = await lire(), bloc = lignes.find(b => b[0] === 'X-Men et Spider-Man animés · Terre-92131');
   assert.equal(bloc.length - 1, 12);
@@ -666,6 +694,8 @@ test('courts, spéciaux et webséries animés : fiches, filtres du parcours et S
   const presents = async () => { const t = await titres(); return trois.map(x => t.includes(x)); };
   assert.deepEqual(await presents(), [true, true, true]);
   /* Un court animé suit les deux filtres, une série animée le seul filtre « Animation » */
+  await voir(page, '#pvList');
+  await filtres(page, 'pvFiltres');
   await page.click('#pvFiltres [data-k="S"]');
   assert.deepEqual(await presents(), [false, false, true]);
   await page.click('#pvFiltres [data-k="S"]');
@@ -713,6 +743,8 @@ test('motion comics : fiches, date réduite à l’année et filtres du parcours
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
   /* Un motion comic suit le seul filtre « Animation » */
   const present = async () => (await page.$$eval('#pvList .pv', l => l.map(e => e.querySelector('a, b').textContent))).includes('Iron Man: Extremis');
+  await voir(page, '#pvList');
+  await filtres(page, 'pvFiltres');
   await page.click('#pvFiltres [data-k="S"]');
   assert.equal(await present(), true);
   await page.click('#pvFiltres [data-k="A"]');
@@ -746,7 +778,19 @@ test('Retour remonte d’une fiche à la fois ; la croix revient à la page', as
     && [...document.querySelectorAll('dialog[open]')].map(d => d.id).join() === f, [hash, fiche]);
   const ici = () => page.evaluate(() => ({hash: location.hash, y: Math.round(scrollY), rang: navigation.currentEntry.index}));
   const film = page.locator('#mcuList button.ml').nth(5);
-  await film.scrollIntoViewIfNeeded();
+  await voir(page, '#mcuList');
+  /* Au milieu de l'écran : ni sous les pastilles, ni sous les onglets */
+  const centrer = () => film.evaluate(e => e.scrollIntoView({block: 'center', behavior: 'instant'}));
+  const hauteur = () => film.evaluate(e => Math.round(e.getBoundingClientRect().top));
+  /* Le premier toucher change la carte détaillée au-dessus de la liste : la page ne doit pas bouger à l'écran,
+     ni à l'ouverture, ni au retour */
+  await centrer();
+  const avant = await hauteur();
+  await film.click(); await attendre('#f-', 'fdlg');
+  await page.keyboard.press('Escape'); await attendre('#mcu', '');
+  await page.waitForFunction(y => Math.abs(document.querySelectorAll('#mcuList button.ml')[5].getBoundingClientRect().top - y) <= 2, avant, {timeout: 5000})
+    .catch(async () => assert.fail(`${avant} puis ${await hauteur()}`));
+  await centrer();
   const depart = await ici();
   const ouvrirPile = async () => {
     await film.click(); await attendre('#f-', 'fdlg');
@@ -792,31 +836,22 @@ test('l’année de la première apparition n’est écrite qu’une fois', asyn
   await page.close();
 });
 
-test('l’en-tête : une maison pour l’accueil, les autres sections dans le menu', async () => {
-  for (const largeur of [320, 360, 1280]) {
+test('l’en-tête : le titre et la recherche ; les onglets en bas sur petit écran, en haut sur grand écran', async () => {
+  for (const largeur of [320, 360, 999, 1000, 1280]) {
     const {contexte, page, erreurs} = await ouvrir({largeur});
-    const nav = page.getByRole('navigation', {name: 'Sections'});
+    const onglets = page.getByRole('navigation', {name: 'Sections', exact: true}).getByRole('link');
+    assert.deepEqual((await onglets.allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()), ['Accueil', 'Films et séries', 'Personnages', 'Univers', 'Plus']);
     /* Le titre « Univers Marvel » tient sur une ligne sans que rien ne se chevauche */
     assert.equal(await page.locator('header.top .logo').innerText(), 'UNIVERS MARVEL');
-    const bords = await page.locator('header.top .logo, header.top .ico, #rechBtn').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.height]));
-    for (let i = 1; i < bords.length; i++) assert.ok(bords[i][0] >= bords[i - 1][1], `chevauchement dans l'en-tête en ${largeur} px : ${JSON.stringify(bords)}`);
-    assert.ok(bords[0][2] < 35, 'titre sur une seule ligne');
-    const maison = nav.getByRole('link', {name: 'Accueil'}), menu = nav.getByRole('button', {name: 'Menu'}), liste = page.locator('#navDrop');
-    assert.equal((await maison.textContent()).trim(), '');
-    for (const b of [maison, menu]) { const t = await b.boundingBox(); assert.ok(t.width >= 44 && t.height >= 44); }
-    assert.equal(await nav.locator('a:visible').count(), 1);
-    await menu.click();
-    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-    /* Chaque section de la page est dans le menu, visible sans défiler ni déborder */
-    assert.deepEqual(await liste.evaluate(d => [...d.querySelectorAll('a')].filter(a => !document.querySelector(a.getAttribute('href'))).map(a => a.textContent)), []);
-    assert.ok(await liste.locator('a').count() >= 19);
-    assert.ok(await liste.evaluate(d => { const r = d.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1; }), `${largeur} px`);
-    await page.keyboard.press('Escape');
-    assert.ok(await liste.isHidden());
-    await menu.click();
-    await liste.getByRole('link', {name: 'Personnages'}).click();
-    assert.ok(await liste.isHidden());
-    assert.equal(await page.evaluate(() => location.hash), '#personnages');
+    assert.ok((await page.locator('header.top .logo').boundingBox()).height < 35, 'titre sur une seule ligne');
+    const bords = await page.locator('header.top .logo, nav.onglets a, #rechBtn').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => ({x: r.left, y: r.top, d: r.right, b: r.bottom})));
+    bords.forEach((a, i) => bords.slice(i + 1).forEach(b => assert.ok(Math.min(a.d, b.d) - Math.max(a.x, b.x) <= 0 || Math.min(a.b, b.b) - Math.max(a.y, b.y) <= 0, `chevauchement en ${largeur} px : ${JSON.stringify(bords)}`)));
+    for (const o of await onglets.all()) {
+      const t = await o.boundingBox();
+      assert.ok(t.width >= 44 && t.height >= 44);
+      assert.ok(largeur < 1000 ? Math.abs(t.y + t.height - 800) < 2 : t.y + t.height <= 54, `onglet mal placé en ${largeur} px : ${JSON.stringify(t)}`);
+      assert.ok(await o.evaluate(a => a.scrollWidth <= a.clientWidth + 1), `texte coupé en ${largeur} px`);
+    }
     assert.deepEqual(erreurs, []);
     await contexte.close();
   }
@@ -1144,14 +1179,14 @@ test('les animations s’arrêtent hors de l’écran et derrière une fiche', a
     await new Promise(r => setTimeout(r, 300));
     return document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length;
   });
-  const aller = id => page.evaluate(id => document.getElementById(id).scrollIntoView({behavior: 'instant'}), id);
 
-  await aller('multivers');
+  await voir(page, '#orrery');
   await page.locator('#orrery').scrollIntoViewIfNeeded();
   assert.equal(await tourne(), true, 'le système des univers tourne quand il est visible');
-  await aller('glossaire');
+  await voir(page, '#glossaire');
   assert.equal(await infinies(), 0, 'aucune animation sans fin devant le glossaire');
   assert.equal(await tourne(), false, 'le système des univers est arrêté hors de l’écran');
+  await voir(page, '#dmSvg');
   await page.locator('#dmSvg .dgz').scrollIntoViewIfNeeded();
   await page.waitForSelector('#dmSvg .portail:not(.hors)');
   assert.ok(await infinies() > 0, 'les mondes s’animent quand ils sont visibles');
@@ -1172,7 +1207,9 @@ test('un diagramme de la page n’est calculé qu’à l’approche de l’écra
     assert.ok(await page.locator('#graph .dgn').count() > 100, 'les personnages sont dans le réseau');
     await page.waitForTimeout(500);
     assert.equal(await poses(), 0, `${reducedMotion} : aucun calcul à l’ouverture de la page`);
-    const hauteur = () => page.locator('#graph').evaluate(e => e.offsetHeight), avant = await hauteur();
+    const hauteur = () => page.locator('#graph').evaluate(e => e.offsetHeight);
+    const avant = await page.evaluate(() => new Promise(ok => { addEventListener('hashchange', () => ok(document.getElementById('graph').offsetHeight), {once: true}); location.hash = 'equipes'; }));
+    assert.ok(avant > 300, `${reducedMotion} : hauteur réservée ${avant}`);
     await page.locator('#graph').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => { const h = document.querySelector('#graph .dg'); return !h.dataset.bouge && h.querySelector('.dgn:not(.hors)'); });
     assert.equal(await hauteur(), avant, 'la place était réservée');
@@ -1221,6 +1258,7 @@ for (const largeur of [360, 1280]) {
     }, attendus);
     assert.deepEqual(defauts, []);
     /* Le globe a ses deux vues ; à plat, tous les lieux de la Terre sont visibles */
+    await voir(page, '#erV');
     const points = v => page.locator('#erV [data-v="' + v + '"]').click().then(() => page.waitForTimeout(400)).then(() => page.locator('#erCv').evaluate(c => c.offsetWidth / c.offsetHeight));
     await page.locator('#erV').scrollIntoViewIfNeeded();
     assert.ok(await points('2d') > 1.05, 'la carte à plat est plus large que haute');
@@ -1280,6 +1318,8 @@ test('diagrammes de la page : chaque élément mène à son détail, les recherc
   await page.locator('#gC').click();
   assert.equal(await page.locator('#gauntlet .dg').getAttribute('data-vue'), '2d', 'la vue choisie est gardée');
 
+  await poser('graph');
+  await filtres(page, 'gFilt');
   await page.locator('#gFilt button').nth(1).click();
   await poser('graph');
   const membres = await page.locator('#graph a.pt').evaluateAll(l => l.map(e => +getComputedStyle(e).opacity < .5 || e.matches('.hors, .tu, .off')));
@@ -1329,7 +1369,7 @@ test('graphiques à barres : ouverts en 2D, et chaque barre garde son nombre et 
 describe('accessibilité', () => {
   const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
   /* Fiches ouvertes pour l'audit ; « recherche » ouvre la recherche globale */
-  const VUES = ['', 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-conflit-civil-war', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'timeline', 'recherche'];
+  const VUES = [...SECTIONS.filter(s => s !== 'timeline'), 'p-thor', 'f-avengers-doomsday', 'f-loki', 'x-team-AV', 'x-conflit-civil-war', 'x-verse-616', 'x-realm-asgard', 'x-stats-equipes', 'x-createur-stan-lee', 'f-spider-man-new-generation', 'p-wolverine', 'x-verse-ssu', 'x-franchise-xm', 'f-daredevil-saison-1', 'f-le-consultant', 'x-franchise-ndd', 'f-agent-carter-saison-1', 'f-legion-saison-1', 'x-verse-helstrom', 'x-franchise-aos', 'f-x-men-1992-saison-1', 'x-franchise-amaz', 'p-attuma', 'x-verse-8107', 'f-spidey-et-ses-amis-extraordinaires-saison-1', 'f-marvel-anime-wolverine', 'x-franchise-usm', 'x-verse-12041', 'p-obake', 'f-lego-marvel-avengers-code-red', 'f-spider-ham-caught-in-a-ham', 'x-franchise-lego', 'p-songbird', 'f-iron-man-extremis', 'x-franchise-mka', 'x-verse-21127', 'p-maya-hansen', 'f-edge-of-venomverse', 'x-franchise-jouets', 'x-verse-courts', 'p-lilith-mere-des-demons', 'f-spider-noir', 'f-visionquest', 'timeline', 'recherche'];
 
   for (const [theme, largeur] of [['light', 1280], ['dark', 360]]) {
     test(`aucun défaut détecté par axe-core (thème ${theme}, ${largeur} px)`, async () => {
@@ -1338,7 +1378,8 @@ describe('accessibilité', () => {
       const echecs = [];
       for (const vue of VUES) {
         await page.evaluate(h => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = h; }, ['recherche', 'timeline'].includes(vue) ? '' : vue);
-        if (vue === 'recherche') { await page.keyboard.press('Control+k'); await page.keyboard.type('thor'); }
+        if (SECTIONS.includes(vue) && vue !== 'timeline') await page.locator('#' + vue).waitFor();
+        else if (vue === 'recherche') { await page.keyboard.press('Control+k'); await page.keyboard.type('thor'); }
         else if (vue === 'timeline') {
           /* Plein écran, avec un élément choisi et le volet des calques ouvert */
           await page.locator('#timeline').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.getElementById('tl').dataset.elements);
@@ -1368,10 +1409,12 @@ describe('accessibilité', () => {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement.id === 'contenu');
 
+    await voir(page, '#gauntlet');
     await page.locator('#gauntlet .gm').nth(2).focus();
     await page.keyboard.press(' ');
     assert.equal(await page.locator('#gauntlet .gm').nth(2).getAttribute('aria-pressed'), 'true');
 
+    await voir(page, '#mcuList');
     await page.locator('#mcuList button.ml').first().focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('#fdlg[open] h4');
@@ -1387,7 +1430,10 @@ describe('accessibilité', () => {
 
   test('rien ne déborde en 320 px de large', async () => {
     const {contexte, page} = await ouvrir({largeur: 320});
-    assert.ok((await etat(page)).deborde <= 0);
+    for (const id of SECTIONS) {
+      await voir(page, '#' + id);
+      assert.ok((await etat(page)).deborde <= 0, id);
+    }
     await contexte.close();
   });
 });
@@ -1396,6 +1442,8 @@ test('« Ça chauffe » : filtres, adversaires d’un personnage et liens depuis
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const total = await page.locator('#cfGrid>*').count();
   assert.equal(await page.locator('#cfR .dg').count(), 0, 'portraits chargés trop tôt');
+  await voir(page, '#cfF');
+  await filtres(page, 'cfF');
   await page.locator('#cfF [data-f=E]').click();
   const ecran = await page.locator('#cfGrid>*').count();
   assert.ok(ecran > 5 && ecran < total);
@@ -1491,6 +1539,7 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
   const {contexte, page, erreurs} = await ouvrir({largeur: 360});
   const visibles = id => page.locator(`#${id}>*:visible`).count();
   for (const [id, debut] of [['tGrid', 6], ['cfGrid', 6], ['mcuList', 12], ['hfList', 12], ['tvList', 12], ['tvPhases', 6], ['hfPhases', 6], ['animList', 12], ['animPhases', 6], ['glGrid', 8], ['bhList', 8]]) {
+    await voir(page, '#' + id);
     assert.equal(await visibles(id), debut, id);
     const bouton = page.locator(`.deplier[aria-controls="${id}"]`);
     await bouton.click();
@@ -1500,6 +1549,7 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
     assert.equal(await visibles(id), debut, id);
   }
   assert.equal(await page.locator('.deplier[aria-controls="tGrid"]').innerText(), `Voir les ${await page.locator('#tGrid>*').count()} équipes`);
+  await voir(page, '#cGrid');
   await page.locator('#more').click();
   assert.equal(await page.locator('#cGrid .pc').count(), 40);
   /* Un lien vers un terme caché ouvre le glossaire et l'atteint */
@@ -1513,9 +1563,11 @@ test('sur petit écran, les longues listes sont repliées et s’ouvrent à la d
 
 test('sur grand écran, les listes sont entières', async () => {
   const {contexte, page} = await ouvrir();
-  assert.equal(await page.locator('.deplier:visible').count(), 0);
-  for (const id of ['tGrid', 'cfGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'animList', 'animPhases', 'glGrid', 'bhList'])
+  for (const id of ['tGrid', 'cfGrid', 'mcuList', 'hfList', 'tvList', 'tvPhases', 'hfPhases', 'animList', 'animPhases', 'glGrid', 'bhList']) {
+    await voir(page, '#' + id);
+    assert.equal(await page.locator('.deplier:visible').count(), 0, id);
     assert.equal(await page.locator(`#${id}>*:visible`).count(), await page.locator(`#${id}>*`).count(), id);
+  }
   await contexte.close();
 });
 
@@ -1547,7 +1599,7 @@ test('les raccourcis de l’application installée mènent au bon endroit', asyn
       assert.equal(new URL(page.url()).hash, '');
     } else {
       const id = url.split('#')[1];
-      await page.waitForFunction(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < 100 && r.bottom > 400; }, id);
+      await page.waitForFunction(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < 130 && r.bottom > 400; }, id);
     }
   }
   assert.deepEqual(erreurs, []);
@@ -1579,7 +1631,8 @@ test('frises : les trois vues s’ouvrent sur l’œuvre sélectionnée et garde
 
 test('frises de l’histoire et des sagas : boutons, curseur, filtre et lecture montrent le texte de chaque étape', async () => {
   const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
-  for (const [zone, filtres, lecture] of [['#histList', '#eraBtns', '#histPlay'], ['#sgList', '#sgDec', '#sgPlay']]) {
+  for (const [zone, groupe, lecture] of [['#histList', '#eraBtns', '#histPlay'], ['#sgList', '#sgDec', '#sgPlay']]) {
+    await voir(page, zone);
     const d = page.locator(`${zone} .dg`), texte = () => d.locator('.dgi h3').innerText(), attendre = n => page.waitForFunction(([z, n]) => { const e = [...document.querySelectorAll(z + ' .ev')]; return e.findIndex(b => b.getAttribute('aria-pressed') === 'true') === n; }, [zone, n]);
     await d.scrollIntoViewIfNeeded();
     const noms = await d.locator('.ev .nm').allTextContents();
@@ -1591,7 +1644,8 @@ test('frises de l’histoire et des sagas : boutons, curseur, filtre et lecture 
     await d.locator('.ev').nth(noms.length - 1).click(); await attendre(noms.length - 1);
     /* Un filtre redessine la frise dans la même vue */
     await d.locator('[data-v=tunnel]').click();
-    await page.locator(`${filtres} button`).nth(2).click();
+    await filtres(page, groupe.slice(1));
+    await page.locator(`${groupe} button`).nth(2).click();
     assert.ok(await d.locator('.ev').count() < noms.length, zone);
     assert.equal(await d.getAttribute('data-vue'), 'tunnel', zone);
     await page.locator(lecture).click(); await attendre(0);
@@ -1608,6 +1662,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   const sortie = await titres();
   assert.ok(sortie.length >= 183, `${sortie.length} œuvres`);
   assert.equal(new Set(sortie).size, sortie.length, 'une œuvre en double');
+  await voir(page, '#pvList');
   for (const id of ['#pvC', '#pvL']) {
     await page.click(id);
     const l = await titres();
@@ -1633,6 +1688,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
   assert.ok(l.indexOf('Captain America : First Avenger') < l.indexOf('Iron Man'), 'histoire du MCU');
   assert.ok(l.indexOf('X-Men : Le Commencement') < l.indexOf('X-Men'), 'histoire des X-Men');
   /* Filtres */
+  await filtres(page, 'pvFiltres');
   await page.click('#pvFiltres [data-k="S"]');
   await page.click('#pvFiltres [data-k="A"]');
   const films = await titres();
@@ -1657,6 +1713,7 @@ test('parcours de visionnage : trois ordres, toutes les œuvres, filtres et case
 
 test('les cases « vu » s’exportent dans un fichier et s’importent sur un autre appareil', async () => {
   const premier = await ouvrir({largeur: 360});
+  await voir(premier.page, '#pvList');
   await premier.page.locator('.deplier[aria-controls="pvList"]').click();
   await premier.page.locator('#pvList input[data-s="iron-man"]').check();
   const [dl] = await Promise.all([premier.page.waitForEvent('download'), premier.page.click('#pvExporter')]);
@@ -1671,6 +1728,7 @@ test('les cases « vu » s’exportent dans un fichier et s’importent sur un a
     await choix.setFiles(f);
     await page.waitForFunction(t => document.querySelector('#pvSauve').textContent.includes(t), attendu);
   };
+  await voir(page, '#pvList');
   const faux = (name, texte) => ({name, mimeType: 'application/json', buffer: Buffer.from(texte)});
   await page.locator('.deplier[aria-controls="pvList"]').click();
   const deja = page.locator('#pvList input[data-s]').nth(1);
@@ -1701,7 +1759,7 @@ test('une section demandée par son adresse reste atteinte quand les fiches arri
     await pret(page);
     await page.waitForTimeout(2500);
     const haut = await page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
-    assert.ok(haut >= 0 && haut < 100, `${id} à ${haut} px du haut`);
+    assert.ok(haut >= 0 && haut < 130, `${id} à ${haut} px du haut`);
   }
   assert.deepEqual(erreurs, []);
   await contexte.close();
@@ -1752,6 +1810,7 @@ describe('hors-ligne', () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await pret(page);
+    await voir(page, '#cGrid');
     const portrait = page.locator('#cGrid .pc .pt-img').first();
     await portrait.scrollIntoViewIfNeeded();
     /* L'attente est faite dans la page : waitForFunction n'attend pas le résultat d'une promesse.
@@ -1795,23 +1854,43 @@ describe('hors-ligne', () => {
 });
 
 /* Des liens déjà partagés et des moteurs de recherche visent ces adresses : déplacer une section ne doit pas les casser */
-test('chaque adresse de section mène à sa section, par le menu comme par un lien direct', async () => {
-  const SECTIONS = ['accueil', 'timeline', 'orbites', 'histoire', 'cosmologie', 'multivers', 'mondes', 'gemmes', 'especes', 'equipes', 'personnages', 'chiffres', 'sagas',
-    'ca-chauffe', 'mcu', 'series', 'series-animees', 'sony-fox', 'parcours', 'glossaire', 'trous-noirs', 'sources'];
+test('chaque adresse de section mène à sa section, par les onglets comme par un lien direct', async () => {
   const place = (page, id) => page.waitForFunction(id => {
-    const y = document.getElementById(id).getBoundingClientRect().top, fin = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-    return y > -5 && (y < 130 || fin);
+    const section = document.getElementById(id), y = section.getBoundingClientRect().top, fin = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    /* Une section cachée a un rectangle nul : elle passerait pour être en haut */
+    return section.getClientRects().length > 0 && y > -5 && (y < 130 || fin);
   }, id, {timeout: 8000}).catch(() => assert.fail(`#${id} : la section n’est pas à l’écran`));
   for (const largeur of [360, 1280]) {
     const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > section')].map(s => s.id)), SECTIONS);
-    for (const id of SECTIONS.slice(1).reverse()) {
-      await page.getByRole('button', {name: 'Menu'}).click();
-      await page.locator(`#navDrop a[href="#${id}"]`).click();
-      await place(page, id);
+    const affichees = () => page.evaluate(() => [...document.querySelectorAll('main > section')].filter(s => s.getClientRects().length).map(s => s.id));
+    const onglets = page.getByRole('navigation', {name: 'Sections', exact: true});
+    assert.deepEqual(await affichees(), ['accueil', 'timeline']);
+    const atteintes = new Set(['accueil', 'timeline']);
+    for (const [onglet, nom] of [['films', 'Films et séries'], ['persos', 'Personnages'], ['univers', 'Univers'], ['plus', 'Plus']]) {
+      await onglets.getByRole('link', {name: nom}).click();
+      const liens = await page.locator(`nav.sous [data-onglet="${onglet}"] a`).evaluateAll(l => l.map(a => a.hash.slice(1)));
+      if (onglet === 'plus') {
+        /* L'écran change avec l'adresse, juste après le toucher : l'attendre avant de le lire */
+        await place(page, 'plus');
+        assert.deepEqual(await affichees(), ['plus']);
+        assert.deepEqual(await page.locator('#plusListe a').evaluateAll(l => l.map(a => a.hash.slice(1))), liens);
+        atteintes.add('plus');
+      }
+      for (const id of [...liens].reverse()) {
+        if (onglet === 'plus') { await onglets.getByRole('link', {name: nom}).click(); await page.locator(`#plusListe a[href="#${id}"]`).click(); }
+        else await page.locator(`nav.sous a[href="#${id}"]`).click();
+        await place(page, id);
+        assert.deepEqual(await affichees(), [id]);
+        assert.equal(await onglets.locator('[aria-current]').getAttribute('data-onglet'), onglet, id);
+        assert.equal(await page.locator('nav.sous a[aria-current]:visible').getAttribute('href'), '#' + id);
+        atteintes.add(id);
+      }
     }
-    await page.getByRole('link', {name: 'Accueil'}).click();
+    assert.deepEqual([...atteintes].sort(), [...SECTIONS].sort(), 'chaque section a son onglet');
+    await onglets.getByRole('link', {name: 'Accueil'}).click();
     await place(page, 'accueil');
+    assert.deepEqual(await affichees(), ['accueil', 'timeline']);
     assert.deepEqual(erreurs, []);
     await contexte.close();
   }
@@ -1840,6 +1919,96 @@ test('un lien direct ne dépasse pas sa section quand les fiches arrivent pendan
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth');
     await contexte.close();
   }));
+});
+
+test('une section à la fois : Retour revient à la précédente, à l’endroit quitté', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  const onglets = page.getByRole('navigation', {name: 'Sections', exact: true});
+  await onglets.getByRole('link', {name: 'Films et séries'}).click();
+  await page.locator('#mcuList button.ml').nth(8).scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => Math.round(scrollY));
+  assert.ok(y > 300);
+  await onglets.getByRole('link', {name: 'Personnages'}).click();
+  await page.waitForFunction(() => location.hash === '#personnages' && scrollY === 0);
+  await page.goBack();
+  await page.waitForFunction(y => location.hash === '#mcu' && Math.abs(scrollY - y) < 3, y);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('une fiche fermée sans retour possible garde la section affichée', async () => {
+  const contexte = await navigateur.newContext({viewport: {width: 360, height: 800}, serviceWorkers: 'block'});
+  await contexte.route(IMAGES, r => r.fulfill({contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PIXEL}));
+  const page = await contexte.newPage();
+  /* Navigateur sans l'API Navigation : la croix remplace seulement l'adresse */
+  await page.addInitScript(() => Object.defineProperty(window, 'navigation', {value: undefined}));
+  await page.goto(site.url + '#equipes');
+  await page.waitForFunction(() => document.querySelectorAll('#cGrid .pc').length > 0);
+  await page.evaluate(() => { location.hash = 'p-thor'; });
+  await page.locator('#dlg[open] .xbtn').click();
+  await page.waitForFunction(() => location.hash === '#equipes' && !document.querySelector('dialog[open]'));
+  assert.ok(await page.locator('#equipes').isVisible());
+  await contexte.close();
+});
+
+test('aucune fiche n’est placée dans une section : elle s’ouvre depuis toutes', async () => {
+  const {contexte, page} = await ouvrir({largeur: 360});
+  assert.deepEqual(await page.locator('main section dialog').evaluateAll(l => l.map(d => d.id)), []);
+  await voir(page, '#glossaire');
+  await page.evaluate(() => { location.hash = 'f-iron-man'; });
+  await page.waitForSelector('#fdlg[open] h4');
+  assert.ok((await page.locator('#fdlg').boundingBox()).height > 300);
+  await contexte.close();
+});
+
+test('un lien vers une autre section l’affiche', async () => {
+  const {contexte, page, erreurs} = await ouvrir({largeur: 360, reducedMotion: 'reduce'});
+  await page.evaluate(POSER);
+  const arrive = id => page.waitForFunction(id => location.hash === '#' + id && !document.querySelector('dialog[open]') && document.getElementById(id).getClientRects().length, id);
+  /* Un univers touché sur la carte en orbite ne quitte pas la carte : son lien, lui, mène au multivers */
+  await voir(page, '#orrery');
+  await page.evaluate(() => { location.hash = 'u-1610'; });
+  await page.locator('#multivers').waitFor();
+  await voir(page, '#glossaire');
+  await page.evaluate(() => { location.hash = 'x-team-AV'; });
+  await page.locator('#xdlg[open] [data-graph]').click();
+  await arrive('equipes');
+  await voir(page, '#glossaire');
+  await page.evaluate(() => { location.hash = 'x-type-H'; });
+  await page.locator('#xdlg[open] [data-list]').first().click();
+  await arrive('personnages');
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test('tous les filtres sont repliés derrière un bouton rond, et le choix reste écrit', async () => {
+  for (const largeur of [360, 1280]) {
+    const {contexte, page, erreurs} = await ouvrir({largeur, reducedMotion: 'reduce'});
+    const GROUPES = ['eraBtns', 'sgDec', 'cfF', 'gFilt', 'pvFiltres', 'persoFiltres'];
+    assert.deepEqual((await page.locator('.filtre > button').evaluateAll(l => l.map(b => b.getAttribute('aria-controls')))).sort(), [...GROUPES].sort());
+    for (const id of GROUPES) {
+      await voir(page, '#' + id);
+      const groupe = page.locator('#' + id), bouton = page.locator(`.filtre > button[aria-controls="${id}"]`), etat = page.locator(`.filtre:has(> button[aria-controls="${id}"]) [role=status]`);
+      assert.ok(await groupe.isHidden(), id);
+      const t = await bouton.boundingBox(), rond = await bouton.evaluate(b => getComputedStyle(b).borderRadius);
+      assert.ok(t.width === 44 && t.height === 44 && parseFloat(rond) >= 22, `${id} : bouton rond de 44 px`);
+      assert.ok(await bouton.getAttribute('aria-label'), id);
+      assert.equal(await etat.textContent(), '', id);
+      await bouton.click();
+      assert.equal(await bouton.getAttribute('aria-expanded'), 'true');
+      assert.ok(await groupe.isVisible(), id);
+      if (id === 'persoFiltres') await page.selectOption('#fT', 'H');
+      else await groupe.locator('button').nth(id === 'pvFiltres' ? 0 : 1).click();
+      await bouton.click();
+      assert.ok(await groupe.isHidden(), id);
+      assert.notEqual(await etat.textContent(), '', `${id} : le choix n’est pas écrit`);
+    }
+    /* La recherche par nom des personnages reste à l'écran */
+    await voir(page, '#q');
+    assert.ok(await page.locator('#q').isVisible());
+    assert.deepEqual(erreurs, []);
+    await contexte.close();
+  }
 });
 
 describe('Timeline', () => {
@@ -1872,7 +2041,9 @@ describe('Timeline', () => {
       await page.waitForFunction(() => window.__timeline);
       await page.waitForTimeout(300);
       assert.equal((await etatTl(page)).elements, undefined, ancre);
-      if (ancre === '#p-thor') await page.locator('#dlg .xbtn').click(); else await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+      if (ancre === '#p-thor') await page.locator('#dlg .xbtn').click(); else await voir(page, '#tl');
+      /* Fiche ouverte par son adresse : sa section, les personnages, est alors dessous */
+      if (ancre === '#p-thor') await voir(page, '#tl');
       await page.waitForFunction(() => document.querySelector('#tl').dataset.elements);
       assert.deepEqual(erreurs, []);
       await contexte.close();
@@ -2051,7 +2222,7 @@ describe('Timeline', () => {
     const voyage = page.getByRole('button', {name: 'Voyage dans le temps'}), avant = +(await etatTl(page)).annee;
     await voyage.click();
     await page.waitForFunction(a => +document.getElementById('tl').dataset.annee > a, avant);
-    await page.evaluate(() => document.getElementById('glossaire').scrollIntoView({behavior: 'instant'}));
+    await voir(page, '#glossaire');
     await page.waitForFunction(() => document.getElementById('tlP').getAttribute('aria-pressed') === 'false');
     assert.equal(await images(page), 0, 'le voyage s’arrête hors de l’écran');
     assert.deepEqual(erreurs, []);

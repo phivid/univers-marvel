@@ -241,8 +241,7 @@ test('aucun script en ligne, gestionnaire en attribut ni ressource tierce', () =
 });
 
 test('les scripts de l’application sont demandés ensemble, dès l’en-tête', () => {
-  /* nav.js, minuscule, est appelé dès le haut de la page */
-  const charges = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]).filter(f => f !== 'nav.js');
+  const charges = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]);
   const annonces = [...html.slice(0, html.indexOf('</head>')).matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(m => m[1]);
   assert.deepEqual(annonces, charges);
 });
