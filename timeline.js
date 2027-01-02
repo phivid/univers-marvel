@@ -320,7 +320,8 @@ let source=null,bios=null;
 function complete(){if(!pret||!bios)return;const {noms,liens}=bios;bios=null;noms.forEach(([h,l])=>{const i=parH.get(h);if(i)i.q+=' '+norm(l.join(' '))});
  liens.forEach(([a,b])=>{if(parH.has(a)&&parH.has(b))for(const [p,q] of [[a,b],[b,a]]){if(!L.has(p))L.set(p,new Set());L.get(p).add(q)}});stage.dataset.bios='oui'}
 document.addEventListener('um:bios',e=>{bios=e.detail;complete()});
-const proche=()=>{const r=sect.getBoundingClientRect();return r.top<innerHeight+300&&r.bottom>-300};
+/* Une section cachée n'a pas de place à l'écran : son rectangle nul passerait pour proche */
+const proche=()=>{const r=sect.getBoundingClientRect();return r.height>0&&r.top<innerHeight+300&&r.bottom>-300};
 /* Un lien partagé ouvre une fiche : la Timeline attend qu'elle se ferme pour se construire */
 function construire(){if(pret||!source||!proche()||document.querySelector('dialog[open]'))return;placer(source());B.sort((a,b)=>(b.id==='616')-(a.id==='616'));B[0].R0=B[0].R;pret=true;$('#tlMsg').hidden=true;
  reg.min=AN;reg.max=FIN;const r=$('.tlr');for(let a=1940;a<=FIN;a+=W<420?20:10){const i=document.createElement('i');i.textContent=a;i.style.left=`calc(7px + (100% - 14px)*${(a-AN)/(FIN-AN)})`;r.append(i)}

@@ -30,6 +30,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="fonts/fonts.css">
 <!-- Chrome n'anticipe aucun chargement quand la politique de sécurité est dans une balise : sans ces lignes, les fichiers arrivent l'un après l'autre -->
+<link rel="preload" as="script" href="nav.js">
 <link rel="preload" as="script" href="vendor/d3.min.js">
 <link rel="preload" as="script" href="recherche.js">
 <link rel="preload" as="script" href="diagrammes.js">
@@ -102,17 +103,35 @@ button{cursor:pointer}
 .top .wrap{display:flex;gap:14px;align-items:center;padding:5px max(5vw,16px)}
 .logo{flex:none;font-family:Anton,Impact,sans-serif;font-size:22px;background:#fff;color:var(--red);padding:0 8px;line-height:1.3;border-radius:3px}
 @media(max-width:350px){.logo{font-size:17px}}
-nav.menu{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
-nav.menu a{flex:none;color:#fff;text-decoration:none;padding:7px 10px;font-weight:600;border-radius:6px}
-nav.menu a:hover,nav.menu a:focus-visible{background:rgba(0,0,0,.18)}
-nav.menu .more{position:relative;flex:none;margin-left:auto}
-nav.menu .ico{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}.ico svg{width:26px;height:26px}
-nav.menu .more>button{background:none;border:0;color:#fff;border-radius:6px;cursor:pointer}
-nav.menu .more>button:hover,nav.menu .more>button[aria-expanded="true"]{background:rgba(0,0,0,.18)}
-nav.menu .drop{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 70px);overflow-y:auto;columns:2;column-gap:4px;background:var(--red);border-radius:8px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-nav.menu .drop[hidden]{display:none}
-nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px 10px}
-@media(max-width:480px){nav.menu .drop{right:-58px}}
+.top .wrap{justify-content:space-between;min-height:54px}
+/* Onglets : en bas de l'écran sur téléphone, dans l'en-tête sur grand écran */
+nav.onglets{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:light-dark(#fff,#17161d);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+nav.onglets a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:4px 1px;color:var(--mut);text-decoration:none;font-size:11.5px;font-weight:700;line-height:1.1;text-align:center}
+nav.onglets svg{width:24px;height:24px;flex:none}
+nav.onglets a[aria-current]{color:var(--redt);box-shadow:inset 0 3px 0 var(--red)}
+@media(max-width:350px){nav.onglets a{font-size:10.5px}}
+body{padding-bottom:calc(61px + env(safe-area-inset-bottom,0px))}
+@media(min-width:1000px){
+ nav.onglets{position:static;display:flex;gap:6px;background:none;border:0;padding:0}
+ nav.onglets a{flex-direction:row;gap:8px;min-height:44px;padding:0 10px;color:#fff;font-size:16px;white-space:nowrap;border-radius:8px}
+ nav.onglets a:hover,nav.onglets a:focus-visible{background:rgba(0,0,0,.18)}
+ nav.onglets a[aria-current]{color:#fff;background:rgba(0,0,0,.28);box-shadow:none}
+ body{padding-bottom:0}
+}
+/* Sections de l'onglet */
+.sous{position:sticky;top:54px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.sous[hidden],.sous>div[hidden]{display:none}
+.sous>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px max(5vw,16px)}
+.sous a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.sous a[aria-current]{background:#c3141a;border-color:#c3141a;color:#fff}
+html:not([data-onglet=accueil],[data-onglet=plus]){scroll-padding-top:120px}
+#contenu>section:not([data-vu]){display:none}
+/* Filtres repliés */
+.filtre{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px}
+.filtre>button{flex:none;width:44px;height:44px;padding:0;display:inline-grid;place-items:center}
+.filtre>button.actif,.filtre>button[aria-expanded=true]{background:#c3141a;border-color:#c3141a;color:#fff}
+.filtre>input{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.replie[hidden]{display:none!important}
 .rbtn{flex:none;display:flex;align-items:center;gap:8px;min-width:44px;min-height:40px;justify-content:center;background:#fff;color:#c3141a;border:0;border-radius:999px;padding:6px 14px;font-weight:700}
 .rbtn svg{width:18px;height:18px}
 @media(max-width:700px){.rbtn{padding:6px}.rbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
@@ -134,15 +153,16 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 <header class="top">
  <div class="wrap">
   <span class="logo" aria-hidden="true">UNIVERS MARVEL</span>
-  <nav class="menu" aria-label="Sections">
-   <a class="ico" href="#accueil" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></a>
-   <div class="more"><button type="button" class="ico" aria-expanded="false" aria-controls="navDrop" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div class="drop" id="navDrop" hidden><a href="#timeline">Timeline</a><a href="#orbites">Orbites</a><a href="#histoire">Histoire</a><a href="#cosmologie">Cosmologie</a><a href="#multivers">Multivers</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a><a href="#especes">Espèces</a><a href="#equipes">Équipes</a><a href="#personnages">Personnages</a><a href="#chiffres">En chiffres</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe</a><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Séries animées</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div></div>
+  <nav class="onglets" aria-label="Sections">
+   <a href="#accueil" data-onglet="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg><span>Accueil</span></a>
+   <a href="#mcu" data-onglet="films"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4 4 1-2 3M9 5l5 1-2 2M14 6l5 1-1 1"/></svg><span>Films et séries</span></a>
+   <a href="#personnages" data-onglet="persos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Personnages</span></a>
+   <a href="#multivers" data-onglet="univers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 15c-2-3 3-6 9-6s11 3 9 6-5 3-9 3-7-1-9-3z"/></svg><span>Univers</span></a>
+   <a href="#plus" data-onglet="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Plus</span></a>
   </nav>
   <button type="button" class="rbtn" id="rechBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Rechercher</span></button>
  </div>
 </header>
-<script src="nav.js"></script>
-
 <dialog id="rech" aria-labelledby="rechT">
  <h2 class="sr" id="rechT">Recherche dans toute l'encyclopédie</h2>
  <div class="rhead"><input type="search" role="combobox" aria-expanded="false" aria-controls="rechL" aria-autocomplete="list" aria-label="Rechercher dans toute l'encyclopédie" placeholder="Personnage, film, lieu, équipe…" autocomplete="off" spellcheck="false"><button type="button" class="xbtn" aria-label="Fermer la recherche">×</button></div>
@@ -150,22 +170,32 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
  <div id="rechL" role="listbox" aria-label="Résultats" hidden></div>
 </dialog>
 
+<nav class="sous" aria-label="Sections de l’onglet" hidden>
+ <div data-onglet="films" hidden><a href="#mcu">MCU</a><a href="#series">Séries</a><a href="#series-animees">Animation</a><a href="#sony-fox">Hors MCU</a><a href="#parcours">Parcours</a></div>
+ <div data-onglet="persos" hidden><a href="#personnages">Fiches</a><a href="#equipes">Équipes</a><a href="#especes">Espèces</a></div>
+ <div data-onglet="univers" hidden><a href="#multivers">Multivers</a><a href="#orbites">Orbites</a><a href="#cosmologie">Cosmologie</a><a href="#mondes">Mondes</a><a href="#gemmes">Gemmes</a></div>
+ <div data-onglet="plus" hidden><a href="#histoire">Histoire</a><a href="#sagas">Sagas</a><a href="#ca-chauffe">Ça chauffe&nbsp;!</a><a href="#chiffres">En chiffres</a><a href="#glossaire">Glossaire</a><a href="#trous-noirs">Trous noirs</a><a href="#sources">Sources</a></div>
+</nav>
+
 <main id="contenu" tabindex="-1">
 
 <style>
 /* L'accueil n'est qu'un titre&nbsp;: la Timeline doit se voir dès l'ouverture */
-#accueil{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-block:clamp(16px,2.4vw,32px) 0}
-#accueil h1{font-size:clamp(38px,5vw,60px);color:#fff;margin:0}
-#accueil h1 span{display:block;font-size:.42em;color:#ff6166}
+#accueil{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-block:10px 0}
+#accueil h1{font-size:28px;color:#fff;margin:0}
+#accueil h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
-<section id="accueil" class="band">
- <div class="wrap"><h1><span>Encyclopédie interactive</span>L'univers Marvel</h1></div>
+<section id="accueil" class="band" data-vu>
+ <div class="wrap"><h1><span>Encyclopédie interactive</span> L'univers Marvel</h1></div>
 </section>
 
 <style>
-#timeline{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-top:14px}
-#timeline h2{color:#fff;font-size:clamp(24px,3vw,36px);margin:0 0 4px}#timeline .lead{color:#c9c5bf;font-size:17px;line-height:1.4;margin:0 0 12px}#timeline .lead+*+.small{color:#c9c5bf;margin:12px 0 0}
-#tlHote{height:min(84svh,780px);min-height:540px}
+#timeline{background:var(--space);color:#f4f1ec;color-scheme:dark;padding-block:6px 12px}
+/* Le titre et l'accroche restent lus ; l'écran revient au cadre, et la note sur les branches le suit */
+#timeline h2,#timeline .lead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#timeline .small{color:#c9c5bf;margin:12px 0 0}
+#tlHote{height:calc(100dvh - 54px - 61px - 56px - env(safe-area-inset-bottom,0px));min-height:440px}
+@media(min-width:1000px){#tlHote{height:calc(100dvh - 54px - 56px)}}
 .tl3{color-scheme:dark;position:relative;display:flex;flex-direction:column;height:100%;background:#07060b;color:#f4f1ec;border:1px solid #2c2a33;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.35}
 #tldlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#07060b;overflow:hidden}
 #tldlg .tl3{border:0;border-radius:0}
@@ -211,7 +241,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 @media(max-width:400px){.tlh{gap:4px}.tlv button{min-width:0;flex:1;padding:0 4px;font-size:14px}}
 @media(max-height:560px){#tldlg .tlp{display:none}}
 </style>
-<section id="timeline" class="band">
+<section id="timeline" class="band" data-vu>
  <div class="wrap">
   <h2>La Timeline</h2>
   <p class="lead">Toute l’encyclopédie sur une seule ligne du temps. Glissez pour vous déplacer, pincez pour plonger.</p>
@@ -231,7 +261,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
    <div class="tlt"><button type="button" id="tlP" aria-pressed="false" aria-label="Voyage dans le temps" title="Voyage dans le temps"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><div class="tlr"><canvas id="tlHi" aria-hidden="true"></canvas><input type="range" id="tlR" step="1" aria-label="Année"></div></div>
   </div></div>
   <p class="small">La Terre-616 forme le tronc, et chaque univers en part l’année où il apparaît.</p>
-  <dialog id="tldlg" aria-label="Timeline en plein écran"></dialog>
  </div>
 </section>
 
@@ -253,6 +282,7 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
 .bhleg{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:0;font-size:15px;color:#d8d4ce}
 .bhleg svg{width:44px;height:44px;flex:none}
 </style>
+<h1 class="sr" id="titreVue" hidden></h1>
 <section id="orbites" class="band">
  <div class="wrap hero">
   <div>
@@ -369,7 +399,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <p class="lead">Les Neuf Royaumes reliés par l'arbre-monde Yggdrasil, les empires de l'espace, les lieux cachés de la Terre et les dimensions parallèles.</p>
   <div id="yggsvg"></div>
   <p class="small" style="text-align:center;margin:8px auto 0">Touchez une boule de l'arbre pour ouvrir le détail du royaume.</p>
-  <dialog id="rdlg" aria-labelledby="rdT"><div id="rdC"></div></dialog>
   <h3 class="subh">Planètes et lieux de l'espace</h3>
   <p class="small">Chaque planète est un lieu. Touchez-la pour lire son détail sous le dessin. Le menu et la recherche permettent de la retrouver.</p>
   <div id="spBar"></div>
@@ -383,7 +412,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <p class="small">Un flux d'énergie traverse les réalités et se divise en quatre familles. Chaque branche se termine par un portail&nbsp;: touchez-le pour lire le détail de la dimension.</p>
   <div id="dmBar"></div>
   <div id="dmSvg"></div>
-  <dialog id="ddlg" aria-labelledby="ddT"><div id="ddC"></div></dialog>
   <h3 class="subh">Autres lieux vus dans les films et séries</h3>
   <p class="small">Villes, planètes et dimensions qui ne figurent pas sur les cartes ci-dessus. Chacun a sa fiche.</p>
   <div id="lxList"></div>
@@ -434,7 +462,6 @@ nav.menu .drop a{display:block;break-inside:avoid;white-space:nowrap;padding:9px
   <p class="lead">Mutants, Inhumains, Éternels, empires extraterrestres&nbsp;: qui est qui dans la grande famille Marvel.</p>
   <p class="small" style="margin-top:-8px">Touchez une silhouette pour lire le détail de l'espèce ou du peuple.</p>
   <div class="spgrid" id="spGrid"></div>
-  <dialog id="sdlg" aria-labelledby="sdT"><div id="sdC"></div></dialog>
  </div>
 </section>
 
@@ -512,7 +539,7 @@ a.era{text-decoration:underline;color:var(--mut)}
   <h2>Les personnages, fiche par fiche</h2>
   <p class="lead">Origine, pouvoirs, première apparition, créateurs et adaptations à l'écran. Les fiches sont rédigées à partir des comics&nbsp;; chaque fiche renvoie vers des bases de référence pour voir les visuels officiels.</p>
   <p class="small" id="loadMsg">Chargement des fiches…</p>
-  <div class="ctl">
+  <div class="ctl" id="persoFiltres">
    <input id="q" type="search" placeholder="Rechercher un nom, un pouvoir…" aria-label="Rechercher">
    <select id="fT" aria-label="Type"><option value="">Tous les types</option><option value="H">Héros</option><option value="V">Vilains</option><option value="A">Ambigus / antihéros</option><option value="C">Entités cosmiques</option></select>
    <select id="fG" aria-label="Équipe"><option value="">Toutes les équipes</option></select>
@@ -528,6 +555,11 @@ a.era{text-decoration:underline;color:var(--mut)}
 <dialog id="dgdlg" aria-label="Diagramme en plein écran"></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><div id="dlgC"></div></dialog>
 <dialog id="xdlg" aria-labelledby="xdT"><div id="xdC"></div></dialog>
+<dialog id="tldlg" aria-label="Timeline en plein écran"></dialog>
+<dialog id="rdlg" aria-labelledby="rdT"><div id="rdC"></div></dialog>
+<dialog id="ddlg" aria-labelledby="ddT"><div id="ddC"></div></dialog>
+<dialog id="sdlg" aria-labelledby="sdT"><div id="sdC"></div></dialog>
+<dialog id="fdlg" aria-labelledby="fdT"><div id="fdC"></div></dialog>
 
 <style>
 .charts{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
@@ -694,7 +726,6 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
   <div class="card mcud" id="mcuInfo" aria-live="polite"><p class="small">Touchez un point de la frise pour voir l'œuvre.</p></div>
   <div class="plie p12" id="mcuList" style="margin-top:16px"></div>
   <button type="button" class="chip deplier" aria-controls="mcuList" aria-expanded="false" data-quoi="œuvres" data-un=".ml"></button>
-  <dialog id="fdlg" aria-labelledby="fdT"><div id="fdC"></div></dialog>
  </div>
 </section>
 
@@ -794,8 +825,21 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
  </div>
 </section>
 
+<style>
+.tout{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:640px}
+.tout a{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 18px;border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:18px}
+.tout a::after{content:'›';content:'›' / '';color:var(--redt);font-size:24px}
+</style>
+<section id="plus" class="band">
+ <div class="wrap">
+  <h2>Plus</h2>
+  <ul class="tout" id="plusListe"></ul>
+ </div>
+</section>
+
 </main>
 
+<script src="nav.js"></script>
 <script src="vendor/d3.min.js"></script>
 <script src="recherche.js"></script>
 <script src="diagrammes.js"></script>
@@ -803,8 +847,9 @@ a.dgn:hover .nm,button.dgn:hover .nm{text-decoration:underline}
 <script src="pages.js"></script>
 <script src="app.js"></script>
 <style>
-.inst{position:fixed;z-index:30;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;background:#0c0b10;color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both}
+.inst{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;background:#0c0b10;color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both}
 .inst[hidden]{display:none}
+@media(min-width:1000px){.inst{bottom:12px}}
 .inst img{width:44px;height:44px;border-radius:10px;flex:none}
 .inst p{flex:1;margin:0;font-size:15px;line-height:1.3}
 .inst .go{flex:none;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 15px "Source Sans 3",sans-serif;padding:9px 14px;cursor:pointer}

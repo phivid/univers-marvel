@@ -92,7 +92,7 @@ function showSheet(d){const t=d.querySelector('h3');boutonPartage(d);if(!d.open)
 const isSheet=url=>/#[pfx]-/.test(url);
 const prevSheet=()=>{const n=window.navigation,i=n?.currentEntry?.index;return i>0&&isSheet(n.entries()[i-1].url)};
 let returning=false;
-function stay(d,fallback=''){if(d.open)d.close();if(isSheet(location.hash))history.replaceState(null,'',location.pathname+location.search+fallback)}
+function stay(d,fallback=''){if(d.open)d.close();if(isSheet(location.hash))history.replaceState(null,'',location.pathname+location.search+(window.umRetour?.(fallback)??fallback))}
 function quit(d,fallback){if(!isSheet(location.hash))return stay(d);
  const n=window.navigation,l=n?.entries()||[],i=n?.currentEntry?.index??0;let j=i-1;while(j>=0&&isSheet(l[j].url))j--;
  if(j<0||!l[j].sameDocument)return stay(d,fallback);
@@ -1907,7 +1907,7 @@ function selectVerse(id,scroll){const v=VERSES.find(x=>x.id===id);if(!v)return;c
  const rel=(ADJ[id]||[]).length,n=CH.length?vChars(v).length:0;
  $('#vSel').innerHTML=`<div class="vnum">${esc(vNum(v))}</div><h3>${esc(v.n)} ${v.b?bh(v.b):''}</h3><span class="tag ${v.k}">${KN[v.k]}</span><span class="tag">${esc(v.y)}</span><p>${esc(v.d)}</p><p class="small">${CH.length?`${n} fiche${n>1?'s':''} liée${n>1?'s':''} · ${rel} univers en relation.`:'Chargement des fiches…'}</p>${more('verse',v.id)}`;
  $('#vLeg').innerHTML=`<span><i style="background:${COL[v.k]}"></i>Univers sélectionné</span><span><i style="background:${VC.mid}"></i>Autres univers en relation (clic : bascule)</span><span><i style="background:${VC.chr}"></i>Personnages liés (clic : fiche)</span>`;
- drawDia(v);if(scroll)$('#multivers').scrollIntoView()}
+ drawDia(v);if(scroll){window.umVoir?.('multivers');$('#multivers').scrollIntoView()}}
 const homeV=c=>VERSES.find(v=>vChars(v).includes(c));
 function vSuggest(){const q=nrm($('#vSearch').value.trim()),box=$('#vRes');if(!q){box.hidden=true;return}
  const us=VERSES.filter(v=>nrm(v.n+' '+v.num+' '+(SH[v.id]||'')+' terre '+v.num).includes(q)),cs=CH.filter(c=>nrm(nomC(c)+' '+(c.vo||'')+' '+c.n+' '+c.r).includes(q));
@@ -2997,8 +2997,8 @@ function openX(h){const m=h.match(/^([a-z]+)-(.+)$/),d=m&&Object.hasOwn(XF,m[1])
  $('#xdC').innerHTML=headHTML('xdT',d.title,d.sub,d.bg)+`<div class="mb">${d.html}</div>`;
  $('#xdC .xbtn').onclick=closeX;showSheet(xdlg);UM3D.monter($('#xdC'))}
 function closeX(){quit(xdlg,'')}
-xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);quitterTimeline();setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
- const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);quitterTimeline();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
+xdlg.addEventListener('click',e=>{if(e.target===xdlg)return closeX();const g=e.target.closest('[data-graph]');if(g){stay(xdlg);quitterTimeline();window.umVoir?.('equipes');setTimeout(()=>selTeam(g.dataset.graph,'page'),50)}
+ const l=e.target.closest('[data-list]');if(l){const f=JSON.parse(l.dataset.list);stay(xdlg);quitterTimeline();$('#q').value='';['T','G','U','D'].forEach(x=>$('#f'+x).value='');if(f.t)$('#fT').value=f.t;if(f.d)$('#fD').value=f.d;shown=60;filt();window.umVoir?.('personnages');setTimeout(()=>$('#personnages').scrollIntoView(),50)}});
 xdlg.addEventListener('cancel',e=>{e.preventDefault();stepBack(xdlg,'')});
 /* Retour à la fiche précédente */
 document.addEventListener('click',e=>{if(e.target.closest('.bkb'))history.back()});
