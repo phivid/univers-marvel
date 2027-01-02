@@ -2875,7 +2875,7 @@ function uHref(u){const v=VERSES.find(x=>x.id===u)||VERSES.find(x=>x.num===u)||V
 const uHTML=(u,label)=>{const h=uHref(u);return h?`<a href="${h}">${esc(label)}</a>`:esc(label)};
 $('#lxList').innerHTML=Object.entries(LK).map(([k,[,t]])=>{const l=LIEUX.filter(p=>p.k===k);return l.length?`<details><summary>${t} (${l.length})</summary><div class="lxg">${l.map(p=>`<a class="chip" href="${placeHref(p.n)}">${esc(lieuL(p.n))}</a>`).join('')}</div></details>`:''}).join('');
 /* Partie détaillée ajoutée aux fiches des royaumes, dimensions et espèces, et reprise dans la fiche générique */
-function xExtra(t,k){const d=XD[t]?.[k];let h=rich(d,t==='species'?'Histoire et particularités':'Présentation');
+function xExtra(t,k){const d=XD[t]?.[k];let h=rich(d,t==='species'?'Histoire et particularités (avec révélations)':'Son histoire (avec révélations)');
  if(PLACES[t]){const p=PLACES[t][0].find(x=>slug(x[0])===k),f=placeFilms(p[0]);h+=sec('Films et séries où ce lieu apparaît',f.length?filmLinks(f):'')}
  return h}
 const XF={
