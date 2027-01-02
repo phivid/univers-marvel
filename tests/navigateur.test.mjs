@@ -788,7 +788,8 @@ test('Retour remonte d’une fiche à la fois ; la croix revient à la page', as
   const avant = await hauteur();
   await film.click(); await attendre('#f-', 'fdlg');
   await page.keyboard.press('Escape'); await attendre('#mcu', '');
-  assert.ok(Math.abs(await hauteur() - avant) <= 2, `${avant} puis ${await hauteur()}`);
+  await page.waitForFunction(y => Math.abs(document.querySelectorAll('#mcuList button.ml')[5].getBoundingClientRect().top - y) <= 2, avant, {timeout: 5000})
+    .catch(async () => assert.fail(`${avant} puis ${await hauteur()}`));
   await centrer();
   const depart = await ici();
   const ouvrirPile = async () => {
@@ -1870,6 +1871,8 @@ test('chaque adresse de section mène à sa section, par les onglets comme par u
       await onglets.getByRole('link', {name: nom}).click();
       const liens = await page.locator(`nav.sous [data-onglet="${onglet}"] a`).evaluateAll(l => l.map(a => a.hash.slice(1)));
       if (onglet === 'plus') {
+        /* L'écran change avec l'adresse, juste après le toucher : l'attendre avant de le lire */
+        await place(page, 'plus');
         assert.deepEqual(await affichees(), ['plus']);
         assert.deepEqual(await page.locator('#plusListe a').evaluateAll(l => l.map(a => a.hash.slice(1))), liens);
         atteintes.add('plus');
